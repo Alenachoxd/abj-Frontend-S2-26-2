@@ -1,0 +1,22 @@
+/* Tarjetas del equipo */
+.integrante {
+  text-align: center;
+}
+
+.iniciales {
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 auto 0.5rem;
+  border-radius: 50%;
+  background-color: var(--naranja);
+  color: black;
+  font-weight: bold;
+  line-height: 3.5rem;
+}
+
+.rol {
+  color: var(--gris);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}

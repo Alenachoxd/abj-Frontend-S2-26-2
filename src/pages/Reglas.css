@@ -1,0 +1,71 @@
+/* Fila de datos del juego */
+.datos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  margin: 2rem 0;
+}
+
+.datos strong {
+  font-size: 1.5rem;
+  color: var(--naranja);
+}
+
+/* Recuadro de consejo */
+.consejo {
+  margin: 1rem 0;
+  padding: 1rem;
+  border-left: 3px solid var(--naranja);
+  background-color: var(--caja);
+}
+
+.consejo:last-child {
+  margin-bottom: 0;
+}
+
+/* Tabla de puntos por tramo */
+.tabla {
+  width: 100%;
+  max-width: 20rem;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.5rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+
+.tabla th {
+  color: var(--gris);
+}
+
+.gana h2 {
+  font-size: 2rem;
+}
+
+/* Logo y lema del cierre */
+.cierre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 3rem;
+  color: var(--naranja);
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cierre img {
+  width: 3rem;
+  height: 3rem;
+}
+
+@media (min-width: 48rem) {
+  .datos {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

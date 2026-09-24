@@ -21,6 +21,10 @@ function App() {
           <Route path="/juego" element={<Juego />} />
         </Routes>
       </main>
+
+      <footer className="pie">
+        <p>Conecta Europa · IIC2513 Tecnologías y Aplicaciones Web · 2026</p>
+      </footer>
     </>
   )
 }

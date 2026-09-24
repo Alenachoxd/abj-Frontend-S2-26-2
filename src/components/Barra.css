@@ -1,12 +1,59 @@
 .barra {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
+  gap: 1rem;
   padding: 1rem;
-  border-bottom: 1px solid #ccc;
+  border-bottom: 1px solid var(--borde);
 }
 
-.links {
+.logo {
   display: flex;
-  gap: 1rem;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.logo-icono {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.logo-naranja {
+  color: var(--naranja);
+}
+
+.links,
+.sesion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.links a,
+.sesion a {
+  color: var(--gris);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.links a:hover,
+.sesion a:hover {
+  color: var(--texto);
+}
+
+.sesion .boton-naranja {
+  color: black;
+}
+
+@media (min-width: 48rem) {
+  .barra {
+    flex-direction: row;
+    justify-content: space-between;
+  }
 }
