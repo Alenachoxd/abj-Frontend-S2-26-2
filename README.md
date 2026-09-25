@@ -42,7 +42,7 @@ Todas las respuestas de error tienen la misma estructura:
 | 403 | Acción no permitida para el usuario | `NO_ES_TU_TURNO`, `NO_ES_DUENO` |
 | 404 | Recurso inexistente | `RECURSO_NO_ENCONTRADO` |
 | 409 | Conflicto con el estado actual | `USUARIO_EN_USO`, `SALA_LLENA`, `YA_EN_PARTIDA`, `RUTA_OCUPADA` |
-| 422 | Jugada que viola las reglas del juego | `CARTAS_INSUFICIENTES`, `PAGO_INVALIDO`, `SELECCION_CARTAS_INVALIDA`, `CARRETERAS_INSUFICIENTES`, `PERMISOS_AGOTADOS` |
+| 422 | Jugada que viola las reglas del juego | `CARTAS_INSUFICIENTES`, `PAGO_INVALIDO`, `SELECCION_CARTAS_INVALIDA`, `CARRETERAS_INSUFICIENTES`, `PERMISOS_AGOTADOS`, `MAZO_AGOTADO`, `JUGADORES_INSUFICIENTES` |
 | 500 | Error inesperado del servidor | `ERROR_INTERNO` |
 
 Una acción rechazada no consume el turno: el jugador puede intentar otra dentro del tiempo restante.
@@ -162,7 +162,7 @@ La configuración fija del mapa (ciudades y rutas con su longitud, color y si so
 
 - `max_jugadores` debe estar entre 2 y 5.
 - Al iniciar, el servidor sortea el orden de turnos y reparte a cada jugador 4 cartas, 1 desafío largo y 3 cortos.
-- **Errores:** `409 YA_EN_PARTIDA`, `409 SALA_LLENA`, `403 NO_ES_DUENO` (solo el dueño puede iniciar), `422 VALIDACION_FALLIDA` (menos de 2 jugadores al iniciar).
+- **Errores:** `409 YA_EN_PARTIDA`, `409 SALA_LLENA`, `403 NO_ES_DUENO` (solo el dueño puede iniciar), `422 JUGADORES_INSUFICIENTES` (menos de 2 jugadores al iniciar).
 
 Todas las acciones de juego siguientes (4.4 a 4.8) son 🔒, usan el prefijo `/api/partidas/{id}/acciones` y fallan con `403 NO_ES_TU_TURNO` si no es el turno del jugador.
 
