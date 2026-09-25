@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: oklch(13% 0.005 260); }
+    a { color: oklch(80% 0.14 250); }
+    a:hover { color: oklch(88% 0.14 250); }
+  </style>
+</helmet>
+<div style="min-height:100vh; width:100%; background:oklch(13% 0.005 260); font-family:'Work Sans', sans-serif; color:oklch(93% 0.01 90); padding:56px 32px 72px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:40px;">
+
+  <div style="text-align:center; max-width:640px; display:flex; flex-direction:column; gap:10px;">
+    <div style="font-family:'Oswald', sans-serif; font-size:13px; letter-spacing:0.28em; color:oklch(65% 0.03 260); font-weight:600;">CONECTA EUROPA</div>
+    <div style="font-family:'Oswald', sans-serif; font-size:40px; font-weight:700; letter-spacing:0.01em; color:oklch(96% 0.01 90);">Cartas de Carretera</div>
+    <div style="font-size:14px; line-height:1.5; color:oklch(72% 0.02 260);">8 colores &times; 12 cartas cada uno, más 14 cartas comodín &mdash; 110 cartas de carretera en total.</div>
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:30px; max-width:1400px;">
+    <sc-for list="{{ cards }}" as="card" hint-placeholder-count="9">
+      <div style="width:{{ metrics.cardW }}px; height:{{ metrics.cardH }}px; background:{{ metrics.asphalt }}; clip-path:{{ metrics.clipOuter }}; padding:{{ metrics.frameBorder }}px; box-sizing:border-box; position:relative; box-shadow:0 14px 30px rgba(0,0,0,0.5), 0 2px 0 rgba(255,255,255,0.04) inset;">
+        <div style="position:relative; width:100%; height:100%; background:{{ card.bg }}; clip-path:{{ metrics.clipInner }}; overflow:hidden;">
+
+          <div style="position:absolute; inset:0; opacity:{{ metrics.grain }}; mix-blend-mode:multiply; background-image:repeating-radial-gradient(circle at 4px 4px, rgba(0,0,0,0.35) 0 1.1px, transparent 1.1px 9px); pointer-events:none;"></div>
+
+          <div style="position:absolute; top:{{ metrics.pad }}px; left:50%; transform:translateX(-50%); background:{{ metrics.asphalt }}; color:{{ metrics.chrome }}; font-family:'Oswald', sans-serif; font-weight:600; font-size:{{ metrics.kickerFont }}px; letter-spacing:0.22em; padding:{{ metrics.kickerPadV }}px {{ metrics.kickerPadH }}px; white-space:nowrap;">CONECTA EUROPA</div>
+
+          <div style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center;">
+            <div style="position:relative; width:{{ metrics.iconW }}px; height:{{ metrics.iconH }}px;">
+              <div style="position:absolute; left:50%; top:50%; width:{{ metrics.iconW }}px; height:{{ metrics.iconW }}px; transform:translate(-50%,-58%); background:radial-gradient(closest-side, rgba(255,255,255,0.45), transparent 72%); filter:blur(14px); pointer-events:none;"></div>
+              <div style="position:relative; width:100%; height:100%; filter:drop-shadow(0 10px 16px rgba(0,0,0,0.5));">
+                <div style="position:absolute; inset:0; clip-path:polygon(38% 0%, 62% 0%, 96% 100%, 4% 100%); background:{{ card.iconGradient }};"></div>
+                <div style="position:absolute; inset:0; clip-path:polygon(38% 0%, 41.2% 0%, 8% 100%, 3% 100%); background:{{ card.edgeColor }};"></div>
+                <div style="position:absolute; inset:0; clip-path:polygon(58.8% 0%, 62% 0%, 97% 100%, 92% 100%); background:{{ card.edgeColor }};"></div>
+                <div style="position:absolute; top:0; left:50%; width:{{ metrics.dashW }}px; height:100%; transform:translateX(-50%); background-image:repeating-linear-gradient(to bottom, {{ card.dashColor }} 0 14px, transparent 14px 26px); box-shadow:0 0 6px rgba(255,255,255,0.5);"></div>
+                <div style="position:absolute; top:0; left:44%; width:12%; height:5%; background:{{ card.dashColor }}; opacity:0.9; filter:blur(1px);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="position:absolute; left:0; right:0; bottom:0; height:{{ metrics.bandH }}px; background:{{ metrics.asphalt }}; border-top:1px solid rgba(255,255,255,0.08); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:0 10px; box-sizing:border-box;">
+            <div style="font-family:'Oswald', sans-serif; font-weight:700; font-size:{{ metrics.titleFont }}px; letter-spacing:0.04em; color:{{ metrics.chrome }};">{{ card.label }}</div>
+            <div style="font-family:'Work Sans', sans-serif; font-weight:500; font-size:{{ metrics.subFont }}px; letter-spacing:0.14em; color:oklch(70% 0.02 260); text-align:center;">{{ card.sublabel }}</div>
+          </div>
+
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;cardScale&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 1, &quot;min&quot;: 0.6, &quot;max&quot;: 1.3, &quot;step&quot;: 0.05, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Cartas&quot; },
+  &quot;textureIntensity&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 0.45, &quot;min&quot;: 0, &quot;max&quot;: 1, &quot;step&quot;: 0.05, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Cartas&quot; }
+}">
+class Component extends DCLogic {
+  renderVals() {
+    const scale = this.props.cardScale ?? 1;
+    const grain = this.props.textureIntensity ?? 0.45;
+
+    const asphalt = 'oklch(20% 0.01 260)';
+    const chrome = 'oklch(93% 0.01 90)';
+    const iconGradDark = 'linear-gradient(180deg, oklch(38% 0.012 260) 0%, oklch(25% 0.01 260) 55%, oklch(15% 0.01 260) 100%)';
+    const iconGradLight = 'linear-gradient(180deg, oklch(82% 0.012 260) 0%, oklch(68% 0.01 260) 55%, oklch(56% 0.01 260) 100%)';
+    const dashLight = 'oklch(97% 0.01 90)';
+    const dashDark = 'oklch(18% 0.01 260)';
+
+    const suits = [
+      { key: 'morado', label: 'MORADO', bg: 'oklch(46% 0.19 300)' },
+      { key: 'azul', label: 'AZUL', bg: 'oklch(50% 0.16 250)' },
+      { key: 'naranja', label: 'NARANJA', bg: 'oklch(68% 0.17 45)' },
+      { key: 'blanco', label: 'BLANCO', bg: 'oklch(95% 0.01 95)' },
+      { key: 'verde', label: 'VERDE', bg: 'oklch(50% 0.14 150)' },
+      { key: 'amarillo', label: 'AMARILLO', bg: 'oklch(87% 0.15 97)' },
+      { key: 'negro', label: 'NEGRO', bg: 'oklch(18% 0.01 260)' },
+      { key: 'rojo', label: 'ROJO', bg: 'oklch(52% 0.19 25)' },
+    ];
+
+    const cards = suits.map(s => ({
+      ...s,
+      sublabel: 'CARTA DE CARRETERA',
+      iconGradient: s.key === 'negro' ? iconGradLight : iconGradDark,
+      dashColor: s.key === 'negro' ? dashDark : dashLight,
+      edgeColor: s.key === 'negro' ? dashDark : dashLight,
+    }));
+
+    const wildBg = `conic-gradient(${suits.map((s, i) => `${s.bg} ${i * 45}deg ${(i + 1) * 45}deg`).join(', ')})`;
+    cards.push({
+      key: 'comodin',
+      label: 'COMOD\u00cdN',
+      sublabel: 'VALE POR CUALQUIER COLOR',
+      bg: wildBg,
+      iconGradient: iconGradDark,
+      dashColor: dashLight,
+      edgeColor: dashLight,
+    });
+
+    const clip = c => `polygon(${c}px 0, calc(100% - ${c}px) 0, 100% ${c}px, 100% calc(100% - ${c}px), calc(100% - ${c}px) 100%, ${c}px 100%, 0 calc(100% - ${c}px), 0 ${c}px)`;
+
+    const metrics = {
+      cardW: Math.round(258 * scale),
+      cardH: Math.round(364 * scale),
+      frameBorder: Math.round(9 * scale),
+      clipOuter: clip(Math.round(18 * scale)),
+      clipInner: clip(Math.round(13 * scale)),
+      pad: Math.round(14 * scale),
+      iconW: Math.round(96 * scale),
+      iconH: Math.round(150 * scale),
+      dashW: Math.max(2, Math.round(5 * scale)),
+      kickerFont: Math.max(7, Math.round(8.5 * scale)),
+      kickerPadV: Math.round(4 * scale),
+      kickerPadH: Math.round(10 * scale),
+      badgeSize: Math.round(34 * scale),
+      badgeFont: Math.round(12 * scale),
+      bandH: Math.round(72 * scale),
+      titleFont: Math.round(25 * scale),
+      subFont: Math.max(7, Math.round(9.5 * scale)),
+      grain,
+      asphalt,
+      chrome,
+    };
+
+    return { cards, metrics };
+  }
+}
+
+</script>
+</body>
+</html>

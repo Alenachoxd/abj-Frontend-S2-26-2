@@ -5,7 +5,7 @@ import Reglas from './pages/Reglas.jsx'
 import Nosotros from './pages/Nosotros.jsx'
 import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
-import Juego from './pages/Juego.jsx'
+import Juego from './pages/Juego/Juego.jsx'
 
 function App() {
     return (

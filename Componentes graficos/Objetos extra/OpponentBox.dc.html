@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display:flex; flex-direction:column; align-items:center; gap:6px; background:oklch(15% 0.01 260 / 0.6); border-radius:10px; padding:10px 8px; backdrop-filter:blur(2px);">
+  <div style="font-family:'Oswald', sans-serif; font-size:13px; letter-spacing:0.1em; color:oklch(88% 0.02 90); display:flex; align-items:center; gap:6px;">
+    <span style="width:12px; height:12px; border-radius:50%; background:{{ avatarColor }}; box-shadow:0 0 0 1px rgba(255,255,255,0.3) inset;"></span>{{ op.label }}
+  </div>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <div style="position:relative; width:96px; height:64px;">
+      <sc-for list="{{ roadBacks }}" as="c" hint-placeholder-count="4">
+        <div style="position:absolute; left:{{ c.dx }}px; top:0; width:40px; height:60px; border-radius:5px; background:{{ asphalt }}; transform:rotate({{ c.rot }}deg); box-shadow:0 3px 5px rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.08);"></div>
+      </sc-for>
+    </div>
+    <div style="position:relative; width:66px; height:64px;">
+      <sc-for list="{{ challengeBacks }}" as="c" hint-placeholder-count="2">
+        <div style="position:absolute; left:{{ c.dx }}px; top:0; width:40px; height:60px; border-radius:5px; background:{{ panelBg }}; transform:rotate({{ c.rot }}deg); box-shadow:0 3px 5px rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.08);"></div>
+      </sc-for>
+    </div>
+    <div style="position:relative; width:74px; height:74px;">
+      <div style="width:100%; height:100%; background-image:url('{{ op.pileSrc }}'); background-size:contain; background-repeat:no-repeat; background-position:center;"></div>
+      <div style="position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); background:oklch(15% 0.01 260 / 0.9); color:oklch(97% 0.01 90); font-family:'Oswald', sans-serif; font-weight:700; font-size:18px; padding:3px 8px; border-radius:6px;">{{ op.pileCount }}</div>
+    </div>
+  </div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const op = this.props.op ?? {};
+    const m = this.props.m ?? {};
+    const avatarColors = {
+      negro: 'oklch(22% 0.01 260)', verde: 'oklch(52% 0.15 150)', azul: 'oklch(52% 0.16 250)',
+      rojo: 'oklch(54% 0.19 25)', amarillo: 'oklch(87% 0.15 97)',
+    };
+    const roadBacks = [0, 1, 2, 3].map(i => ({ dx: i * 17, rot: (i - 1.5) * 6 }));
+    const challengeBacks = [0, 1].map(i => ({ dx: i * 17, rot: (i - 0.5) * 8 }));
+    return {
+      op, roadBacks, challengeBacks,
+      avatarColor: avatarColors[op.colorKey] ?? 'oklch(60% 0.02 90)',
+      asphalt: m.asphalt ?? 'oklch(20% 0.01 260)',
+      panelBg: m.panelBg ?? 'oklch(15% 0.008 255)',
+    };
+  }
+}
+
+</script>
+</body>
+</html>

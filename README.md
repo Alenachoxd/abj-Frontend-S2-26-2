@@ -122,7 +122,37 @@ Se obtiene con `GET /api/partidas/{id}/estado` 🔒 y se devuelve también despu
 | `bitacora` | Últimas acciones de la partida, para el componente Historial |
 | `privado.accion_pendiente` | Distinto de `null` solo cuando hay un puente esperando confirmación (sección 4.6) |
 
-La configuración fija del mapa (ciudades y rutas con su longitud, color y si son puente) se obtiene por separado con `GET /api/tablero`, ya que no cambia durante la partida.
+### 3.1 Configuración del tablero — `GET /api/tablero`
+
+La configuración fija del mapa se obtiene por separado, ya que no cambia durante la partida. Los `ruta_id` de `rutas_reclamadas` y `permisos_circulacion` hacen referencia a los `id` de `rutas`.
+
+```json
+{
+  "ciudades": [
+    { "id": 7, "nombre": "París", "codigo": "PAR", "coord_x": 665, "coord_y": 795, "etiqueta": { "x": 794, "y": 813, "alineacion": "end" } }
+  ],
+  "rutas": [
+    {
+      "id": 20,
+      "ciudad_a_id": 7,
+      "ciudad_b_id": 14,
+      "longitud": 3,
+      "color": "gris",
+      "es_puente": true,
+      "trazado": { "curva": 0, "desplazamiento": 0, "waypoints": null, "fija": false, "maritima": false }
+    }
+  ],
+  "puntos_por_longitud": { "1": 1, "2": 2, "3": 4, "4": 7, "5": 10, "6": 15, "8": 21 }
+}
+```
+
+| Campo | Descripción |
+|---|---|
+| `ciudades[].coord_x`, `coord_y` | Posición de la ciudad en el mapa base |
+| `ciudades[].etiqueta` | Posición y alineación (`start`, `middle`, `end`) del nombre de la ciudad |
+| `rutas[].color` | Uno de los 8 colores de carta o `gris` |
+| `rutas[].trazado` | Datos solo de dibujo: curvatura, separación de rutas dobles (`desplazamiento`), puntos intermedios (`waypoints`), si la curva no se ajusta automáticamente (`fija`) y si cruza el mar (`maritima`). No afectan las reglas |
+| `puntos_por_longitud` | Puntos que otorga una ruta según su longitud; se muestra en la tabla del tablero |
 
 ## 4. Acciones
 

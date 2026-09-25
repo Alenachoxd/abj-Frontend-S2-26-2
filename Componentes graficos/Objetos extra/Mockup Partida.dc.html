@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: oklch(13% 0.005 260); }
+    a { color: oklch(80% 0.14 250); }
+    a:hover { color: oklch(88% 0.14 250); }
+  </style>
+</helmet>
+<div style="min-height:100vh; width:100%; background:oklch(13% 0.005 260); font-family:'Work Sans', sans-serif; color:oklch(93% 0.01 90); padding:56px 32px 72px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:32px;">
+
+  <div style="text-align:center; max-width:680px; display:flex; flex-direction:column; gap:10px;">
+    <div style="font-family:'Oswald', sans-serif; font-size:13px; letter-spacing:0.28em; color:oklch(65% 0.03 260); font-weight:600;">CONECTA EUROPA</div>
+    <div style="font-family:'Oswald', sans-serif; font-size:36px; font-weight:700; color:oklch(96% 0.01 90);">Mockup &mdash; Partida Online</div>
+    <div style="font-size:14px; line-height:1.5; color:oklch(72% 0.02 260);">Vista del jugador: tablero visto desde arriba, mano propia abajo, oponentes de forma genérica en los bordes.</div>
+  </div>
+
+  <div style="position:relative; width:{{ m.canvasW }}px; height:{{ m.canvasH }}px; background:{{ m.feltBg }}; border-radius:18px; overflow:hidden; box-shadow:0 30px 60px rgba(0,0,0,0.55);">
+    <div style="position:absolute; inset:0; opacity:0.5; background-image:repeating-radial-gradient(circle at 3px 3px, rgba(0,0,0,0.25) 0 1px, transparent 1px 7px); pointer-events:none;"></div>
+
+    <!-- Board -->
+    <div style="position:absolute; left:{{ m.boardX }}px; top:{{ m.boardY }}px; width:{{ m.boardW }}px; height:{{ m.boardH }}px; border-radius:10px; overflow:hidden; box-shadow:0 20px 40px rgba(0,0,0,0.6); border:2px solid rgba(0,0,0,0.4);">
+      <div style="width:100%; height:100%; background-image:url('{{ m.boardSrc }}'); background-size:cover; background-position:center;"></div>
+      <sc-for list="{{ tokens }}" as="tk" hint-placeholder-count="8">
+        <div style="position:absolute; left:{{ tk.leftPct }}%; top:{{ tk.topPct }}%; width:{{ tk.len }}px; height:{{ m.tokenThick }}px; transform:translate(-50%,-50%) rotate({{ tk.angle }}deg); background:{{ tk.color }}; border-radius:{{ m.tokenThick }}px; box-shadow:0 2px 4px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.3); border:1px solid rgba(0,0,0,0.35);">
+          <div style="position:absolute; left:8%; right:8%; top:50%; height:2px; transform:translateY(-50%); background-image:repeating-linear-gradient(to right, rgba(255,255,255,0.85) 0 5px, transparent 5px 10px);"></div>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- Top opponents -->
+    <sc-for list="{{ topOpponents }}" as="op" hint-placeholder-count="2">
+      <div style="position:absolute; left:{{ op.x }}px; top:6px; width:{{ m.oppBoxW }}px;">
+        <dc-import name="OpponentBox" op="{{ op }}" m="{{ m }}" hint-size="{{ m.oppBoxW }}px,170px"></dc-import>
+      </div>
+    </sc-for>
+
+    <!-- Left opponent -->
+    <sc-for list="{{ leftOpponents }}" as="op" hint-placeholder-count="1">
+      <div style="position:absolute; left:8px; top:{{ op.y }}px; width:{{ m.oppBoxWSide }}px;">
+        <dc-import name="OpponentBoxVertical" op="{{ op }}" m="{{ m }}" hint-size="{{ m.oppBoxWSide }}px,270px"></dc-import>
+      </div>
+    </sc-for>
+
+    <!-- Right opponent -->
+    <sc-for list="{{ rightOpponents }}" as="op" hint-placeholder-count="1">
+      <div style="position:absolute; right:8px; top:{{ op.y }}px; width:{{ m.oppBoxWSide }}px;">
+        <dc-import name="OpponentBoxVertical" op="{{ op }}" m="{{ m }}" hint-size="{{ m.oppBoxWSide }}px,270px"></dc-import>
+      </div>
+    </sc-for>
+
+    <!-- Road deck + visible draw cards, top center above the board -->
+    <div style="position:absolute; left:50%; top:6px; transform:translateX(-50%); display:flex; align-items:flex-end; gap:16px; z-index:2; transform:translateX(-50%) scale(1); transform-origin:top center;">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+        <div style="font-family:'Oswald', sans-serif; font-size:10px; letter-spacing:0.14em; color:oklch(75% 0.02 90);">MAZO</div>
+        <div style="position:relative; width:{{ m.deckCardW }}px; height:{{ m.deckCardH }}px;">
+          <sc-for list="{{ deckStack }}" as="d" hint-placeholder-count="5">
+            <div style="position:absolute; left:{{ d.dx }}px; top:{{ d.dy }}px; width:{{ m.deckCardW }}px;">
+              <dc-import name="CartaCarreteraReversoMini" scale="{{ m.miniBackScale }}" hint-size="{{ m.deckCardW }}px,{{ m.deckCardH }}px"></dc-import>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+        <div style="font-family:'Oswald', sans-serif; font-size:10px; letter-spacing:0.14em; color:oklch(75% 0.02 90);">CARTAS VISIBLES</div>
+        <div style="display:flex; gap:8px;">
+          <sc-for list="{{ roadDrawCards }}" as="c" hint-placeholder-count="5">
+            <div style="width:{{ m.deckCardW }}px; height:{{ m.deckCardH }}px; border-radius:6px; background:{{ m.asphalt }}; padding:3px; box-sizing:border-box; box-shadow:0 3px 5px rgba(0,0,0,0.5);">
+              <div style="width:100%; height:100%; border-radius:4px; background:{{ c.bg }}; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+                <div style="width:58%; height:78%; clip-path:polygon(38% 0%, 62% 0%, 96% 100%, 4% 100%); background:{{ c.iconColor }}; position:relative;">
+                  <div style="position:absolute; top:0; left:50%; width:2px; height:100%; transform:translateX(-50%); background-image:repeating-linear-gradient(to bottom, {{ c.dashColor }} 0 6px, transparent 6px 11px);"></div>
+                </div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+
+    <!-- Own hand -->
+    <div style="position:absolute; left:0; right:0; bottom:0; height:{{ m.handH }}px; display:flex; align-items:flex-end; justify-content:space-between; padding:0 28px 20px; box-sizing:border-box;">
+
+      <div style="position:relative; width:{{ m.fanZoneW }}px; height:{{ m.fanH }}px;">
+        <sc-for list="{{ ownRoadCards }}" as="c" hint-placeholder-count="7">
+          <div style="position:absolute; left:{{ m.fanPivotX }}px; bottom:0; width:{{ m.miniCardW }}px; height:{{ m.miniCardH }}px; transform-origin:bottom center; transform:translateX({{ c.dx }}px) rotate({{ c.rot }}deg); box-shadow:0 8px 14px rgba(0,0,0,0.45);">
+            <div style="width:100%; height:100%; border-radius:6px; background:{{ m.asphalt }}; padding:3px; box-sizing:border-box;">
+              <div style="width:100%; height:100%; border-radius:4px; background:{{ c.bg }}; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+                <div style="width:60%; height:80%; clip-path:polygon(38% 0%, 62% 0%, 96% 100%, 4% 100%); background:{{ c.iconColor }}; position:relative;">
+                  <div style="position:absolute; top:0; left:50%; width:2px; height:100%; transform:translateX(-50%); background-image:repeating-linear-gradient(to bottom, {{ c.dashColor }} 0 6px, transparent 6px 11px);"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:40px;">
+        <div style="position:relative; width:{{ m.pileW }}px; height:{{ m.pileH }}px;">
+          <div style="width:100%; height:100%; background-image:url('{{ m.ownPileSrc }}'); background-size:contain; background-repeat:no-repeat; background-position:center;"></div>
+          <div style="position:absolute; left:50%; top:38%; transform:translate(-50%,-50%); background:oklch(15% 0.01 260 / 0.88); color:oklch(97% 0.01 90); font-family:'Oswald', sans-serif; font-weight:700; font-size:26px; padding:4px 14px; border-radius:8px; border:2px solid oklch(97% 0.01 90 / 0.25);">{{ m.ownPileCount }}</div>
+        </div>
+      </div>
+
+      <div style="position:relative; width:{{ m.fanZoneW }}px; height:{{ m.fanH }}px;">
+        <sc-for list="{{ ownChallengeCards }}" as="c" hint-placeholder-count="3">
+          <div style="position:absolute; right:{{ m.fanPivotX }}px; bottom:0; width:{{ m.miniCardW }}px; height:{{ m.miniCardH }}px; transform-origin:bottom center; transform:translateX({{ c.dx }}px) rotate({{ c.rot }}deg); box-shadow:0 8px 14px rgba(0,0,0,0.45);">
+            <div style="width:100%; height:100%; border-radius:6px; background:{{ m.asphalt }}; padding:3px; box-sizing:border-box;">
+              <div style="width:100%; height:100%; border-radius:4px; background:{{ m.panelBg }}; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+                <div style="width:52%; height:52%; transform:rotate(45deg); background:{{ m.diamondFill }}; border-radius:2px;"></div>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+function rand(seed) {
+  const x = Math.sin(seed * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+class Component extends DCLogic {
+  renderVals() {
+    const canvasW = 1680, canvasH = 1040;
+    const boardW = 1360, boardH = Math.round(boardW * 9 / 16);
+    const boardX = Math.round((canvasW - boardW) / 2);
+    const boardY = 155;
+    const handH = 220;
+    const oppBoxW = 270;
+    const oppBoxWSide = 130;
+
+    const suitColors = {
+      morado: 'oklch(46% 0.19 300)', azul: 'oklch(50% 0.16 250)', naranja: 'oklch(68% 0.17 45)',
+      blanco: 'oklch(95% 0.01 95)', verde: 'oklch(50% 0.14 150)', amarillo: 'oklch(87% 0.15 97)',
+      negro: 'oklch(18% 0.01 260)', rojo: 'oklch(52% 0.19 25)',
+    };
+    const iconDark = 'linear-gradient(180deg, oklch(38% 0.012 260), oklch(15% 0.01 260))';
+    const iconLight = 'linear-gradient(180deg, oklch(82% 0.012 260), oklch(56% 0.01 260))';
+
+    const roadHandKeys = ['rojo', 'rojo', 'azul', 'verde', 'amarillo', 'negro', 'blanco'];
+    const n1 = roadHandKeys.length;
+    const ownRoadCards = roadHandKeys.map((k, i) => ({
+      bg: suitColors[k],
+      iconColor: k === 'negro' ? iconLight : iconDark,
+      dashColor: k === 'negro' ? 'oklch(15% 0.01 260)' : 'oklch(97% 0.01 90)',
+      dx: (i - (n1 - 1) / 2) * 34,
+      rot: (i - (n1 - 1) / 2) * 7,
+    }));
+
+    const n2 = 3;
+    const ownChallengeCards = Array.from({ length: n2 }, (_, i) => ({
+      dx: (i - (n2 - 1) / 2) * 30,
+      rot: (i - (n2 - 1) / 2) * 8,
+    }));
+
+    const wildBg = `conic-gradient(${['morado','azul','naranja','blanco','verde','amarillo','negro','rojo'].map((k,i)=>`${suitColors[k]} ${i*45}deg ${(i+1)*45}deg`).join(', ')})`;
+    const roadDeckDrawKeys = ['rojo', 'azul', 'comodin', 'amarillo', 'negro'];
+    const roadDrawCards = roadDeckDrawKeys.map(k => k === 'comodin' ? {
+      bg: wildBg, iconColor: iconDark, dashColor: 'oklch(97% 0.01 90)',
+    } : {
+      bg: suitColors[k],
+      iconColor: k === 'negro' ? iconLight : iconDark,
+      dashColor: k === 'negro' ? 'oklch(15% 0.01 260)' : 'oklch(97% 0.01 90)',
+    });
+
+    const playerPalette = ['negro', 'verde', 'azul', 'rojo', 'amarillo'];
+    const oppLabels = ['Jugador 2', 'Jugador 3', 'Jugador 4', 'Jugador 5'];
+    const makeOpp = (idx, extra) => ({
+      label: oppLabels[idx],
+      colorKey: playerPalette[idx % playerPalette.length],
+      pileSrc: `assets/pila-${playerPalette[idx % playerPalette.length]}.png`,
+      pileCount: 15 + Math.floor(rand(idx * 7.7) * 25),
+      ...extra,
+    });
+
+    const topOpponents = [makeOpp(0, { x: Math.max(24, boardX + boardW * 0.08 - oppBoxW / 2) }), makeOpp(1, { x: Math.min(canvasW - oppBoxW - 24, boardX + boardW * 0.92 - oppBoxW / 2) })];
+    const leftOpponents = [makeOpp(2, { y: boardY + boardH / 2 - 130 })];
+    const rightOpponents = [makeOpp(3, { y: boardY + boardH / 2 - 130 })];
+
+    const tokens = [];
+
+    const m = {
+      canvasW, canvasH,
+      feltBg: 'radial-gradient(ellipse at 50% 30%, oklch(28% 0.05 155) 0%, oklch(18% 0.04 160) 100%)',
+      boardX, boardY, boardW, boardH,
+      boardSrc: 'uploads/Tablero Conecta Europa-selection.png',
+      oppBoxW, oppBoxWSide,
+      handH, fanZoneW: 480, fanH: 200, fanPivotX: 230,
+      miniCardW: 74, miniCardH: 104,
+      pileW: 150, pileH: 128,
+      ownPileSrc: 'assets/pila-verde.png',
+      ownPileCount: 23,
+      asphalt: 'oklch(20% 0.01 260)',
+      panelBg: 'oklch(15% 0.008 255)',
+      diamondFill: 'linear-gradient(160deg, oklch(24% 0.012 260), oklch(14% 0.01 260))',
+      deckCardW: 62, deckCardH: 88, miniBackScale: 0.24,
+    };
+
+    const deckStack = [0, 1, 2, 3, 4].map(i => ({ dx: i * 3, dy: -i * 3 }));
+
+    return { m, tokens, topOpponents, leftOpponents, rightOpponents, ownRoadCards, ownChallengeCards, roadDrawCards, deckStack };
+  }
+}
+
+</script>
+</body>
+</html>

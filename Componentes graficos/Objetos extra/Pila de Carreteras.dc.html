@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: oklch(13% 0.005 260); }
+    a { color: oklch(80% 0.14 250); }
+    a:hover { color: oklch(88% 0.14 250); }
+  </style>
+</helmet>
+<div style="min-height:100vh; width:100%; background:oklch(13% 0.005 260); font-family:'Work Sans', sans-serif; color:oklch(93% 0.01 90); padding:56px 32px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:36px;">
+
+  <div style="text-align:center; max-width:640px; display:flex; flex-direction:column; gap:10px;">
+    <div style="font-family:'Oswald', sans-serif; font-size:13px; letter-spacing:0.28em; color:oklch(65% 0.03 260); font-weight:600;">CONECTA EUROPA</div>
+    <div style="font-family:'Oswald', sans-serif; font-size:34px; font-weight:700; color:oklch(96% 0.01 90);">Pilas de Carreteras por Jugador</div>
+    <div style="font-size:14px; line-height:1.5; color:oklch(72% 0.02 260);">Una pila por color de jugador &mdash; fondo transparente, listas para componer en el mockup de la partida.</div>
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:36px;">
+    <sc-for list="{{ piles }}" as="pile" hint-placeholder-count="5">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+        <div id="{{ pile.id }}" style="position:relative; width:{{ metrics.canvasW }}px; height:{{ metrics.canvasH }}px;">
+          <div style="position:absolute; left:50%; top:{{ metrics.shadowTop }}px; width:{{ metrics.shadowW }}px; height:{{ metrics.shadowH }}px; transform:translateX(-50%); background:radial-gradient(closest-side, rgba(0,0,0,0.5), transparent 75%); filter:blur(9px);"></div>
+
+          <sc-for list="{{ pile.pieces }}" as="p" hint-placeholder-count="24">
+            <div style="position:absolute; left:0; top:0; width:{{ metrics.tokenW }}px; height:{{ metrics.tokenH }}px; transform:translate({{ p.x }}px, {{ p.y }}px) rotate({{ p.rotDeg }}) scale({{ p.scale }}); filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));">
+              <div style="position:relative; width:100%; height:100%; clip-path:{{ metrics.clip }}; background:{{ pile.baseFill }}; overflow:hidden;">
+                <div style="position:absolute; left:0; right:0; top:0; bottom:0; background:linear-gradient(160deg, rgba(255,255,255,0.32) 0%, transparent 42%);"></div>
+                <div style="position:absolute; left:0; right:0; top:50%; height:2px; transform:translateY(-50%); background-image:repeating-linear-gradient(to right, {{ pile.dashColor }} 0 6px, transparent 6px 11px); opacity:0.85;"></div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <div style="font-family:'Oswald', sans-serif; font-weight:600; font-size:14px; letter-spacing:0.16em; color:oklch(88% 0.01 90);">{{ pile.label }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;pieceCount&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 24, &quot;min&quot;: 12, &quot;max&quot;: 36, &quot;step&quot;: 1, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Pilas&quot; },
+  &quot;spread&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 0.85, &quot;min&quot;: 0.5, &quot;max&quot;: 1.2, &quot;step&quot;: 0.05, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Pilas&quot; }
+}">
+function rand(seed) {
+  const x = Math.sin(seed * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+class Component extends DCLogic {
+  renderVals() {
+    const count = Math.round(this.props.pieceCount ?? 24);
+    const spread = this.props.spread ?? 0.85;
+
+    const colors = [
+      { key: 'negro', label: 'NEGRO', base: 'oklch(24% 0.01 260)', dark: 'oklch(12% 0.01 260)', dash: 'oklch(97% 0.01 90)' },
+      { key: 'verde', label: 'VERDE', base: 'oklch(52% 0.15 150)', dark: 'oklch(34% 0.13 150)', dash: 'oklch(97% 0.01 90)' },
+      { key: 'azul', label: 'AZUL', base: 'oklch(52% 0.16 250)', dark: 'oklch(34% 0.14 250)', dash: 'oklch(97% 0.01 90)' },
+      { key: 'rojo', label: 'ROJO', base: 'oklch(54% 0.19 25)', dark: 'oklch(36% 0.17 25)', dash: 'oklch(97% 0.01 90)' },
+      { key: 'amarillo', label: 'AMARILLO', base: 'oklch(87% 0.15 97)', dark: 'oklch(68% 0.13 97)', dash: 'oklch(20% 0.01 260)' },
+    ];
+
+    const canvasW = 260, canvasH = 220;
+    const centerX = 130, centerY = 130, radiusMax = 92;
+    const clip = 'polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px)';
+
+    const piles = colors.map((c, ci) => {
+      const pieces = [];
+      for (let i = 0; i < count; i++) {
+        const s = ci * 97.3 + i * 3.17;
+        const a = rand(s) * Math.PI * 2;
+        const r = Math.sqrt(rand(s + 1.7)) * radiusMax * spread;
+        const x = centerX + r * Math.cos(a) - 28;
+        const y = centerY + r * Math.sin(a) * 0.5 - 9;
+        const rot = rand(s + 2.3) * 360;
+        const scale = 0.82 + rand(s + 3.9) * 0.4;
+        pieces.push({ id: i, x: Math.round(x), y: Math.round(y), rotDeg: rot.toFixed(1) + 'deg', scale: scale.toFixed(2), z: y });
+      }
+      pieces.sort((a, b) => a.z - b.z);
+      return {
+        key: c.key,
+        label: c.label,
+        id: 'pile-' + c.key,
+        pieces,
+        baseFill: `linear-gradient(160deg, ${c.base} 0%, ${c.base} 45%, ${c.dark} 100%)`,
+        dashColor: c.dash,
+      };
+    });
+
+    const metrics = {
+      canvasW, canvasH,
+      tokenW: 56, tokenH: 18,
+      clip,
+      shadowW: 210, shadowH: 90, shadowTop: 168,
+    };
+
+    return { piles, metrics };
+  }
+}
+
+</script>
+</body>
+</html>

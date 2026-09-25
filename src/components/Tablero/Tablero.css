@@ -1,0 +1,190 @@
+/* --- Tablero de juego (SVG) ---
+   Paleta tomada del diseño "Tablero Conecta Europa". */
+
+.tablero {
+  --tablero-acento: #d9a227;
+  --tablero-acento-claro: #e7b53c;
+  --tablero-texto: #eef3f6;
+  --tablero-fuente-titulo: 'Saira Condensed', 'Arial Narrow', sans-serif;
+  --tablero-fuente-mono: 'JetBrains Mono', monospace;
+
+  width: 100%;
+  margin: 0;
+  aspect-ratio: 16 / 9;
+  background-color: #07090a;
+  border-radius: 0.3rem;
+  overflow: hidden;
+}
+
+.tablero__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--tablero-fuente-titulo);
+}
+
+/* SVG auxiliar que usa el cálculo de geometría para saber si un punto está en tierra */
+.tablero-medidor {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  opacity: 0;
+}
+
+/* --- Patrones y fondo --- */
+.tablero__mar-fondo { fill: #0b1013; }
+.tablero__mar-linea { stroke: #18252f; stroke-width: 1.2; }
+.tablero__tierra-fondo { fill: #43443a; }
+.tablero__tierra-linea { stroke: #4e5044; stroke-width: 1.6; }
+.tablero__placa-fondo { fill: #14191d; }
+.tablero__placa-linea { stroke: #1a2126; stroke-width: 1; }
+.tablero__vineta-centro { stop-color: #000; stop-opacity: 0; }
+.tablero__vineta-borde { stop-color: #000; stop-opacity: 0.55; }
+
+.tablero__fondo { fill: #07090a; }
+.tablero__placa { fill: url(#tablero-placa); stroke: #2c353b; stroke-width: 2; }
+.tablero__marco-interior { fill: none; stroke: #1d252a; stroke-width: 1; }
+.tablero__borde-mapa { fill: none; stroke: #39434a; stroke-width: 2; }
+.tablero__mar { fill: url(#tablero-mar); }
+.tablero__tierra { fill: url(#tablero-tierra); stroke: #868c76; stroke-width: 2.6; }
+.tablero__agua-interior { fill: url(#tablero-mar); stroke: #868c76; stroke-width: 2.6; }
+.tablero__vineta { fill: url(#tablero-vineta); opacity: 0.4; pointer-events: none; }
+
+.tablero__grilla {
+  opacity: 0.5;
+  stroke: #3f4a52;
+  stroke-width: 1.2;
+  stroke-dasharray: 10 12;
+}
+
+/* --- Marcador de puntaje del borde --- */
+.tablero__puntaje rect { fill: #171c1f; stroke: #333e45; stroke-width: 1.4; }
+.tablero__puntaje text {
+  font-family: var(--tablero-fuente-mono);
+  font-size: 16px;
+  font-weight: 500;
+  fill: #939da4;
+  text-anchor: middle;
+}
+.tablero__puntaje--destacada rect { fill: #241d0b; stroke: var(--tablero-acento); }
+.tablero__puntaje--destacada text { fill: var(--tablero-acento-claro); }
+
+/* El relleno de la ficha viene del color del jugador (atributo fill) */
+.tablero__ficha-puntaje { stroke: #05080a; stroke-width: 2; }
+.tablero__ficha-puntaje--turno {
+  stroke: var(--tablero-texto);
+  stroke-width: 2.5;
+  animation: tablero-pulso 1.4s ease-in-out infinite;
+}
+
+/* --- Puentes --- */
+.tablero__puente-sombra { fill: none; stroke: #0a0e11; stroke-width: 48; stroke-linecap: butt; }
+.tablero__puente-tablero { fill: none; stroke: #57646d; stroke-width: 48; stroke-dasharray: 3 14; }
+.tablero__puente-baranda { fill: none; stroke: #8b98a1; stroke-width: 3; }
+.tablero__puente-pilar { fill: #79868f; stroke: #0a0e11; stroke-width: 1.5; }
+
+/* --- Rutas y casillas ---
+   Cada color de ruta define su relleno y su borde */
+.tablero__ruta--morado { --casilla-relleno: #c9569f; --casilla-borde: #e78ac4; }
+.tablero__ruta--azul { --casilla-relleno: #2b86d4; --casilla-borde: #6fb6ec; }
+.tablero__ruta--naranja { --casilla-relleno: #df7d26; --casilla-borde: #f5ab63; }
+.tablero__ruta--blanco { --casilla-relleno: #d8dde1; --casilla-borde: #f7fafb; }
+.tablero__ruta--verde { --casilla-relleno: #68a835; --casilla-borde: #9ad066; }
+.tablero__ruta--amarillo { --casilla-relleno: #e2bf1f; --casilla-borde: #f4dc63; }
+.tablero__ruta--negro { --casilla-relleno: #2f363c; --casilla-borde: #7b878f; }
+.tablero__ruta--rojo { --casilla-relleno: #c9382f; --casilla-borde: #e8706a; }
+.tablero__ruta--gris { --casilla-relleno: #78838b; --casilla-borde: #a7b2b9; }
+.tablero__ruta--puente { --casilla-borde: #e3ebf0; }
+
+.tablero__ruta {
+  cursor: pointer;
+  outline: none;
+}
+
+.tablero__casilla {
+  fill: var(--casilla-relleno);
+  stroke: var(--casilla-borde);
+  stroke-width: 2;
+  transition: stroke 0.15s, stroke-width 0.15s;
+}
+
+.tablero__casilla-interior {
+  fill: none;
+  stroke: var(--casilla-borde);
+  stroke-width: 1.2;
+  opacity: 0.45;
+}
+
+.tablero__ruta:hover .tablero__casilla,
+.tablero__ruta:focus-visible .tablero__casilla {
+  stroke: var(--tablero-texto);
+  stroke-width: 4;
+}
+
+.tablero__ruta--seleccionada .tablero__casilla,
+.tablero__ruta--seleccionada:hover .tablero__casilla {
+  stroke: var(--tablero-acento);
+  stroke-width: 6;
+}
+
+/* Ficha de carretera construida: el relleno es el color del jugador (atributo fill) */
+.tablero__ficha {
+  stroke: #05080a;
+  stroke-width: 2;
+}
+
+.tablero__ruta--del-turno .tablero__ficha {
+  stroke: var(--tablero-texto);
+}
+
+/* Marca de permiso de circulación: el borde es el color del jugador (atributo stroke) */
+.tablero__permiso circle {
+  fill: #0d1215;
+  stroke-width: 4;
+}
+
+.tablero__permiso text {
+  font-size: 18px;
+  font-weight: 700;
+  fill: var(--tablero-texto);
+  text-anchor: middle;
+}
+
+/* --- Ciudades --- */
+.tablero__ciudad { pointer-events: none; }
+.tablero__ciudad-anillo { fill: #0d1215; stroke: #8b98a1; stroke-width: 2.5; }
+.tablero__ciudad-nucleo { fill: var(--tablero-acento); }
+
+.tablero__etiquetas {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  fill: var(--tablero-texto);
+  stroke: #05080a;
+  stroke-width: 8;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.tablero__etiqueta--start { text-anchor: start; }
+.tablero__etiqueta--middle { text-anchor: middle; }
+.tablero__etiqueta--end { text-anchor: end; }
+
+/* --- Tabla de puntos por tramo --- */
+.tablero__leyenda { font-family: var(--tablero-fuente-mono); pointer-events: none; }
+.tablero__leyenda-caja { fill: #101519; fill-opacity: 0.93; stroke: #4c5560; stroke-width: 2.5; }
+.tablero__leyenda-titulo { font-size: 21px; letter-spacing: 2.8px; fill: var(--tablero-acento); }
+.tablero__leyenda-linea { stroke: #3d474e; stroke-width: 1.6; }
+.tablero__leyenda-cabecera { font-size: 15px; letter-spacing: 1.6px; fill: #7f8b93; }
+.tablero__leyenda-fila { font-size: 22px; fill: #dbe3e8; }
+.tablero__leyenda-bloque { fill: #78838b; stroke: #a7b2b9; stroke-width: 1.2; }
+
+@keyframes tablero-pulso {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tablero__ficha-puntaje--turno { animation: none; }
+}

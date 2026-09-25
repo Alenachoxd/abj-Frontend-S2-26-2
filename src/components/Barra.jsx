@@ -5,10 +5,13 @@ function Barra() {
   return (
     <header>
       <nav className="barra">
-        <Link to="/" className="logo">
-          <img src="/logo.png" alt="Logo de Conecta Europa" className="logo-icono" />
-          Conecta <span className="logo-naranja">Europa</span>
-        </Link>
+        <div className="marca">
+          <Link to="/" className="logo">
+            <img src="/logo.png" alt="Logo de Conecta Europa" className="logo-icono" />
+            Conecta <span className="logo-naranja">Europa</span>
+          </Link>
+          <Link to="/juego" className="boton boton-probar">Probar juego</Link>
+        </div>
 
         <div className="links">
           <Link to="/reglas">Cómo se juega</Link>

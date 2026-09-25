@@ -1,0 +1,27 @@
+.juego {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.juego__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.juego__cabecera h1 {
+  margin-bottom: 0;
+}
+
+.juego__turno,
+.juego__seleccion {
+  margin-bottom: 0;
+  color: var(--gris);
+}
+
+.juego__turno strong {
+  color: var(--naranja);
+}
