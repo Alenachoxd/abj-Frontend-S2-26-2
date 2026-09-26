@@ -37,6 +37,9 @@ Y agregar una ventana inicial que explica que se trata de una partida de prueba:
 
 ![Pedido de la ventana de aviso de partida de prueba](image-4.png)
 
+También se reubicaron los nombres de algunas ciudades que tapaban rutas en el tablero: Venecia, Madrid, Cádiz, Roma, Estocolmo, Zúrich y Sebastopol. El equipo indicó cuáles mover y hacia dónde, y la herramienta ajustó la posición de cada etiqueta en `mockTablero.json`, revisándola con capturas ampliadas del tablero.
+![alt text](image-13.png)![alt text](image-14.png)![alt text](image-15.png)![alt text](image-16.png)![alt text](image-17.png)
+
 ### Datos mock
 
 Claude Code también se usó para generar los datos mock de `src/data/`, siguiendo la estructura del protocolo:
