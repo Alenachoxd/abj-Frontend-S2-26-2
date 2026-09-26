@@ -10,6 +10,8 @@
     },
     "cartas_visibles": ["rojo", "verde", "comodin", "azul", "naranja"],
     "cartas_en_mazo": 58,
+    "cartas_en_descarte": 12,
+    "descarte_superior": ["azul", "azul", "comodin", "negro", "negro", "negro"],
     "jugadores": [
       {
         "jugador_id": 41,
@@ -19,8 +21,7 @@
         "carreteras_restantes": 37,
         "cantidad_cartas_mano": 6,
         "permisos_usados": 1,
-        "tiene_mejora_desafio_largo": false,
-        "puntaje": 10
+        "tiene_mejora_desafio_largo": false
       },
       {
         "jugador_id": 42,
@@ -30,8 +31,7 @@
         "carreteras_restantes": 35,
         "cantidad_cartas_mano": 9,
         "permisos_usados": 0,
-        "tiene_mejora_desafio_largo": true,
-        "puntaje": 15
+        "tiene_mejora_desafio_largo": true
       },
       {
         "jugador_id": 43,
@@ -41,8 +41,7 @@
         "carreteras_restantes": 35,
         "cantidad_cartas_mano": 4,
         "permisos_usados": 1,
-        "tiene_mejora_desafio_largo": false,
-        "puntaje": 16
+        "tiene_mejora_desafio_largo": false
       },
       {
         "jugador_id": 44,
@@ -52,8 +51,7 @@
         "carreteras_restantes": 40,
         "cantidad_cartas_mano": 7,
         "permisos_usados": 0,
-        "tiene_mejora_desafio_largo": false,
-        "puntaje": 6
+        "tiene_mejora_desafio_largo": false
       }
     ],
     "rutas_reclamadas": [
@@ -75,13 +73,14 @@
     ],
     "bitacora": [
       { "numero_turno": 19, "jugador_id": 43, "tipo_accion": "comprar_permiso", "descripcion": "ale_mora compró un permiso sobre Berlín – Viena (1 comodín)" },
-      { "numero_turno": 20, "jugador_id": 44, "tipo_accion": "construir_ruta", "descripcion": "lukas_v construyó Madrid – Barcelona (+2 pts)" },
-      { "numero_turno": 21, "jugador_id": 41, "tipo_accion": "construir_puente", "descripcion": "benja_m construyó el puente París – Zúrich (+4 pts)" },
-      { "numero_turno": 22, "jugador_id": 42, "tipo_accion": "construir_ruta", "descripcion": "joaco_r construyó Berlín – Danzig (+7 pts)" }
+      { "numero_turno": 20, "jugador_id": 44, "tipo_accion": "construir_ruta", "descripcion": "lukas_v construyó Madrid – Barcelona" },
+      { "numero_turno": 21, "jugador_id": 41, "tipo_accion": "construir_puente", "descripcion": "benja_m construyó el puente París – Zúrich" },
+      { "numero_turno": 22, "jugador_id": 42, "tipo_accion": "construir_ruta", "descripcion": "joaco_r construyó Berlín – Danzig" }
     ],
     "ganador_jugador_id": null,
     "privado": {
       "jugador_id": 41,
+      "puntaje": 10,
       "mano": { "azul": 3, "blanco": 1, "verde": 2 },
       "desafios": [
         { "desafio_id": 5, "tipo": "largo", "ciudad_a": "París", "ciudad_b": "Constantinopla", "puntos": 20, "completado": false },

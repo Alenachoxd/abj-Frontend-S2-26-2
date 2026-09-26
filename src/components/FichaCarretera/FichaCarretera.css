@@ -1,0 +1,156 @@
+/* --- Ficha de carretera (diseño "Ficha Carretera 3D") ---
+   Cada paleta sale de la fórmula del diseño: oklch(l + Δl, c + Δc, tono) */
+
+.ficha-paleta--negro {
+  --ficha-halo: oklch(82% 0.01 260);
+  --ficha-claro: oklch(42% 0 260);
+  --ficha-base: oklch(30% 0.01 260);
+  --ficha-oscuro: oklch(20% 0.01 260);
+  --ficha-mas-oscuro: oklch(10% 0 260);
+  --ficha-oscurisimo: oklch(8% 0 260);
+  --ficha-linea: oklch(92% 0.01 90);
+}
+
+.ficha-paleta--verde {
+  --ficha-halo: oklch(72% 0.17 150);
+  --ficha-claro: oklch(68% 0.13 150);
+  --ficha-base: oklch(56% 0.15 150);
+  --ficha-oscuro: oklch(46% 0.15 150);
+  --ficha-mas-oscuro: oklch(36% 0.13 150);
+  --ficha-oscurisimo: oklch(26% 0.11 150);
+  --ficha-linea: oklch(97% 0.01 90);
+}
+
+.ficha-paleta--azul {
+  --ficha-halo: oklch(70% 0.16 250);
+  --ficha-claro: oklch(67% 0.14 250);
+  --ficha-base: oklch(55% 0.16 250);
+  --ficha-oscuro: oklch(45% 0.16 250);
+  --ficha-mas-oscuro: oklch(35% 0.14 250);
+  --ficha-oscurisimo: oklch(25% 0.12 250);
+  --ficha-linea: oklch(97% 0.01 90);
+}
+
+.ficha-paleta--rojo {
+  --ficha-halo: oklch(68% 0.2 25);
+  --ficha-claro: oklch(68% 0.17 25);
+  --ficha-base: oklch(56% 0.19 25);
+  --ficha-oscuro: oklch(46% 0.19 25);
+  --ficha-mas-oscuro: oklch(36% 0.17 25);
+  --ficha-oscurisimo: oklch(26% 0.15 25);
+  --ficha-linea: oklch(97% 0.01 90);
+}
+
+.ficha-paleta--amarillo {
+  --ficha-halo: oklch(90% 0.17 95);
+  --ficha-claro: oklch(97% 0.14 95);
+  --ficha-base: oklch(86% 0.16 95);
+  --ficha-oscuro: oklch(76% 0.16 95);
+  --ficha-mas-oscuro: oklch(66% 0.14 95);
+  --ficha-oscurisimo: oklch(56% 0.12 95);
+  --ficha-linea: oklch(98% 0.02 95);
+}
+
+/* Para colores de jugador que no tengan paleta propia */
+.ficha-paleta--generica {
+  --ficha-halo: oklch(80% 0 0);
+  --ficha-claro: oklch(72% 0 0);
+  --ficha-base: oklch(60% 0 0);
+  --ficha-oscuro: oklch(50% 0 0);
+  --ficha-mas-oscuro: oklch(40% 0 0);
+  --ficha-oscurisimo: oklch(30% 0 0);
+  --ficha-linea: oklch(97% 0.01 90);
+}
+
+/* Paradas de los degradados */
+.ficha-parada--claro { stop-color: var(--ficha-claro); }
+.ficha-parada--base { stop-color: var(--ficha-base); }
+.ficha-parada--oscuro { stop-color: var(--ficha-oscuro); }
+.ficha-parada--mas-oscuro { stop-color: var(--ficha-mas-oscuro); }
+.ficha-parada--oscurisimo { stop-color: var(--ficha-oscurisimo); }
+.ficha-parada--brillo { stop-color: #fff; stop-opacity: 0.22; }
+.ficha-parada--brillo-nulo { stop-color: #fff; stop-opacity: 0; }
+
+/* Piezas de la ficha */
+.ficha-carretera {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ficha-colocar 0.35s ease-out;
+}
+
+/* Halo difuminado del color del jugador alrededor de la ficha */
+.ficha-carretera__halo {
+  fill: var(--ficha-halo);
+  opacity: 0.8;
+  filter: blur(7px);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ficha-destello 0.9s ease-out;
+}
+
+.ficha-carretera__sombra {
+  fill: rgba(0, 0, 0, 0.55);
+}
+
+/* Grosor visible de la pieza bajo la cara superior */
+.ficha-carretera__canto {
+  fill: var(--ficha-mas-oscuro);
+}
+
+.ficha-carretera__cara {
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 0.8;
+}
+
+.ficha-carretera__cara--negro { fill: url(#ficha-cara-negro); }
+.ficha-carretera__cara--verde { fill: url(#ficha-cara-verde); }
+.ficha-carretera__cara--azul { fill: url(#ficha-cara-azul); }
+.ficha-carretera__cara--rojo { fill: url(#ficha-cara-rojo); }
+.ficha-carretera__cara--amarillo { fill: url(#ficha-cara-amarillo); }
+.ficha-carretera__cara--generica { fill: url(#ficha-cara-generica); }
+
+.ficha-carretera__carril {
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 0.5;
+}
+
+.ficha-carretera__carril--negro { fill: url(#ficha-carril-negro); }
+.ficha-carretera__carril--verde { fill: url(#ficha-carril-verde); }
+.ficha-carretera__carril--azul { fill: url(#ficha-carril-azul); }
+.ficha-carretera__carril--rojo { fill: url(#ficha-carril-rojo); }
+.ficha-carretera__carril--amarillo { fill: url(#ficha-carril-amarillo); }
+.ficha-carretera__carril--generica { fill: url(#ficha-carril-generica); }
+
+.ficha-carretera__borde {
+  stroke: var(--ficha-linea);
+  stroke-width: 0.6;
+  opacity: 0.55;
+}
+
+.ficha-carretera__eje {
+  stroke: var(--ficha-linea);
+  stroke-width: 1;
+  stroke-dasharray: 4.7 3.2;
+}
+
+.ficha-carretera__brillo {
+  fill: url(#ficha-brillo);
+}
+
+/* La ficha "cae" sobre la casilla al construir la ruta */
+@keyframes ficha-colocar {
+  from { opacity: 0; transform: scale(1.35) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Al colocarla, el halo se enciende con fuerza y luego queda suave */
+@keyframes ficha-destello {
+  0% { opacity: 0; transform: scale(0.8); }
+  35% { opacity: 1; transform: scale(1.35); }
+  100% { opacity: 0.8; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ficha-carretera,
+  .ficha-carretera__halo { animation: none; }
+}

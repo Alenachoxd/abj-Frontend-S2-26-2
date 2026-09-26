@@ -1,0 +1,112 @@
+.panel-rival {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.5rem;
+  border-radius: 0.6rem;
+  background-color: oklch(15% 0.01 260 / 0.6);
+  font-family: 'Oswald', sans-serif;
+}
+
+.panel-rival__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.panel-rival__color {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.panel-rival__nombre {
+  margin: 0;
+  color: oklch(88% 0.02 90);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: none;
+}
+
+.panel-rival__mejora {
+  padding: 0 0.3rem;
+  border-radius: 0.25rem;
+  background-color: var(--naranja);
+  color: black;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.panel-rival__contenido {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* La versión vertical (a los costados del tablero) solo se usa en escritorio */
+@media (min-width: 64rem) {
+  .panel-rival--vertical .panel-rival__contenido {
+    flex-direction: column;
+  }
+}
+
+.panel-rival__cartas {
+  position: relative;
+}
+
+/* Abanico de reversos superpuestos */
+.panel-rival__abanico {
+  display: flex;
+  margin: 0;
+  padding: 0 0 0 1.1rem;
+  list-style: none;
+}
+
+.panel-rival__abanico li {
+  margin: 0 0 0 -1.1rem;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
+}
+
+.panel-rival__abanico li:nth-child(odd) { transform: rotate(-4deg); }
+.panel-rival__abanico li:nth-child(even) { transform: rotate(4deg); }
+
+.panel-rival__abanico .carta-reverso {
+  --u: 0.16px;
+  padding: 2px;
+}
+
+.panel-rival__conteo {
+  position: absolute;
+  right: -0.4rem;
+  bottom: -0.3rem;
+  min-width: 1.4rem;
+  padding: 0 0.3rem;
+  border-radius: 0.7rem;
+  background-color: var(--naranja);
+  color: black;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.panel-rival__datos {
+  display: flex;
+  gap: 0.8rem;
+  margin: 0;
+  color: var(--gris);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panel-rival__datos div {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.panel-rival__datos dd {
+  margin: 0;
+  color: var(--texto);
+  font-weight: 600;
+}

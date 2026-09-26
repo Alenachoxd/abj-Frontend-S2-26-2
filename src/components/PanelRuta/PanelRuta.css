@@ -1,0 +1,219 @@
+.panel-ruta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1rem;
+  border: 1px solid var(--naranja);
+  border-radius: 0.4rem;
+  background-color: var(--caja);
+}
+
+.panel-ruta__cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.panel-ruta__cabecera h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.panel-ruta__cerrar {
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--gris);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.panel-ruta__cerrar:hover {
+  color: var(--texto);
+}
+
+.panel-ruta__datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel-ruta__datos li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 1rem;
+  color: var(--gris);
+  font-size: 0.75rem;
+}
+
+/* Muestra del color de la ruta (mismos colores que el tablero) */
+.panel-ruta__muestra {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 0.15rem;
+}
+
+.panel-ruta__muestra--morado, .panel-ruta__opcion--morado { --muestra: #c9569f; }
+.panel-ruta__muestra--azul, .panel-ruta__opcion--azul { --muestra: #2b86d4; }
+.panel-ruta__muestra--naranja, .panel-ruta__opcion--naranja { --muestra: #df7d26; }
+.panel-ruta__muestra--blanco, .panel-ruta__opcion--blanco { --muestra: #d8dde1; }
+.panel-ruta__muestra--verde, .panel-ruta__opcion--verde { --muestra: #68a835; }
+.panel-ruta__muestra--amarillo, .panel-ruta__opcion--amarillo { --muestra: #e2bf1f; }
+.panel-ruta__muestra--negro, .panel-ruta__opcion--negro { --muestra: #2f363c; }
+.panel-ruta__muestra--rojo, .panel-ruta__opcion--rojo { --muestra: #c9382f; }
+.panel-ruta__muestra--gris { --muestra: #78838b; }
+
+.panel-ruta__muestra {
+  background-color: var(--muestra);
+}
+
+.panel-ruta__texto {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.panel-ruta__texto--ok {
+  color: #7fd28f;
+}
+
+.panel-ruta__texto--nota {
+  color: var(--gris);
+  font-size: 0.78rem;
+}
+
+.panel-ruta__aviso {
+  margin: 0;
+  color: #ff8a78;
+  font-size: 0.8rem;
+}
+
+/* Selector de color para rutas y puentes grises */
+.panel-ruta__colores {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.panel-ruta__colores legend {
+  margin-bottom: 0.4rem;
+  color: var(--gris);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.panel-ruta__opcion {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  border: 2px solid transparent;
+  border-radius: 0.3rem;
+  background-color: var(--muestra);
+  cursor: pointer;
+}
+
+.panel-ruta__opcion input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.panel-ruta__opcion span {
+  padding: 0 0.35rem;
+  border-radius: 0.6rem;
+  background-color: oklch(15% 0.01 260 / 0.85);
+  color: var(--texto);
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.panel-ruta__opcion:has(input:checked) {
+  border-color: var(--texto);
+  box-shadow: 0 0 0 2px var(--naranja);
+}
+
+.panel-ruta__opcion:has(input:focus-visible) {
+  outline: 2px solid var(--naranja);
+  outline-offset: 2px;
+}
+
+.panel-ruta__selector {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+}
+
+.panel-ruta__selector span {
+  flex: 1;
+  color: var(--gris);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.panel-ruta__selector .boton {
+  padding: 0.1rem 0.6rem;
+}
+
+.panel-ruta__selector .boton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.panel-ruta__selector output {
+  min-width: 1.5rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.panel-ruta__pago {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel-ruta__pago li {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  font-weight: bold;
+}
+
+.panel-ruta__pago .carta-carretera {
+  --u: 0.18px;
+  padding: 2px;
+}
+
+.panel-ruta__coincide {
+  filter: drop-shadow(0 0 5px #ff7a66);
+}
+
+.panel-ruta__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.panel-ruta__acciones .boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

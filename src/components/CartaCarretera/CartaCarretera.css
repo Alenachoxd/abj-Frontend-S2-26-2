@@ -1,0 +1,157 @@
+/* --- Carta de carretera ---
+   Todas las medidas se escalan con --u (1 unidad = 1px en la carta de 258x364 del diseño) */
+
+.carta-carretera {
+  --u: 0.4px;
+  --carta-asfalto: oklch(20% 0.01 260);
+  --carta-texto: oklch(93% 0.01 90);
+  --camino-relleno: linear-gradient(180deg, oklch(38% 0.012 260) 0%, oklch(25% 0.01 260) 55%, oklch(15% 0.01 260) 100%);
+  --camino-linea: oklch(97% 0.01 90);
+
+  flex-shrink: 0;
+  width: calc(258 * var(--u));
+  height: calc(364 * var(--u));
+  padding: calc(9 * var(--u));
+  background-color: var(--carta-asfalto);
+  clip-path: polygon(
+    calc(18 * var(--u)) 0, calc(100% - 18 * var(--u)) 0, 100% calc(18 * var(--u)),
+    100% calc(100% - 18 * var(--u)), calc(100% - 18 * var(--u)) 100%, calc(18 * var(--u)) 100%,
+    0 calc(100% - 18 * var(--u)), 0 calc(18 * var(--u))
+  );
+}
+
+.carta-carretera--mini { --u: 0.29px; padding: 3px; }
+.carta-carretera--mediana { --u: 0.4px; }
+.carta-carretera--grande { --u: 0.7px; }
+
+/* Colores del diseño "Cartas de Carretera" */
+.carta-carretera--morado { --carta-fondo: oklch(46% 0.19 300); }
+.carta-carretera--azul { --carta-fondo: oklch(50% 0.16 250); }
+.carta-carretera--naranja { --carta-fondo: oklch(68% 0.17 45); }
+.carta-carretera--blanco { --carta-fondo: oklch(95% 0.01 95); }
+.carta-carretera--verde { --carta-fondo: oklch(50% 0.14 150); }
+.carta-carretera--amarillo { --carta-fondo: oklch(87% 0.15 97); }
+.carta-carretera--rojo { --carta-fondo: oklch(52% 0.19 25); }
+.carta-carretera--negro {
+  --carta-fondo: oklch(18% 0.01 260);
+  --camino-relleno: linear-gradient(180deg, oklch(82% 0.012 260) 0%, oklch(68% 0.01 260) 55%, oklch(56% 0.01 260) 100%);
+  --camino-linea: oklch(18% 0.01 260);
+}
+.carta-carretera--comodin {
+  --carta-fondo: conic-gradient(
+    oklch(46% 0.19 300) 0deg 45deg, oklch(50% 0.16 250) 45deg 90deg,
+    oklch(68% 0.17 45) 90deg 135deg, oklch(95% 0.01 95) 135deg 180deg,
+    oklch(50% 0.14 150) 180deg 225deg, oklch(87% 0.15 97) 225deg 270deg,
+    oklch(18% 0.01 260) 270deg 315deg, oklch(52% 0.19 25) 315deg 360deg
+  );
+}
+
+.carta-carretera__cara {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--carta-fondo);
+  border-radius: calc(4 * var(--u));
+}
+
+/* Textura granulada */
+.carta-carretera__cara::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.45;
+  mix-blend-mode: multiply;
+  background-image: repeating-radial-gradient(circle at 4px 4px, rgba(0, 0, 0, 0.35) 0 1.1px, transparent 1.1px 9px);
+  pointer-events: none;
+}
+
+.carta-carretera__sello {
+  position: absolute;
+  top: calc(14 * var(--u));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: calc(4 * var(--u)) calc(10 * var(--u));
+  background-color: var(--carta-asfalto);
+  color: var(--carta-texto);
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: max(6px, calc(8.5 * var(--u)));
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Ícono de camino: bordes claros, asfalto al centro y línea discontinua */
+.carta-carretera__camino {
+  position: relative;
+  width: calc(96 * var(--u));
+  height: calc(150 * var(--u));
+  margin-bottom: calc(40 * var(--u));
+  background-color: var(--camino-linea);
+  clip-path: polygon(38% 0%, 62% 0%, 97% 100%, 3% 100%);
+  filter: drop-shadow(0 calc(10 * var(--u)) calc(16 * var(--u)) rgba(0, 0, 0, 0.5));
+}
+
+.carta-carretera--mini .carta-carretera__camino {
+  width: 58%;
+  height: 78%;
+  margin-bottom: 0;
+}
+
+.carta-carretera__camino::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--camino-relleno);
+  clip-path: polygon(41.2% 0%, 58.8% 0%, 92% 100%, 8% 100%);
+}
+
+.carta-carretera__camino::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max(2px, calc(5 * var(--u)));
+  height: 100%;
+  transform: translateX(-50%);
+  background-image: repeating-linear-gradient(to bottom, var(--camino-linea) 0 calc(14 * var(--u)), transparent calc(14 * var(--u)) calc(26 * var(--u)));
+}
+
+.carta-carretera__banda {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--u));
+  height: calc(72 * var(--u));
+  background-color: var(--carta-asfalto);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.carta-carretera__banda strong {
+  color: var(--carta-texto);
+  font-family: 'Oswald', sans-serif;
+  font-size: max(10px, calc(25 * var(--u)));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.carta-carretera__banda small {
+  color: oklch(70% 0.02 260);
+  font-family: 'Work Sans', sans-serif;
+  font-size: max(6px, calc(9.5 * var(--u)));
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-transform: uppercase;
+}

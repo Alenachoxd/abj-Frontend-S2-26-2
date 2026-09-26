@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: oklch(13% 0.005 260); }
+    a { color: oklch(80% 0.14 250); }
+    a:hover { color: oklch(88% 0.14 250); }
+  </style>
+</helmet>
+<div style="min-height:100vh; width:100%; background:oklch(13% 0.005 260); font-family:'Work Sans', sans-serif; color:oklch(93% 0.01 90); padding:56px 32px 72px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:40px;">
+
+  <div style="text-align:center; max-width:640px; display:flex; flex-direction:column; gap:10px;">
+    <div style="font-family:'Oswald', sans-serif; font-size:13px; letter-spacing:0.28em; color:oklch(65% 0.03 260); font-weight:600;">CONECTA EUROPA</div>
+    <div style="font-family:'Oswald', sans-serif; font-size:40px; font-weight:700; color:oklch(96% 0.01 90);">Ficha de Carretera</div>
+    <div style="font-size:14px; line-height:1.5; color:oklch(72% 0.02 260);">La pieza que se coloca en cada slot del tablero &mdash; una por color de jugador.</div>
+  </div>
+
+  <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:28px; max-width:1500px;">
+    <sc-for list="{{ tokens }}" as="t" hint-placeholder-count="5">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:14px;">
+        <div id="{{ t.id }}" style="position:relative; width:{{ m.stageW }}px; height:{{ m.stageH }}px; perspective:1100px; display:flex; align-items:center; justify-content:center; background:radial-gradient(ellipse at 50% 45%, oklch(22% 0.01 260) 0%, oklch(15% 0.008 260) 70%); border-radius:14px;">
+          <div style="position:relative; width:0; height:0; transform-style:preserve-3d; transform:rotateX({{ m.tiltX }}deg) rotateZ({{ m.tiltZ }}deg);">
+
+            <div style="position:absolute; left:{{ m.shadowL }}px; top:{{ m.shadowT }}px; width:{{ m.shadowW }}px; height:{{ m.shadowH }}px; transform:translateZ({{ m.shadowZ }}px); background:rgba(0,0,0,0.55); border-radius:{{ m.shadowH }}px; box-shadow:0 0 22px 14px rgba(0,0,0,0.45);"></div>
+
+            <div style="position:absolute; left:{{ m.negHalfW }}px; top:{{ m.negHalfH }}px; width:{{ m.w }}px; height:{{ m.h }}px; transform:translateY({{ m.halfD }}px) rotateX(-90deg); background:linear-gradient(180deg, {{ t.dark }} 0%, {{ t.darker }} 100%); border-radius:0 0 3px 3px;"></div>
+            <div style="position:absolute; left:{{ m.negHalfW }}px; top:{{ m.negHalfH }}px; width:{{ m.w }}px; height:{{ m.h }}px; transform:translateY({{ m.negHalfD }}px) rotateX(90deg); background:{{ t.darker }};"></div>
+            <div style="position:absolute; left:{{ m.negHalfH }}px; top:{{ m.negHalfD }}px; width:{{ m.h }}px; height:{{ m.d }}px; transform:translateX({{ m.halfW }}px) rotateY(90deg); background:linear-gradient(90deg, {{ t.darker }} 0%, {{ t.darkest }} 100%);"></div>
+            <div style="position:absolute; left:{{ m.negHalfH }}px; top:{{ m.negHalfD }}px; width:{{ m.h }}px; height:{{ m.d }}px; transform:translateX({{ m.negHalfW }}px) rotateY(-90deg); background:linear-gradient(90deg, {{ t.darkest }} 0%, {{ t.darker }} 100%);"></div>
+
+            <div style="position:absolute; left:{{ m.negHalfW }}px; top:{{ m.negHalfD }}px; width:{{ m.w }}px; height:{{ m.d }}px; transform:translateZ({{ m.halfH }}px); background:linear-gradient(170deg, {{ t.light }} 0%, {{ t.base }} 45%, {{ t.dark }} 100%); border-radius:3px; box-shadow:inset 0 0 0 1px rgba(255,255,255,0.18), inset 0 2px 0 rgba(255,255,255,0.3); overflow:hidden;">
+              <div style="position:absolute; left:{{ m.laneInset }}px; right:{{ m.laneInset }}px; top:{{ m.laneTop }}px; bottom:{{ m.laneTop }}px; background:linear-gradient(180deg, {{ t.darkest }} 0%, {{ t.darker }} 100%); border-radius:2px; box-shadow:inset 0 3px 5px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.25);">
+                <div style="position:absolute; left:6px; right:6px; top:4px; height:2px; background:{{ t.line }}; opacity:0.55;"></div>
+                <div style="position:absolute; left:6px; right:6px; bottom:4px; height:2px; background:{{ t.line }}; opacity:0.55;"></div>
+                <div style="position:absolute; left:10px; right:10px; top:50%; height:{{ m.dashH }}px; transform:translateY(-50%); background-image:repeating-linear-gradient(to right, {{ t.line }} 0 18px, transparent 18px 30px);"></div>
+              </div>
+              <div style="position:absolute; inset:0; background:linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.22) 42%, transparent 54%); pointer-events:none;"></div>
+            </div>
+
+          </div>
+        </div>
+        <div style="font-family:'Oswald', sans-serif; font-weight:600; font-size:15px; letter-spacing:0.18em; color:oklch(88% 0.01 90);">{{ t.label }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;tiltX&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 58, &quot;min&quot;: 0, &quot;max&quot;: 80, &quot;step&quot;: 1, &quot;unit&quot;: &quot;°&quot;, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Vista&quot; },
+  &quot;tiltZ&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: -26, &quot;min&quot;: -60, &quot;max&quot;: 60, &quot;step&quot;: 1, &quot;unit&quot;: &quot;°&quot;, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Vista&quot; },
+  &quot;thickness&quot;: { &quot;editor&quot;: &quot;range&quot;, &quot;default&quot;: 26, &quot;min&quot;: 8, &quot;max&quot;: 50, &quot;step&quot;: 1, &quot;unit&quot;: &quot;px&quot;, &quot;tsType&quot;: &quot;number&quot;, &quot;section&quot;: &quot;Ficha&quot; }
+}">
+class Component extends DCLogic {
+  renderVals() {
+    const tiltX = this.props.tiltX ?? 58;
+    const tiltZ = this.props.tiltZ ?? -26;
+    const h = this.props.thickness ?? 26;
+    const w = 220, d = 62;
+
+    const colors = [
+      { key: 'negro', label: 'NEGRO', hue: 260, c: 0.01, l: 30, line: 'oklch(92% 0.01 90)' },
+      { key: 'verde', label: 'VERDE', hue: 150, c: 0.15, l: 56, line: 'oklch(97% 0.01 90)' },
+      { key: 'azul', label: 'AZUL', hue: 250, c: 0.16, l: 55, line: 'oklch(97% 0.01 90)' },
+      { key: 'rojo', label: 'ROJO', hue: 25, c: 0.19, l: 56, line: 'oklch(97% 0.01 90)' },
+      { key: 'amarillo', label: 'AMARILLO', hue: 95, c: 0.16, l: 86, line: 'oklch(97% 0.02 95)' },
+    ];
+
+    const tokens = colors.map(k => {
+      const o = (dl, dc = 0) => `oklch(${Math.max(8, Math.min(97, k.l + dl))}% ${Math.max(0, k.c + dc).toFixed(3)} ${k.hue})`;
+      return {
+        id: 'ficha-' + k.key, label: k.label,
+        light: o(12, -0.02), base: o(0), dark: o(-10), darker: o(-20, -0.02), darkest: o(-30, -0.04),
+        line: k.key === 'amarillo' ? 'oklch(98% 0.02 95)' : k.line,
+      };
+    });
+
+    const m = {
+      stageW: 270, stageH: 220,
+      tiltX, tiltZ,
+      w, d, h,
+      halfW: w / 2, negHalfW: -w / 2,
+      halfD: d / 2, negHalfD: -d / 2,
+      halfH: h / 2, negHalfH: -h / 2,
+      laneInset: 10, laneTop: 12, dashH: 3,
+      shadowW: w + 10, shadowH: d + 10, shadowL: -(w + 10) / 2, shadowT: -(d + 10) / 2 + 6, shadowZ: -h / 2 - 1,
+    };
+
+    return { tokens, m };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+.pila-descarte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pila-descarte__titulo {
+  margin: 0;
+  color: oklch(75% 0.02 90);
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Todas las cartas comparten la misma celda y se superponen */
+.pila-descarte__monton {
+  display: grid;
+  place-items: center;
+  width: 7.2rem;
+  height: 7.6rem;
+}
+
+.pila-descarte__carta {
+  grid-area: 1 / 1;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.55));
+  animation: descarte-tirar 0.4s ease-out;
+}
+
+/* Desorden de cada carta: giro y desplazamiento propios */
+.pila-descarte__carta--0 { rotate: -14deg; translate: -9px 5px; }
+.pila-descarte__carta--1 { rotate: 10deg; translate: 7px -4px; }
+.pila-descarte__carta--2 { rotate: -4deg; translate: -3px -7px; }
+.pila-descarte__carta--3 { rotate: 19deg; translate: 10px 6px; }
+.pila-descarte__carta--4 { rotate: -23deg; translate: -11px -2px; }
+.pila-descarte__carta--5 { rotate: 6deg; translate: 2px 8px; }
+.pila-descarte__carta--6 { rotate: -9deg; translate: 8px -8px; }
+.pila-descarte__carta--7 { rotate: 26deg; translate: -6px 3px; }
+
+.pila-descarte__vacio {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 74px;
+  height: 104px;
+  border: 2px dashed oklch(75% 0.02 90 / 0.35);
+  border-radius: 6px;
+  color: oklch(75% 0.02 90 / 0.6);
+  font-family: 'Oswald', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* La carta llega desde arriba, girando, como si la hubieran tirado sobre la mesa */
+@keyframes descarte-tirar {
+  from {
+    opacity: 0;
+    transform: translate(26px, -48px) rotate(-35deg) scale(1.15);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pila-descarte__carta { animation: none; }
+}

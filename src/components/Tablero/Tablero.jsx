@@ -4,16 +4,18 @@ import {
   TIERRA, AGUAS_INTERIORES, GRILLA, CASILLAS_PUNTAJE,
   MAPA_ANCHO, MAPA_ALTO, MAPA_ESCALA
 } from './mapaBase.js'
+import FichaCarretera, { DefinicionesFicha } from '../FichaCarretera/FichaCarretera.jsx'
+import coloresJugador from '../../data/coloresJugador.json'
 import './Tablero.css'
 
-const RADIO_MARCADOR = 7
-
-// Posición en el marcador del borde: las casillas van de 1 a 99 y luego se da la vuelta
-const casillaDePuntaje = puntaje => (puntaje > 0 ? ((puntaje - 1) % 99) + 1 : null)
+// Nombre de la paleta de ficha que corresponde al color (hex) del jugador
+const paletaDe = hex => coloresJugador.find(c => c.hex.toLowerCase() === hex?.toLowerCase())?.nombre ?? 'generica'
 
 // Tablero del juego. Recibe la configuración fija del mapa (GET /api/tablero) y el
 // EstadoPartida (GET /api/partidas/{id}/estado) definidos en el protocolo del README.
-function Tablero({ tablero, estado, rutaSeleccionadaId = null, onSeleccionarRuta, mostrarGrilla = true }) {
+function Tablero({
+  tablero, estado, rutaSeleccionadaId = null, onSeleccionarRuta, ciudadesResaltadas = [], mostrarGrilla = true
+}) {
   const geometria = useMemo(() => calcularGeometria(tablero), [tablero])
 
   const ciudadesPorId = useMemo(
@@ -39,13 +41,6 @@ function Tablero({ tablero, estado, rutaSeleccionadaId = null, onSeleccionarRuta
     ;(permisosDeRuta[p.ruta_id] ??= []).push(jugador)
   }
 
-  // Jugadores agrupados por casilla del marcador, para separar los que comparten puntaje
-  const marcadoresPorCasilla = {}
-  for (const j of jugadores) {
-    const casilla = casillaDePuntaje(j.puntaje)
-    if (casilla) (marcadoresPorCasilla[casilla] ??= []).push(j)
-  }
-
   const seleccionar = rutaId => {
     if (onSeleccionarRuta) onSeleccionarRuta(rutaId === rutaSeleccionadaId ? null : rutaId)
   }
@@ -56,7 +51,11 @@ function Tablero({ tablero, estado, rutaSeleccionadaId = null, onSeleccionarRuta
     const dueno = duenoDeRuta[ruta.id]
     const tipo = ruta.es_puente ? 'puente' : 'ruta'
     const estadoRuta = dueno ? `construida por ${dueno.nombre_usuario}` : 'disponible'
-    return `${a} – ${b}: ${tipo} ${ruta.color} de ${ruta.longitud}, ${estadoRuta}`
+    const permisos = permisosDeRuta[ruta.id] ?? []
+    const conPermiso = permisos.length
+      ? `; permiso de circulación de ${permisos.map(j => j.nombre_usuario).join(', ')}`
+      : ''
+    return `${a} – ${b}: ${tipo} ${ruta.color} de ${ruta.longitud}, ${estadoRuta}${conPermiso}`
   }
 
   const puentes = geometria.rutas.filter(r => r.puente)
@@ -65,6 +64,7 @@ function Tablero({ tablero, estado, rutaSeleccionadaId = null, onSeleccionarRuta
     <figure className="tablero">
       <svg className="tablero__svg" viewBox="0 0 1920 1080" role="group" aria-label="Tablero de Conecta Europa">
         <defs>
+          <DefinicionesFicha />
           <pattern id="tablero-mar" width="52" height="52" patternUnits="userSpaceOnUse">
             <rect className="tablero__mar-fondo" width="52" height="52" />
             <path className="tablero__mar-linea" d="M0 0 H52 M0 0 V52" />
@@ -91,7 +91,7 @@ function Tablero({ tablero, estado, rutaSeleccionadaId = null, onSeleccionarRuta
         <rect className="tablero__placa" x="4" y="4" width="1912" height="1072" />
         <rect className="tablero__marco-interior" x="14" y="14" width="1892" height="1052" />
 
-        {/* Marcador de puntaje del borde */}
+        {/* Casillas numeradas del borde (los puntajes se mantienen ocultos hasta el final) */}
         <g className="tablero__marcador">
           {CASILLAS_PUNTAJE.map(c => (
             <g
@@ -103,20 +103,6 @@ function Tablero({ tablero, estado, rutaSeleccionadaId = null, onSeleccionarRuta
               <text x="0" y="6">{c.numero}</text>
             </g>
           ))}
-          {Object.entries(marcadoresPorCasilla).map(([numero, enCasilla]) => {
-            const c = CASILLAS_PUNTAJE[numero - 1]
-            return enCasilla.map((j, i) => {
-              const dx = (i - (enCasilla.length - 1) / 2) * RADIO_MARCADOR * 1.6
-              const clase = j.jugador_id === jugadorEnTurno
-                ? 'tablero__ficha-puntaje tablero__ficha-puntaje--turno'
-                : 'tablero__ficha-puntaje'
-              return (
-                <circle key={j.jugador_id} className={clase} cx={c.x + dx} cy={c.y + 12} r={RADIO_MARCADOR} fill={j.color_jugador}>
-                  <title>{`${j.nombre_usuario}: ${j.puntaje} puntos`}</title>
-                </circle>
-              )
-            })
-          })}
         </g>
 
         <g transform="translate(50 50)">
@@ -151,14 +137,11 @@ function Tablero({ tablero, estado, rutaSeleccionadaId = null, onSeleccionarRuta
             {geometria.rutas.map(r => {
               const ruta = rutasPorId[r.id]
               const dueno = duenoDeRuta[r.id]
-              const permisos = permisosDeRuta[r.id] ?? []
               const clases = ['tablero__ruta', `tablero__ruta--${r.color}`]
               if (r.esPuente) clases.push('tablero__ruta--puente')
               if (dueno) clases.push('tablero__ruta--reclamada')
               if (dueno && dueno.jugador_id === jugadorEnTurno) clases.push('tablero__ruta--del-turno')
               if (r.id === rutaSeleccionadaId) clases.push('tablero__ruta--seleccionada')
-              const centro = r.casillas[Math.floor(r.casillas.length / 2)]
-
               return (
                 <g
                   key={r.id}
@@ -178,23 +161,34 @@ function Tablero({ tablero, estado, rutaSeleccionadaId = null, onSeleccionarRuta
                       <rect className="tablero__casilla" x="-31" y="-12" width="62" height="24" rx="4" />
                       <rect className="tablero__casilla-interior" x="-24" y="-6" width="48" height="12" rx="2" />
                       {dueno && (
-                        <rect className="tablero__ficha" x="-27" y="-9" width="54" height="18" rx="3" fill={dueno.color_jugador} />
+                        <FichaCarretera paleta={paletaDe(dueno.color_jugador)} />
                       )}
-                    </g>
-                  ))}
-                  {permisos.map((j, i) => (
-                    <g key={j.jugador_id} className="tablero__permiso" transform={`translate(${centro.x + i * 34} ${centro.y - 34})`}>
-                      <circle r="15" stroke={j.color_jugador} />
-                      <text y="6">P</text>
                     </g>
                   ))}
                 </g>
               )
             })}
 
+            {/* Insignias de permiso, en una capa encima de todas las rutas */}
+            <g className="tablero__permisos">
+              {geometria.rutas.filter(r => permisosDeRuta[r.id]).map(r => {
+                const centro = r.casillas[Math.floor(r.casillas.length / 2)]
+                return permisosDeRuta[r.id].map((j, i) => (
+                  <g key={`${r.id}-${j.jugador_id}`} className="tablero__permiso" transform={`translate(${centro.x + i * 50} ${centro.y - 46})`}>
+                    <line className="tablero__permiso-guia" x1={-i * 50} y1="46" x2="0" y2="0" stroke={j.color_jugador} />
+                    <circle className="tablero__permiso-insignia" r="24" fill={j.color_jugador} />
+                    <text className="tablero__permiso-letra" y="10">P</text>
+                  </g>
+                ))
+              })}
+            </g>
+
             {/* Ciudades */}
             {geometria.nodos.map(n => (
-              <g key={n.id} className="tablero__ciudad">
+              <g key={n.id} className={ciudadesResaltadas.includes(n.id) ? 'tablero__ciudad tablero__ciudad--resaltada' : 'tablero__ciudad'}>
+                {ciudadesResaltadas.includes(n.id) && (
+                  <circle className="tablero__ciudad-halo" cx={n.x} cy={n.y} r="34" />
+                )}
                 <circle className="tablero__ciudad-anillo" cx={n.x} cy={n.y} r="20" />
                 <circle className="tablero__ciudad-nucleo" cx={n.x} cy={n.y} r="10" />
               </g>

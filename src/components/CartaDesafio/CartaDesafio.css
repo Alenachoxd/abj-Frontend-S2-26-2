@@ -1,0 +1,126 @@
+/* --- Anverso de carta de desafío (mismo marco que las cartas de carretera) --- */
+
+.carta-desafio {
+  --u: 0.45px;
+  --desafio-asfalto: oklch(20% 0.01 260);
+  --desafio-panel: oklch(15% 0.008 255);
+  --desafio-acento: oklch(72% 0.13 80);
+  --desafio-texto: oklch(93% 0.01 90);
+
+  flex-shrink: 0;
+  width: calc(258 * var(--u));
+  height: calc(364 * var(--u));
+  padding: calc(9 * var(--u));
+  background-color: var(--desafio-asfalto);
+  clip-path: polygon(
+    calc(18 * var(--u)) 0, calc(100% - 18 * var(--u)) 0, 100% calc(18 * var(--u)),
+    100% calc(100% - 18 * var(--u)), calc(100% - 18 * var(--u)) 100%, calc(18 * var(--u)) 100%,
+    0 calc(100% - 18 * var(--u)), 0 calc(18 * var(--u))
+  );
+}
+
+.carta-desafio--chica { --u: 0.36px; }
+.carta-desafio--mediana { --u: 0.45px; }
+.carta-desafio--grande { --u: 0.8px; }
+
+/* El desafío largo usa un acento cobrizo para distinguirse */
+.carta-desafio--largo { --desafio-acento: oklch(70% 0.14 45); }
+.carta-desafio--completado { --desafio-acento: oklch(72% 0.16 150); }
+
+.carta-desafio__cara {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--desafio-panel);
+  border-radius: calc(4 * var(--u));
+}
+
+.carta-desafio__cara::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  background-image:
+    repeating-linear-gradient(0deg, var(--desafio-acento) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, var(--desafio-acento) 0 1px, transparent 1px 22px);
+  pointer-events: none;
+}
+
+.carta-desafio__sello {
+  align-self: center;
+  margin-top: calc(14 * var(--u));
+  padding: calc(4 * var(--u)) calc(10 * var(--u));
+  background-color: var(--desafio-asfalto);
+  color: var(--desafio-acento);
+  font-family: 'Oswald', sans-serif;
+  font-size: max(7px, calc(15 * var(--u)));
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.carta-desafio__ciudades {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(8 * var(--u));
+  padding: 0 calc(12 * var(--u));
+  text-align: center;
+}
+
+.carta-desafio__ciudad {
+  color: var(--desafio-texto);
+  font-family: 'Oswald', sans-serif;
+  font-size: max(10px, calc(30 * var(--u)));
+  font-weight: 700;
+  line-height: 1.05;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+/* Línea que une las dos ciudades */
+.carta-desafio__conexion {
+  width: calc(6 * var(--u));
+  height: calc(46 * var(--u));
+  background-image: repeating-linear-gradient(to bottom, var(--desafio-acento) 0 calc(8 * var(--u)), transparent calc(8 * var(--u)) calc(14 * var(--u)));
+}
+
+.carta-desafio__banda {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--u));
+  height: calc(72 * var(--u));
+  background-color: var(--desafio-asfalto);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.carta-desafio__puntos {
+  color: var(--desafio-acento);
+  font-family: 'Oswald', sans-serif;
+  font-size: max(10px, calc(26 * var(--u)));
+  font-weight: 700;
+  line-height: 1;
+}
+
+.carta-desafio__banda small {
+  color: oklch(70% 0.02 260);
+  font-family: 'Work Sans', sans-serif;
+  font-size: max(7px, calc(11 * var(--u)));
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.carta-desafio--completado .carta-desafio__banda small {
+  color: var(--desafio-acento);
+}

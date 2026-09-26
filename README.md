@@ -41,9 +41,20 @@ Todas las respuestas de error tienen la misma estructura:
 | 401 | Sin token o credenciales incorrectas | `NO_AUTENTICADO`, `CREDENCIALES_INVALIDAS` |
 | 403 | Acción no permitida para el usuario | `NO_ES_TU_TURNO`, `NO_ES_DUENO` |
 | 404 | Recurso inexistente | `RECURSO_NO_ENCONTRADO` |
-| 409 | Conflicto con el estado actual | `USUARIO_EN_USO`, `SALA_LLENA`, `YA_EN_PARTIDA`, `RUTA_OCUPADA` |
-| 422 | Jugada que viola las reglas del juego | `CARTAS_INSUFICIENTES`, `PAGO_INVALIDO`, `SELECCION_CARTAS_INVALIDA`, `CARRETERAS_INSUFICIENTES`, `PERMISOS_AGOTADOS`, `MAZO_AGOTADO`, `JUGADORES_INSUFICIENTES` |
+| 409 | Conflicto con el estado actual | `USUARIO_EN_USO`, `SALA_LLENA`, `YA_EN_PARTIDA`, `RUTA_OCUPADA`, `ACCION_PENDIENTE`, `NO_HAY_PUENTE_PENDIENTE`, `PERMISO_DUPLICADO`, `PARTIDA_FINALIZADA` |
+| 422 | Jugada que viola las reglas del juego | `CARTAS_INSUFICIENTES`, `PAGO_INVALIDO`, `SELECCION_CARTAS_INVALIDA`, `CARRETERAS_INSUFICIENTES`, `PERMISOS_AGOTADOS`, `MAZO_AGOTADO`, `JUGADORES_INSUFICIENTES`, `RUTA_ES_PUENTE`, `RUTA_NO_ES_PUENTE`, `RUTA_NO_RECLAMADA`, `RUTA_PROPIA` |
 | 500 | Error inesperado del servidor | `ERROR_INTERNO` |
+
+Códigos agregados durante la implementación del frontend (Entrega 2):
+
+| Código | Cuándo ocurre |
+|---|---|
+| `ACCION_PENDIENTE` | Hay un puente esperando confirmación: solo se acepta `confirmar-puente` |
+| `NO_HAY_PUENTE_PENDIENTE` | Se llama a `confirmar-puente` sin un puente pendiente para esa ruta |
+| `PERMISO_DUPLICADO` | El jugador ya tiene un permiso sobre esa ruta |
+| `PARTIDA_FINALIZADA` | Se envía una acción a una partida que ya terminó |
+| `RUTA_ES_PUENTE` / `RUTA_NO_ES_PUENTE` | Se usó `construir-ruta` sobre un puente, o `construir-puente` sobre una ruta normal o gris |
+| `RUTA_NO_RECLAMADA` / `RUTA_PROPIA` | Permiso sobre una ruta que nadie construyó, o que construyó el mismo jugador |
 
 Una acción rechazada no consume el turno: el jugador puede intentar otra dentro del tiempo restante.
 
@@ -63,6 +74,8 @@ Se obtiene con `GET /api/partidas/{id}/estado` 🔒 y se devuelve también despu
   },
   "cartas_visibles": ["rojo", "verde", "comodin", "azul", "naranja"],
   "cartas_en_mazo": 58,
+  "cartas_en_descarte": 12,
+  "descarte_superior": ["azul", "azul", "comodin", "negro", "negro", "negro"],
   "jugadores": [
     {
       "jugador_id": 41,
@@ -72,8 +85,7 @@ Se obtiene con `GET /api/partidas/{id}/estado` 🔒 y se devuelve también despu
       "carreteras_restantes": 38,
       "cantidad_cartas_mano": 6,
       "permisos_usados": 1,
-      "tiene_mejora_desafio_largo": false,
-      "puntaje": 7
+      "tiene_mejora_desafio_largo": false
     },
     {
       "jugador_id": 42,
@@ -83,8 +95,7 @@ Se obtiene con `GET /api/partidas/{id}/estado` 🔒 y se devuelve también despu
       "carreteras_restantes": 40,
       "cantidad_cartas_mano": 9,
       "permisos_usados": 0,
-      "tiene_mejora_desafio_largo": true,
-      "puntaje": 6
+      "tiene_mejora_desafio_largo": true
     }
   ],
   "rutas_reclamadas": [
@@ -95,11 +106,12 @@ Se obtiene con `GET /api/partidas/{id}/estado` 🔒 y se devuelve también despu
     { "ruta_id": 12, "jugador_id": 41 }
   ],
   "bitacora": [
-    { "numero_turno": 22, "jugador_id": 42, "tipo_accion": "construir_ruta", "descripcion": "joaco_r construyó París – Frankfurt (+4 pts)" }
+    { "numero_turno": 22, "jugador_id": 42, "tipo_accion": "construir_ruta", "descripcion": "joaco_r construyó París – Frankfurt" }
   ],
   "ganador_jugador_id": null,
   "privado": {
     "jugador_id": 41,
+    "puntaje": 7,
     "mano": { "azul": 3, "blanco": 1, "verde": 2 },
     "desafios": [
       { "desafio_id": 5, "tipo": "largo", "ciudad_a": "París", "ciudad_b": "Constantinopla", "puntos": 20, "completado": false },
@@ -114,12 +126,14 @@ Se obtiene con `GET /api/partidas/{id}/estado` 🔒 y se devuelve también despu
 |---|---|
 | `estado` | `en_curso` o `finalizada` |
 | `es_ronda_final` | `true` cuando un jugador termina su turno con 2 carreteras o menos |
-| `turno.expira_en` | Momento en que el turno pasa automáticamente al siguiente jugador (120 segundos desde su inicio) |
+| `turno.expira_en` | Momento en que el turno pasa automáticamente al siguiente jugador (120 segundos desde su inicio). Es `null` en partidas sin límite de tiempo, como la partida de prueba del frontend |
+| `cartas_en_descarte` | Cartas en el montón de descarte (pagos y cartas reveladas por puentes). Cuando el mazo se acaba, el descarte se baraja y pasa a ser el mazo |
+| `descarte_superior` | Colores de las últimas cartas descartadas (hasta 6, la más reciente al final). Son públicas porque todos ven qué cartas se pagan; permiten dibujar el montón boca arriba |
 | `jugadores[].cantidad_cartas_mano` | Solo la cantidad; los colores son privados |
 | `jugadores[].tiene_mejora_desafio_largo` | Es pública porque es la única señal de que un rival completó su desafío largo |
-| `jugadores[].puntaje` | Puntos por rutas construidas. Desafíos, ruta más larga y permisos se suman al final de la partida |
+| `privado.puntaje` | Puntos del propio jugador por rutas construidas. Desafíos, ruta más larga y permisos se suman al final de la partida. Los puntajes de los demás jugadores **no se envían** mientras la partida está en curso: se revelan al finalizar (sección 5) |
 | `permisos_circulacion` | Rutas prestadas, que se marcan en el tablero sin cambiar su dueño |
-| `bitacora` | Últimas acciones de la partida, para el componente Historial |
+| `bitacora` | Últimas acciones de la partida, para el componente Historial. Las descripciones no incluyen puntos, para no revelar el puntaje de los rivales |
 | `privado.accion_pendiente` | Distinto de `null` solo cuando hay un puente esperando confirmación (sección 4.6) |
 
 ### 3.1 Configuración del tablero — `GET /api/tablero`
@@ -209,7 +223,7 @@ Se roba de **un solo origen**: el mazo oculto o las cartas visibles, nunca una c
 ```
 
 - **Mazo:** entrega 2 cartas, o 3 si el jugador tiene la mejora del desafío largo.
-- **Visibles:** se eligen 2 cartas que no sean comodín, o 1 sola si es un comodín. La mejora no aplica a las cartas visibles. Los `indices` corresponden a posiciones (0 a 4) en `cartas_visibles`.
+- **Visibles:** se eligen 2 cartas que no sean comodín, o 1 sola si es un comodín. La mejora no aplica a las cartas visibles. Los `indices` corresponden a posiciones (0 a 4) en `cartas_visibles`. Si solo queda 1 carta visible que no es comodín (mazo casi agotado), se puede tomar esa sola.
 - **200:** `{ "resultado": { "cartas_obtenidas": ["verde", "azul"] }, "estado": { ... } }`
 - **Errores:** `422 SELECCION_CARTAS_INVALIDA` (combinación no permitida), `422 MAZO_AGOTADO` (no quedan cartas en el mazo ni en el descarte).
 
@@ -220,8 +234,8 @@ Se roba de **un solo origen**: el mazo oculto o las cartas visibles, nunca una c
 ```
 
 - El total de cartas debe ser igual a la longitud de la ruta. En rutas de color solo se aceptan cartas de ese color y comodines; en rutas grises, un único color y comodines.
-- **200:** `{ "resultado": { "ruta_id": 15, "puntos_obtenidos": 7, "carreteras_restantes": 34 }, "estado": { ... } }`
-- **Errores:** `409 RUTA_OCUPADA`, `422 PAGO_INVALIDO`, `422 CARTAS_INSUFICIENTES`, `422 CARRETERAS_INSUFICIENTES`.
+- **200:** `{ "resultado": { "ruta_id": 15, "puntos_obtenidos": 7, "carreteras_restantes": 34, "desafios_completados_nuevos": [11] }, "estado": { ... } }`. `desafios_completados_nuevos` lista los `desafio_id` que se cumplieron con esta acción, para avisarle al jugador.
+- **Errores:** `409 RUTA_OCUPADA`, `422 RUTA_ES_PUENTE`, `422 PAGO_INVALIDO`, `422 CARTAS_INSUFICIENTES`, `422 CARRETERAS_INSUFICIENTES`.
 
 ### 4.6 Construir puente (dos pasos)
 
@@ -236,6 +250,7 @@ El servidor revela 3 cartas del mazo. Cada carta revelada del color declarado, o
 ```json
 {
   "resultado": {
+    "ruta_id": 22,
     "cartas_reveladas": ["verde", "rojo", "comodin"],
     "costo_adicional": 2,
     "estado_construccion": "pendiente_confirmacion"
@@ -244,8 +259,22 @@ El servidor revela 3 cartas del mazo. Cada carta revelada del color declarado, o
 }
 ```
 
-- Si `costo_adicional` es 0, el puente se construye de inmediato (`"completada"`).
+- Si `costo_adicional` es 0, el puente se construye de inmediato (`"completada"`) y el resultado incluye además `puntos_obtenidos` y `desafios_completados_nuevos`.
 - Si el jugador no tiene las cartas para cubrir el sobrecargo, la construcción falla (`"fallida"`): pierde el turno y conserva sus cartas.
+- Si no quedan cartas en el mazo ni en el descarte, se revelan las que haya (o ninguna) y el sobrecargo se calcula solo con esas.
+
+Mientras el puente espera confirmación, `privado.accion_pendiente` tiene esta forma, para que el cliente pueda volver a mostrar la decisión aunque se recargue la página:
+
+```json
+{
+  "tipo": "confirmar_puente",
+  "ruta_id": 22,
+  "color_declarado": "verde",
+  "cartas_a_pagar": { "verde": 2 },
+  "cartas_reveladas": ["verde", "rojo", "comodin"],
+  "costo_adicional": 2
+}
+```
 
 **Paso 2 — `POST .../confirmar-puente`:** el jugador acepta o rechaza el sobrecargo.
 
@@ -255,6 +284,8 @@ El servidor revela 3 cartas del mazo. Cada carta revelada del color declarado, o
 
 - Si acepta, se cobra el pago total y el puente queda construido.
 - Si rechaza (`"aceptar": false`) o se acaba el tiempo del turno, pierde el turno y conserva sus cartas.
+- **200:** `{ "resultado": { "ruta_id": 22, "estado_construccion": "completada", "puntos_obtenidos": 4, "desafios_completados_nuevos": [] }, "estado": { ... } }` (o `"estado_construccion": "rechazada"` si no acepta).
+- **Errores:** `409 NO_HAY_PUENTE_PENDIENTE`, `422 PAGO_INVALIDO` (el sobrecargo no suma `costo_adicional` o usa otro color), `422 CARTAS_INSUFICIENTES`. Mientras el puente esté pendiente, cualquier otra acción responde `409 ACCION_PENDIENTE`.
 
 ### 4.7 Comprar permiso de circulación — `POST .../comprar-permiso`
 
@@ -264,8 +295,8 @@ El servidor revela 3 cartas del mazo. Cada carta revelada del color declarado, o
 
 - La ruta debe estar construida por otro jugador. El costo es 1, 2 o 3 comodines según los permisos ya usados.
 - La ruta cuenta como propia solo para completar desafíos; **no** cuenta para la ruta más larga.
-- **200:** `{ "resultado": { "ruta_id": 12, "permisos_restantes": 1 }, "estado": { ... } }`
-- **Errores:** `422 PERMISOS_AGOTADOS`, `422 PAGO_INVALIDO` (pago distinto de solo comodines o cantidad incorrecta).
+- **200:** `{ "resultado": { "ruta_id": 12, "permisos_restantes": 1, "desafios_completados_nuevos": [] }, "estado": { ... } }`
+- **Errores:** `422 PERMISOS_AGOTADOS`, `422 PAGO_INVALIDO` (pago distinto de solo comodines o cantidad incorrecta), `422 RUTA_NO_RECLAMADA`, `422 RUTA_PROPIA`, `409 PERMISO_DUPLICADO`, `422 CARTAS_INSUFICIENTES`.
 
 ### 4.8 Abandonar partida — `POST /api/partidas/{id}/abandonar` 🔒
 
@@ -281,5 +312,38 @@ No existe una acción para pasar el turno voluntariamente, porque las reglas exi
 
 Cuando termina la ronda final, el servidor calcula los puntajes y devuelve el estado con `"estado": "finalizada"` y `ganador_jugador_id` completo. En ese momento, cada jugador en `jugadores` incluye además:
 
-- `desglose` de su puntaje: rutas, desafíos (completados y fallidos), ruta más larga y permisos no usados.
+- `puntaje` por rutas construidas (oculto durante la partida).
+- `posicion` en el ranking final (1 = ganador).
+- `desglose` de su puntaje, con el total ya calculado.
+- `longitud_ruta_mas_larga`: largo del camino continuo más largo construido por el jugador (sin contar permisos).
 - Sus `desafios`, que se revelan a todos los jugadores al finalizar.
+
+```json
+{
+  "jugador_id": 41,
+  "nombre_usuario": "benja_m",
+  "puntaje": 52,
+  "posicion": 1,
+  "desglose": {
+    "rutas": 52,
+    "desafios_completados": 35,
+    "desafios_fallidos": -5,
+    "ruta_mas_larga": 10,
+    "permisos_no_usados": 4,
+    "total": 96
+  },
+  "longitud_ruta_mas_larga": 17,
+  "desafios": [
+    { "desafio_id": 5, "tipo": "largo", "ciudad_a": "París", "ciudad_b": "Constantinopla", "puntos": 20, "completado": true }
+  ]
+}
+```
+
+| Campo de `desglose` | Cálculo |
+|---|---|
+| `rutas` | Suma de puntos por longitud de las rutas construidas |
+| `desafios_completados` / `desafios_fallidos` | Puntos de los desafíos cumplidos (positivo) y no cumplidos (negativo) |
+| `ruta_mas_larga` | 10 si tiene la ruta continua más larga (todos los empatados reciben 10), si no 0 |
+| `permisos_no_usados` | `(3 − permisos_usados) × 4` |
+
+En caso de empate en `total`, la `posicion` se decide por más desafíos completados, luego menos permisos usados y luego menos cartas en la mano.

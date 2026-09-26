@@ -63,9 +63,8 @@ function Reglas() {
         </ul>
         <p>
           Al lado del tablero quedan el mazo boca abajo y 5 cartas visibles, que se
-          reponen cada vez que alguien toma una. Si en algún momento hay 3 comodines
-          entre las visibles, se retiran las 5 y se reparten otras. El orden de los
-          turnos se sortea al azar.
+          reponen cada vez que alguien toma una. El orden de los turnos se sortea al
+          azar.
         </p>
       </section>
 

@@ -1,0 +1,122 @@
+.panel-control {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.4rem;
+  background-color: var(--caja);
+}
+
+.panel-control__cabecera {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.panel-control__etiqueta {
+  margin: 0;
+  color: var(--gris);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.panel-control__titulo {
+  margin: 0;
+  color: var(--texto);
+  font-size: 1.3rem;
+  text-transform: uppercase;
+}
+
+.panel-control__alerta {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-left: 3px solid var(--naranja);
+  background-color: oklch(30% 0.06 70 / 0.35);
+  color: var(--naranja);
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.panel-control__recursos {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.panel-control__recursos div {
+  display: flex;
+  flex-direction: column;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.3rem;
+}
+
+.panel-control__recursos dt {
+  color: var(--gris);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.panel-control__recursos dd {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: bold;
+}
+
+.panel-control__ayuda {
+  font-size: 0.8rem;
+}
+
+.panel-control__ayuda summary {
+  color: var(--naranja);
+  cursor: pointer;
+}
+
+.panel-control__ayuda ul {
+  margin: 0.5rem 0 0 1.1rem;
+}
+
+.panel-control__ayuda li {
+  margin-bottom: 0.3rem;
+}
+
+.panel-control__abandonar {
+  align-self: flex-start;
+  color: var(--gris);
+  font-size: 0.8rem;
+}
+
+.panel-control__abandonar:hover {
+  border-color: #e0533f;
+  color: #ff8a78;
+}
+
+.panel-control__confirmar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid #e0533f;
+  border-radius: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.panel-control__confirmar p {
+  margin: 0;
+}
+
+.panel-control__confirmar div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.panel-control__peligro {
+  border-color: #e0533f;
+  background-color: #e0533f;
+  color: white;
+}

@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import Barra from './components/Barra.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Reglas from './pages/Reglas.jsx'
@@ -8,10 +8,13 @@ import Registro from './pages/Registro.jsx'
 import Juego from './pages/Juego/Juego.jsx'
 
 function App() {
-    return (
+  // La partida usa todo el ancho de la pantalla; el resto de las páginas, el ancho de lectura
+  const { pathname } = useLocation()
+
+  return (
     <>
       <Barra />
-      <main>
+      <main className={pathname === '/juego' ? 'principal--ancho' : undefined}>
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/reglas" element={<Reglas />} />

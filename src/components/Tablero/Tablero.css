@@ -57,7 +57,7 @@
   stroke-dasharray: 10 12;
 }
 
-/* --- Marcador de puntaje del borde --- */
+/* --- Casillas numeradas del borde --- */
 .tablero__puntaje rect { fill: #171c1f; stroke: #333e45; stroke-width: 1.4; }
 .tablero__puntaje text {
   font-family: var(--tablero-fuente-mono);
@@ -69,13 +69,6 @@
 .tablero__puntaje--destacada rect { fill: #241d0b; stroke: var(--tablero-acento); }
 .tablero__puntaje--destacada text { fill: var(--tablero-acento-claro); }
 
-/* El relleno de la ficha viene del color del jugador (atributo fill) */
-.tablero__ficha-puntaje { stroke: #05080a; stroke-width: 2; }
-.tablero__ficha-puntaje--turno {
-  stroke: var(--tablero-texto);
-  stroke-width: 2.5;
-  animation: tablero-pulso 1.4s ease-in-out infinite;
-}
 
 /* --- Puentes --- */
 .tablero__puente-sombra { fill: none; stroke: #0a0e11; stroke-width: 48; stroke-linecap: butt; }
@@ -127,26 +120,54 @@
   stroke-width: 6;
 }
 
-/* Ficha de carretera construida: el relleno es el color del jugador (atributo fill) */
-.tablero__ficha {
-  stroke: #05080a;
-  stroke-width: 2;
+/* En una ruta construida la ficha reemplaza a la casilla, como una pieza física sobre el tablero */
+.tablero__ruta--reclamada .tablero__casilla,
+.tablero__ruta--reclamada .tablero__casilla-interior {
+  display: none;
 }
 
-.tablero__ruta--del-turno .tablero__ficha {
+.tablero__ruta--reclamada:hover .ficha-carretera__cara,
+.tablero__ruta--reclamada:focus-visible .ficha-carretera__cara {
   stroke: var(--tablero-texto);
+  stroke-width: 3;
 }
 
-/* Marca de permiso de circulación: el borde es el color del jugador (atributo stroke) */
-.tablero__permiso circle {
-  fill: #0d1215;
+.tablero__ruta--reclamada.tablero__ruta--seleccionada .ficha-carretera__cara {
+  stroke: var(--tablero-acento);
   stroke-width: 4;
 }
 
-.tablero__permiso text {
-  font-size: 18px;
+/* --- Permisos de circulación ---
+   El color de quien tiene el permiso llega como atributo (stroke/fill), por eso no se define aquí */
+
+/* Insignia "P" sobre la ruta */
+.tablero__permisos {
+  pointer-events: none;
+}
+
+.tablero__permiso {
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.7));
+}
+
+.tablero__permiso-guia {
+  stroke-width: 4;
+  stroke-dasharray: 5 5;
+}
+
+.tablero__permiso-insignia {
+  stroke: #f4f7f9;
+  stroke-width: 5;
+}
+
+.tablero__permiso-letra {
+  font-family: var(--tablero-fuente-mono);
+  font-size: 28px;
   font-weight: 700;
-  fill: var(--tablero-texto);
+  fill: #f4f7f9;
+  stroke: #05080a;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  paint-order: stroke;
   text-anchor: middle;
 }
 
@@ -154,6 +175,15 @@
 .tablero__ciudad { pointer-events: none; }
 .tablero__ciudad-anillo { fill: #0d1215; stroke: #8b98a1; stroke-width: 2.5; }
 .tablero__ciudad-nucleo { fill: var(--tablero-acento); }
+
+/* Ciudades de un desafío seleccionado */
+.tablero__ciudad-halo {
+  fill: none;
+  stroke: var(--tablero-acento);
+  stroke-width: 6;
+  animation: tablero-pulso 1.4s ease-in-out infinite;
+}
+.tablero__ciudad--resaltada .tablero__ciudad-anillo { stroke: var(--tablero-acento); stroke-width: 4; }
 
 .tablero__etiquetas {
   font-size: 28px;
@@ -186,5 +216,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tablero__ficha-puntaje--turno { animation: none; }
+  .tablero__ciudad-halo { animation: none; }
 }

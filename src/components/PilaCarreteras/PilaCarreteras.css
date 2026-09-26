@@ -1,0 +1,35 @@
+.pila-carreteras {
+  position: relative;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.pila-carreteras--chica { width: 4.6rem; height: 4.6rem; }
+.pila-carreteras--grande { width: 9rem; height: 7.7rem; }
+
+.pila-carreteras__imagen {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pila-carreteras__cantidad {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  padding: 0.15rem 0.5rem;
+  border: 2px solid oklch(97% 0.01 90 / 0.25);
+  border-radius: 0.4rem;
+  background-color: oklch(15% 0.01 260 / 0.9);
+  color: oklch(97% 0.01 90);
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pila-carreteras--grande .pila-carreteras__cantidad {
+  font-size: 1.6rem;
+}
