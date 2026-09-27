@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
 import './Barra.css'
 
-// usuario llega desde App.jsx: null o undefined si nadie inició sesión
-function Barra({ usuario, onCerrarSesion }) {
+function Barra({ usuarioActivo, usuario, onCerrarSesion }) {
+  const sesion = usuarioActivo || usuario
+
   return (
     <header>
       <nav className="barra">
@@ -19,15 +20,19 @@ function Barra({ usuario, onCerrarSesion }) {
           <Link to="/nosotros">Nosotros</Link>
         </div>
 
-        {usuario ? (
+        {sesion ? (
           <div className="sesion">
-            <span className="saludo">¡Hola, {usuario.nombre_usuario}!</span>
-            <button type="button" className="boton boton-rojo" onClick={onCerrarSesion}>Cerrar sesión</button>
+            <span className="saludo">¡Hola, {sesion.nombre_usuario}!</span>
+            <button type="button" className="boton boton-rojo" onClick={onCerrarSesion}>
+              Cerrar sesión
+            </button>
           </div>
         ) : (
           <div className="sesion">
             <Link to="/login">Iniciar sesión</Link>
-            <Link to="/registro" className="boton boton-naranja">Registrarse</Link>
+            <Link to="/signup" className="boton boton-naranja">
+              Registrarse
+            </Link>
           </div>
         )}
       </nav>

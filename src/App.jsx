@@ -5,36 +5,65 @@ import Inicio from './pages/Inicio.jsx'
 import Reglas from './pages/Reglas.jsx'
 import Nosotros from './pages/Nosotros.jsx'
 import Login from './pages/Login.jsx'
-import Registro from './pages/Registro.jsx'
+import Signup from './pages/Signup.jsx'
 import Juego from './pages/Juego/Juego.jsx'
 import CrearSala from './pages/CrearSala.jsx'
 import Sala from './pages/Sala.jsx'
 import { obtenerSalaDelUsuario } from './services/api.js'
+import mockUsuarios from './data/mockUsuarios.json'
 
 function App() {
-  // La partida usa todo el ancho de la pantalla; el resto de las páginas, el ancho de lectura
   const { pathname } = useLocation()
 
-  // Sesión simulada: null mientras nadie haya iniciado sesión
-  const [usuario, setUsuario] = useState(null)
+  const [usuariosRegistrados, setUsuariosRegistrados] = useState(mockUsuarios)
 
-  // Sala en la que está el usuario: null si no está en ninguna.
-  // Si está en una, se guarda { id: '11', enJuego: false }
+  const [usuarioActivo, setUsuarioActivo] = useState(null)
+
   const [salaActual, setSalaActual] = useState(null)
 
-  // Al entrar se le pregunta al servidor si el jugador ya está en una sala o en una
-  // partida, para mandarlo de vuelta a donde estaba
   useEffect(() => {
     async function buscarSuSala() {
-      if (!usuario) return
+      if (!usuarioActivo) return
 
-      const sala = await obtenerSalaDelUsuario(usuario.nombre_usuario)
+      const sala = await obtenerSalaDelUsuario(usuarioActivo.nombre_usuario)
       if (sala) {
         setSalaActual({ id: String(sala.sala_id), enJuego: sala.estado === 'en_curso' })
       }
     }
     buscarSuSala()
-  }, [usuario])
+  }, [usuarioActivo])
+
+  function handleRegistro(datosNuevoUsuario) {
+    const nuevoUsuario = {
+      id: Date.now(),
+      nombre_usuario: datosNuevoUsuario.nombre_usuario.trim(),
+      email: datosNuevoUsuario.email.trim(),
+      rol: datosNuevoUsuario.rol || 'Jugador',
+    }
+
+    setUsuariosRegistrados((prev) => [...prev, nuevoUsuario])
+    setUsuarioActivo(nuevoUsuario)
+    return nuevoUsuario
+  }
+
+  function handleLogin(identificador, password) {
+    const idLimpio = identificador.trim().toLowerCase()
+
+    const usuarioEncontrado = usuariosRegistrados.find(
+      (u) =>
+        u.nombre_usuario.toLowerCase() === idLimpio ||
+        u.email.toLowerCase() === idLimpio
+    )
+
+    const passwordValida = password && password.length > 5
+
+    if (usuarioEncontrado && passwordValida) {
+      setUsuarioActivo(usuarioEncontrado)
+      return true
+    }
+
+    return false
+  }
 
   function entrarASala(id) {
     setSalaActual({ id: id, enJuego: false })
@@ -49,31 +78,31 @@ function App() {
   }
 
   function cerrarSesion() {
-    setUsuario(null)
+    setUsuarioActivo(null)
     setSalaActual(null)
   }
 
-  // Si el usuario ya está en una sala o en una partida, vuelve a donde estaba
   const suSala = salaActual && (
     <Navigate to={salaActual.enJuego ? '/juego' : '/sala/' + salaActual.id} replace />
   )
 
   return (
     <>
-      <Barra usuario={usuario} onCerrarSesion={cerrarSesion} />
+      <Barra usuarioActivo={usuarioActivo} onCerrarSesion={cerrarSesion} />
       <main className={pathname === '/juego' ? 'principal--ancho' : undefined}>
         <Routes>
-          <Route path="/" element={suSala || <Inicio usuario={usuario} />} />
+          <Route path="/" element={suSala || <Inicio usuario={usuarioActivo} />} />
           <Route path="/reglas" element={<Reglas />} />
           <Route path="/nosotros" element={<Nosotros />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/registro" element={<Registro />} />
-          <Route path="/crear-sala" element={suSala || <CrearSala usuario={usuario} />} />
+          <Route path="/login" element={<Login onLogin={handleLogin} />} />
+          <Route path="/signup" element={<Signup onRegistro={handleRegistro} />} />
+          <Route path="/registro" element={<Signup onRegistro={handleRegistro} />} />
+          <Route path="/crear-sala" element={suSala || <CrearSala usuario={usuarioActivo} />} />
           <Route
             path="/sala/:salaId"
             element={
               <Sala
-                usuario={usuario}
+                usuario={usuarioActivo}
                 salaActual={salaActual}
                 onEntrar={entrarASala}
                 onIniciar={iniciarPartida}
