@@ -137,7 +137,7 @@
   text-align: center;
 }
 
-.carta-carretera__banda strong {
+.carta-carretera__banda .termino {
   color: var(--carta-texto);
   font-family: 'Oswald', sans-serif;
   font-size: max(10px, calc(25 * var(--u)));

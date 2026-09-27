@@ -154,7 +154,7 @@
   text-align: center;
 }
 
-.carta-reverso__banda strong {
+.carta-reverso__banda .termino {
   color: var(--reverso-texto);
   font-family: 'Oswald', sans-serif;
   font-size: max(9px, calc(21 * var(--u)));

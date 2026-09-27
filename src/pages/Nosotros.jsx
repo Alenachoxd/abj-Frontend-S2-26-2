@@ -18,9 +18,10 @@ function Nosotros() {
         <p>
           El juego es nuestro proyecto para el curso Tecnologías y Aplicaciones Web
           (IIC2513) de la Pontificia Universidad Católica de Chile, durante el segundo
-          semestre de 2026. Lo desarrollamos de manera progresiva: primero las reglas y
-          los diagramas, después el cliente web con el que interactúan los jugadores y,
-          por último, el servidor que sostiene las partidas entre varias personas.
+          semestre de 2026. Lo desarrollamos de manera progresiva, partiendo por las reglas
+          y los diagramas, después el cliente web (frontend) con el que interactúan los
+          jugadores y, por último, el servidor (backend) que sostiene las partidas entre
+          varias personas.
         </p>
       </section>
 
@@ -29,7 +30,7 @@ function Nosotros() {
         <p>
           Somos tres estudiantes de Ingeniería y trabajamos de forma colaborativa desde
           el comienzo. Las reglas, el diseño, el código y la documentación los hicimos
-          entre los tres, repartiéndonos las tareas en cada entrega.
+          entre los tres, repartiéndonos las tareas equitativamente en cada entrega.
         </p>
         <div className="tarjetas">
           <article className="tarjeta integrante">

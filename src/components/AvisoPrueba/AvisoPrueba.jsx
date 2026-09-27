@@ -22,10 +22,10 @@ function AvisoPrueba({ onAceptar }) {
       </p>
 
       <ul className="aviso-prueba__lista">
-        <li><strong>El temporizador está desactivado:</strong> tómate el tiempo que necesites en cada turno.</li>
-        <li><strong>Los rivales no juegan:</strong> solo tú haces acciones. Con «Rival construye una ruta» puedes simular sus jugadas para probar permisos y rutas ocupadas.</li>
-        <li><strong>Puedes probar todo:</strong> robar cartas, construir rutas y puentes, comprar permisos de circulación y completar tus desafíos.</li>
-        <li><strong>Nada se guarda:</strong> puedes empezar una nueva partida cuando quieras.</li>
+        <li><span className="termino">El temporizador está desactivado:</span> tómate el tiempo que necesites en cada turno.</li>
+        <li><span className="termino">Los rivales no juegan:</span> solo tú haces acciones. Con «Rival construye una ruta» puedes simular sus jugadas para probar permisos y rutas ocupadas.</li>
+        <li><span className="termino">Puedes probar todo:</span> robar cartas, construir rutas y puentes, comprar permisos de circulación y completar tus desafíos.</li>
+        <li><span className="termino">Nada se guarda:</span> puedes empezar una nueva partida cuando quieras.</li>
       </ul>
 
       <form method="dialog" className="aviso-prueba__acciones">

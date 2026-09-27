@@ -29,7 +29,7 @@ function CartaReverso({ tipo = 'carretera', tamano = 'mediana' }) {
         )}
         {conTexto && (
           <span className="carta-reverso__banda">
-            <strong>{TITULOS[tipo]}</strong>
+            <span className="termino">{TITULOS[tipo]}</span>
             {trazo && <small>Objetivo secreto</small>}
           </span>
         )}

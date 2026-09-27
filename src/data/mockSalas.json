@@ -1,0 +1,72 @@
+[
+  {
+    "sala_id": 8,
+    "nombre": "Ruta del Báltico",
+    "dueno": "benja_m",
+    "es_privada": false,
+    "codigo_invitacion": null,
+    "max_jugadores": 5,
+    "estado": "en_espera",
+    "jugadores": [
+      { "nombre_usuario": "benja_m", "listo": true },
+      { "nombre_usuario": "sofi_l", "listo": true },
+      { "nombre_usuario": "dmitri_88", "listo": false }
+    ]
+  },
+  {
+    "sala_id": 11,
+    "nombre": "Magnates del Sur",
+    "dueno": "marta_r",
+    "es_privada": false,
+    "codigo_invitacion": null,
+    "max_jugadores": 4,
+    "estado": "en_espera",
+    "jugadores": [
+      { "nombre_usuario": "marta_r", "listo": true }
+    ]
+  },
+  {
+    "sala_id": 14,
+    "nombre": "Los Alpes",
+    "dueno": "ale_mora",
+    "es_privada": false,
+    "codigo_invitacion": null,
+    "max_jugadores": 5,
+    "estado": "en_espera",
+    "jugadores": [
+      { "nombre_usuario": "ale_mora", "listo": true },
+      { "nombre_usuario": "nico_p", "listo": false },
+      { "nombre_usuario": "vale_s", "listo": true },
+      { "nombre_usuario": "tomas_a", "listo": true }
+    ]
+  },
+  {
+    "sala_id": 19,
+    "nombre": "Mar Negro",
+    "dueno": "lukas_v",
+    "es_privada": false,
+    "codigo_invitacion": null,
+    "max_jugadores": 3,
+    "estado": "en_espera",
+    "jugadores": [
+      { "nombre_usuario": "lukas_v", "listo": false },
+      { "nombre_usuario": "emi_c", "listo": true }
+    ]
+  },
+  {
+    "sala_id": 23,
+    "nombre": "Rutas del Danubio",
+    "dueno": "joaco_r",
+    "es_privada": false,
+    "codigo_invitacion": null,
+    "max_jugadores": 5,
+    "estado": "en_curso",
+    "jugadores": [
+      { "nombre_usuario": "joaco_r", "listo": true },
+      { "nombre_usuario": "rocio_m", "listo": true },
+      { "nombre_usuario": "javi_t", "listo": true },
+      { "nombre_usuario": "feli_o", "listo": true },
+      { "nombre_usuario": "martin_z", "listo": true }
+    ]
+  }
+]

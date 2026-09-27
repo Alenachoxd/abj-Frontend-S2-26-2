@@ -1,0 +1,140 @@
+.sala {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+.sala__encabezado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.sala__conteo,
+.sala__error {
+  text-align: center;
+}
+
+.sala__error .aviso {
+  margin: 0 auto 1rem;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  margin-left: 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.3rem;
+  color: var(--gris);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.chip--privada {
+  border-color: var(--naranja);
+  color: var(--naranja);
+}
+
+.chip--listo {
+  border-color: var(--verde, #4ade80);
+  color: var(--verde, #4ade80);
+}
+
+.codigo__valor {
+  margin-left: 0.5rem;
+  color: var(--naranja);
+  font-size: 1.2rem;
+  font-weight: bold;
+  letter-spacing: 0.15em;
+}
+
+/* Tarjetas de jugadores en dos columnas, como en el mockup */
+.jugadores {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin: 1rem 0 2rem;
+  list-style: none;
+}
+
+.jugador {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.3rem;
+  background-color: var(--caja);
+}
+
+.jugador__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background-color: var(--naranja);
+  color: black;
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.jugador__nombre {
+  flex: 1;
+}
+
+.jugador__sacar {
+  border: none;
+  background-color: transparent;
+  color: var(--gris);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.jugador__sacar:hover {
+  color: var(--rojo);
+}
+
+.jugador--yo {
+  border-color: var(--naranja);
+}
+
+.jugador__tu {
+  color: var(--gris);
+}
+
+.jugador--vacio {
+  justify-content: center;
+  border-style: dashed;
+  background-color: transparent;
+  color: var(--gris);
+  font-size: 0.9rem;
+}
+
+.sala__pie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+@media (min-width: 48rem) {
+  .jugadores {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

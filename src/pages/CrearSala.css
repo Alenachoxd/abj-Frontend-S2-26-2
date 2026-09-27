@@ -1,0 +1,106 @@
+.crear-sala {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.crear-sala h1 {
+  text-align: center;
+}
+
+.campo {
+  width: 100%;
+  padding: 0.75rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--naranja);
+  border-radius: 0.3rem;
+  background-color: var(--fondo);
+  color: var(--texto);
+}
+
+/* Tarjetas de visibilidad, como en el mockup */
+.opciones {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.opcion {
+  display: block;
+  padding: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.3rem;
+  background-color: var(--caja);
+  cursor: pointer;
+}
+
+.opcion--activa {
+  border-color: var(--naranja);
+}
+
+.opcion input {
+  margin-right: 0.5rem;
+}
+
+.opcion__titulo {
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.opcion__texto {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--gris);
+  font-size: 0.9rem;
+}
+
+/* Botones cuadrados con la cantidad de jugadores */
+.cupos {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.cupo {
+  flex: 1;
+  padding: 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.3rem;
+  background-color: var(--caja);
+  color: var(--texto);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.cupo--activo {
+  border-color: var(--naranja);
+  color: var(--naranja);
+  font-weight: bold;
+}
+
+.nota-codigo {
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.3rem;
+  background-color: var(--caja);
+}
+
+.nota-codigo p:last-child {
+  margin-bottom: 0;
+  color: var(--gris);
+  font-size: 0.9rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+@media (min-width: 48rem) {
+  .opciones {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

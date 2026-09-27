@@ -38,7 +38,7 @@ function Juego() {
     setRutaSeleccionadaId(null)
     setSeleccionVisibles([])
     setDesafioResaltadoId(null)
-    setAviso({ tipo: 'info', texto: 'Partida nueva: tienes 4 cartas y 4 desafíos secretos. ¡Empieza a construir!' })
+    setAviso(null)
   }, [])
 
   useEffect(() => {
@@ -47,7 +47,6 @@ function Juego() {
       if (!vigente) return
       setTablero(config)
       setEstado(inicio.estado)
-      setAviso({ tipo: 'info', texto: 'Partida nueva: tienes 4 cartas y 4 desafíos secretos. ¡Empieza a construir!' })
     })
     return () => { vigente = false }
   }, [])

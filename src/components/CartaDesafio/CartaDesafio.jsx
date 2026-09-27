@@ -16,7 +16,7 @@ function CartaDesafio({ desafio, tamano = 'mediana' }) {
           <span className="carta-desafio__ciudad">{ciudad_b}</span>
         </div>
         <footer className="carta-desafio__banda">
-          <strong className="carta-desafio__puntos">{puntos} pts</strong>
+          <span className="carta-desafio__puntos">{puntos} pts</span>
           <small>{completado ? '✓ Completado' : 'Pendiente'}</small>
         </footer>
       </div>

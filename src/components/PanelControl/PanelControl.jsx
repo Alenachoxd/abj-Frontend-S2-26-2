@@ -28,9 +28,9 @@ function PanelControl({ estado, yo, onAbandonar, habilitado }) {
       <details className="panel-control__ayuda">
         <summary>¿Qué puedo hacer en mi turno?</summary>
         <ul>
-          <li><strong>Robar cartas:</strong> haz clic en el mazo, o elige 2 cartas visibles (o 1 comodín) y presiona «Tomar».</li>
-          <li><strong>Construir:</strong> haz clic en una ruta libre del tablero y elige cómo pagarla.</li>
-          <li><strong>Permiso:</strong> haz clic en una ruta de un rival para comprar un permiso{proximoPermiso ? ` (${proximoPermiso} ${proximoPermiso === 1 ? 'comodín' : 'comodines'})` : ''}.</li>
+          <li><span className="termino">Robar cartas:</span> haz clic en el mazo, o elige 2 cartas visibles (o 1 comodín) y presiona «Tomar».</li>
+          <li><span className="termino">Construir:</span> haz clic en una ruta libre del tablero y elige cómo pagarla.</li>
+          <li><span className="termino">Permiso:</span> haz clic en una ruta de un rival para comprar un permiso{proximoPermiso ? ` (${proximoPermiso} ${proximoPermiso === 1 ? 'comodín' : 'comodines'})` : ''}.</li>
         </ul>
       </details>
 

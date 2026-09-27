@@ -91,7 +91,7 @@ function PanelRuta({
           ))}
         </ul>
         <p className="panel-ruta__texto">
-          {costo} {costo === 1 ? 'coincidencia' : 'coincidencias'}: debes pagar <strong>{costo} {costo === 1 ? 'carta' : 'cartas'} extra</strong> ({ETIQUETAS_COLOR[colorDeclarado].toLowerCase()} o comodín).
+          {costo} {costo === 1 ? 'coincidencia' : 'coincidencias'}: debes pagar <span className="termino">{costo} {costo === 1 ? 'carta' : 'cartas'} extra</span> ({ETIQUETAS_COLOR[colorDeclarado].toLowerCase()} o comodín).
         </p>
         <SelectorComodines
           valor={extraComodines}
@@ -126,7 +126,7 @@ function PanelRuta({
             <>
               <p className="panel-ruta__texto">
                 Un permiso te deja usarla para tus desafíos (no cuenta para la ruta más larga).
-                Cuesta <strong>{costoPermiso} {costoPermiso === 1 ? 'comodín' : 'comodines'}</strong>; tienes {cartasComodin}.
+                Cuesta <span className="termino">{costoPermiso} {costoPermiso === 1 ? 'comodín' : 'comodines'}</span>; tienes {cartasComodin}.
               </p>
               <div className="panel-ruta__acciones">
                 <button type="button" className="boton boton-naranja" disabled={!habilitado}

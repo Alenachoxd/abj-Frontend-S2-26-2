@@ -6,21 +6,10 @@
   margin: 2rem 0;
 }
 
-.datos strong {
+.dato {
   font-size: 1.5rem;
+  font-weight: bold;
   color: var(--naranja);
-}
-
-/* Recuadro de consejo */
-.consejo {
-  margin: 1rem 0;
-  padding: 1rem;
-  border-left: 3px solid var(--naranja);
-  background-color: var(--caja);
-}
-
-.consejo:last-child {
-  margin-bottom: 0;
 }
 
 /* Tabla de puntos por tramo */

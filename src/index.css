@@ -5,6 +5,7 @@
   --texto: #e9e6df;
   --gris: #8d949e;
   --naranja: #f5a524;
+  --rojo: #ef4444;
 }
 
 * {
@@ -89,12 +90,22 @@ li {
   color: black;
 }
 
+.boton-rojo {
+  border-color: var(--rojo);
+  color: var(--rojo);
+}
+
+.boton-rojo:hover {
+  background-color: var(--rojo);
+  color: black;
+}
+
 /* --- Tarjetas --- */
 .tarjetas {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
-  margin-top: 1rem;
+  margin-block: 1rem;
 }
 
 .tarjeta {
@@ -134,4 +145,16 @@ li {
 
 .pie p {
   margin-bottom: 0;
+}
+
+.termino {
+  font-weight: bold;
+}
+
+/* Fila de botones, se usa en varias páginas */
+.botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }

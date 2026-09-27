@@ -15,7 +15,7 @@ function CartaCarretera({ color, tamano = 'mediana' }) {
         <span className="carta-carretera__camino" />
         {conTexto && (
           <span className="carta-carretera__banda">
-            <strong>{ETIQUETAS_COLOR[color]}</strong>
+            <span className="termino">{ETIQUETAS_COLOR[color]}</span>
             <small>{color === 'comodin' ? 'Vale por cualquier color' : 'Carta de carretera'}</small>
           </span>
         )}

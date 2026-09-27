@@ -52,6 +52,19 @@
   color: black;
 }
 
+/* Saludo al usuario con sesión iniciada */
+.saludo {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sesion button {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 /* Logo y acceso a la partida de prueba, juntos a la izquierda */
 .marca {
   display: flex;

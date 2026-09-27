@@ -8,10 +8,10 @@ function Reglas() {
       <p>Todo lo que necesitas saber para tu primera partida.</p>
 
       <div className="datos">
-        <p><strong>2-5</strong> jugadores</p>
-        <p><strong>47</strong> ciudades</p>
-        <p><strong>45</strong> carreteras por jugador</p>
-        <p><strong>120s</strong> por turno</p>
+        <p><span className="dato">2-5</span> jugadores</p>
+        <p><span className="dato">47</span> ciudades</p>
+        <p><span className="dato">45</span> carreteras por jugador</p>
+        <p><span className="dato">120s</span> por turno</p>
       </div>
 
       <section>
@@ -28,26 +28,26 @@ function Reglas() {
         <h2>Elementos del tablero</h2>
         <ul>
           <li>
-            <strong>Ciudades:</strong> los puntos del mapa. Son los extremos de cada ruta
+            <span className="termino">Ciudades:</span> los puntos del mapa. Son los extremos de cada ruta
             y las que aparecen en tus cartas de desafío.
           </li>
           <li>
-            <strong>Rutas:</strong> unen dos ciudades vecinas y están divididas en tramos.
+            <span className="termino">Rutas:</span> unen dos ciudades vecinas y están divididas en tramos.
             Mientras más tramos tiene una ruta, más caro es construirla y más puntos entrega.
             El color de la ruta indica con qué cartas se paga.
           </li>
           <li>
-            <strong>Carreteras:</strong> cada jugador cuenta con un total de 45 carreteras. 
+            <span className="termino">Carreteras:</span> cada jugador cuenta con un total de 45 carreteras. 
             Las carreteras sirven para construir las rutas, usarás tantas carreteras como slots 
             (tramos) tenga la ruta en cuestión.
           </li>
           <li>
-            <strong>Cartas de carretera:</strong> hay 8 colores (morado, azul, naranja,
+            <span className="termino">Cartas de carretera:</span> hay 8 colores (morado, azul, naranja,
             blanco, verde, amarillo, negro y rojo), con 12 cartas de cada uno, más 14
             comodines que valen por cualquier color.
           </li>
           <li>
-            <strong>Cartas de desafío:</strong> indican dos ciudades que debes conectar y
+            <span className="termino">Cartas de desafío:</span> indican dos ciudades que debes conectar y
             los puntos que entregan. Son secretas para los demás jugadores.
           </li>
         </ul>
@@ -110,10 +110,6 @@ function Reglas() {
           3 cartas del mazo en vez de 2. Los demás verán que lo lograste, pero no sabrán
           qué ciudades eran.
         </p>
-        <p className="consejo">
-          Consejo: junta cartas los primeros turnos. Construir temprano se ve bien, pero
-          sin cartas en la mano te quedas sin opciones.
-        </p>
       </section>
 
       <section>
@@ -165,10 +161,6 @@ function Reglas() {
           <li>Segundo permiso: 2 cartas comodín</li>
           <li>Tercer permiso: 3 cartas comodín</li>
         </ul>
-        <p className="consejo">
-          Consejo: cada permiso que no uses vale 4 puntos al final, así que conviene
-          usarlos solo si el desafío que completas vale más que eso.
-        </p>
       </section>
 
       <section>
