@@ -17,8 +17,6 @@ import './Juego.css'
 
 const lista = colores => colores.join(', ')
 
-// Partida de prueba: un jugador (el usuario) contra rivales que no juegan.
-// Toda acción pasa por services/api.js con los requests del protocolo.
 function Juego() {
   const navigate = useNavigate()
   const [tablero, setTablero] = useState(null)
@@ -28,7 +26,6 @@ function Juego() {
   const [desafioResaltadoId, setDesafioResaltadoId] = useState(null)
   const [aviso, setAviso] = useState(null)
   const [enviando, setEnviando] = useState(false)
-  // Ventana de bienvenida: aparece cada vez que se entra a la partida de prueba
   const [mostrarAviso, setMostrarAviso] = useState(true)
 
   const nuevaPartida = useCallback(async () => {
@@ -51,7 +48,6 @@ function Juego() {
     return () => { vigente = false }
   }, [])
 
-  // Envía una acción y muestra su resultado; los errores llegan con el formato del protocolo
   const ejecutar = async (peticion, describir) => {
     setEnviando(true)
     try {
@@ -82,7 +78,6 @@ function Juego() {
   const habilitado = enCurso && !enviando
   const nombreCiudad = id => tablero.ciudades.find(c => c.id === id).nombre
   const nombreRuta = ruta => `${nombreCiudad(ruta.ciudad_a_id)} – ${nombreCiudad(ruta.ciudad_b_id)}`
-  // Texto con los desafíos que se completaron con la última acción
   const desafiosNuevos = ids => {
     if (!ids?.length) return ''
     const nombres = estado.privado.desafios
@@ -91,7 +86,6 @@ function Juego() {
     return ` ¡Completaste ${ids.length === 1 ? 'el desafío' : 'los desafíos'} ${lista(nombres)}!`
   }
 
-  // Con un puente pendiente, la única ruta que se puede operar es la del puente
   const rutaActivaId = pendiente ? pendiente.ruta_id : rutaSeleccionadaId
   const rutaActiva = tablero.rutas.find(r => r.id === rutaActivaId)
   const reclamo = rutaActiva && estado.rutas_reclamadas.find(r => r.ruta_id === rutaActiva.id)
@@ -102,7 +96,6 @@ function Juego() {
     ? tablero.ciudades.filter(c => c.nombre === desafioResaltado.ciudad_a || c.nombre === desafioResaltado.ciudad_b).map(c => c.id)
     : []
 
-  // --- Acciones ---
   const robarMazo = () => ejecutar(
     () => api.robarCartas({ origen: 'mazo' }),
     r => `Robaste del mazo: ${lista(r.cartas_obtenidas)}.`
@@ -173,7 +166,6 @@ function Juego() {
     }
   }
 
-  // --- Herramientas de simulación ---
   const herramienta = async (peticion, texto) => {
     try {
       setEstado(await peticion())
@@ -183,7 +175,6 @@ function Juego() {
     }
   }
 
-  // Rivales: 2 arriba, 1 a cada lado (como en el mockup)
   const [rivalArribaIzq, rivalArribaDer, rivalIzq, rivalDer] = rivales
 
   return (

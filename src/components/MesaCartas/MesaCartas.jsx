@@ -55,7 +55,6 @@ function MesaCartas({
             )
           })}
         </ul>
-        {/* Siempre ocupa su espacio para que el tablero no se mueva al seleccionar */}
         <button
           type="button"
           className={seleccion.length > 0 ? 'boton boton-naranja mesa-cartas__tomar' : 'boton boton-naranja mesa-cartas__tomar mesa-cartas__tomar--oculto'}

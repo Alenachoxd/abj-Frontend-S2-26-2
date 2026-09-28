@@ -8,6 +8,10 @@ El diseño del juego, sus reglas, el modelo de datos y la base del protocolo JSO
 
 ## Herramientas de IA utilizadas
 
+En el desarrollo de esta entrega usamos la inteligencia artificial como una herramienta de apoyo técnico que nos ayudó a avanzar más rápido, sin que eso reemplazara el criterio de ingeniería ni el pensamiento crítico del equipo. Su rol se centró sobre todo en generar borradores iniciales de maquetación semántica, organizar los estilos modulares y explorar patrones para las validaciones visuales reactivas.
+
+Todo lo que propuso la IA —estructuras, fragmentos de código y demás— lo revisamos a fondo a mano: lo depuramos, adaptamos e integramos para que cumpliera al pie de la letra las reglas del proyecto. Es decir, solo React con JavaScript estándar (sin TypeScript), maquetación 100 % semántica, CSS modular sin dependencias externas y navegación fluida tipo SPA con datos simulados. Así, la IA quedó como un soporte complementario y la arquitectura final, la lógica de los componentes y la responsabilidad técnica siguen siendo completamente nuestras.
+
 ### Claude Design
 
 Se usó para el diseño visual del tablero, las cartas de carretera y sus reversos, las cartas de desafío, las pilas y fichas de carretera, los paneles de rivales y el mockup de la mesa de juego, a partir de las indicaciones del equipo. Ya se había usado en la Entrega 1 para los mockups.
@@ -57,3 +61,23 @@ Claude Code se usó para confeccionar `src/services/servidorSimulado.js`, junto 
 
 A partir de eso, la herramienta escribió la lógica que aplica las reglas: robo de cartas, construcción de rutas y puentes con sobrecosto, permisos de circulación, avance de los desafíos, ronda final y cálculo del puntaje con desempate. Las respuestas y los errores siguen el formato del protocolo. Después, el equipo pidió ajustes sobre este archivo, como quitar el temporizador y no enviar el puntaje de los rivales durante la partida.
 ![alt text](image-9.png)![alt text](image-10.png)![alt text](image-11.png)![alt text](image-12.png)
+
+## Google Gemini:
+### Solicitud: Generación de plantilla y estructura base para `README.md`
+
+Solicitamos la generación de la plantilla y estructura base del README.md con el propósito de contar con una documentación técnica clara y bien ordenada para el repositorio de la Entrega 2. Le pedimos a la herramienta de asistencia que armara el esquema completo del archivo, incluyendo los metadatos del proyecto, el enlace de despliegue en producción, las instrucciones de instalación y ejecución local (`npm install` y `npm run dev`), el árbol de directorios, la especificación de los contratos JSON (Requests, Responses y Estado Global), el seguimiento en el tablero Kanban y la sección de uso ético de la IA. Usamos la respuesta solo como guía de maquetación y orden; después la revisamos y adaptamos nosotros, reemplazando los campos de ejemplo por las rutas reales de los componentes (`src/components/Auth/`), los endpoints exactos del protocolo del juego y la información verificada de despliegue y dependencias.
+
+### Solicitud: Debuggin y analisis de codigo implementado
+También usamos la inteligencia artificial para tareas puntuales de depuración y para diagnosticar problemas en los componentes de React. Siempre con instrucciones muy claras que respetaran las restricciones del curso: nada de TypeScript, maquetación solo con HTML semántico, CSS Modules con Flexbox y Grid, y el enrutamiento SPA con React Router. Las soluciones y explicaciones que nos dio las tomamos únicamente como referencia para entender la causa de errores de sintaxis, de renderizado o de manejo de hooks. Después cada propuesta la revisamos y adaptamos nosotros a mano antes de subirla al repositorio, para asegurarnos de que el flujo de datos quedara consistente y de que no se colara ningún código ni dependencia no autorizada.
+
+Prompt usado: 
+```
+Corrige y debuguea el siguiente código React respetando estrictamente estas reglas:
+- Solo JavaScript ES6+ (prohibido TypeScript).
+- HTML 100% semántico (evita <div> genéricos innecesarios).
+- Solo CSS Modules nativo con Flexbox/Grid (sin inline styles ni frameworks como Tailwind/Bootstrap).
+- Preserva la navegación SPA (React Router) y el estado con hooks.
+
+Explica brevemente los errores encontrados y entrega el código corregido:
+```
+![alt text](image-18.png)

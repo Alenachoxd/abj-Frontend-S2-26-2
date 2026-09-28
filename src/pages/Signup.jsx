@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import styles from './Auth.module.css'
 
 function Signup({ onRegistro, onLogin }) {
@@ -69,7 +69,6 @@ function Signup({ onRegistro, onLogin }) {
     const updatedForm = { ...formData, [name]: value }
     setFormData(updatedForm)
 
-    // Validar el campo modificado
     const campoError = validarCampo(name, value, updatedForm)
 
     setErrors((prev) => {
@@ -140,7 +139,7 @@ function Signup({ onRegistro, onLogin }) {
 
   return (
     <main className={styles.authContainer}>
-      <section className={styles.authCard}>
+      <article className={styles.authCard}>
         <header className={styles.authHeader}>
           <h1 className={styles.authTitle}>Conecta Europa</h1>
           <p className={styles.authSubtitle}>Registro de Nuevo Operador Comercial</p>
@@ -150,7 +149,7 @@ function Signup({ onRegistro, onLogin }) {
           <fieldset className={styles.fieldset}>
             <legend className={styles.legend}>Credenciales de Identidad</legend>
 
-            <section className={styles.fieldGroup}>
+            <p className={styles.fieldGroup}>
               <label htmlFor="nombre_usuario" className={styles.label}>
                 Nombre de usuario
               </label>
@@ -174,9 +173,9 @@ function Signup({ onRegistro, onLogin }) {
                   {errors.nombre_usuario}
                 </span>
               )}
-            </section>
+            </p>
 
-            <section className={styles.fieldGroup}>
+            <p className={styles.fieldGroup}>
               <label htmlFor="email" className={styles.label}>
                 Correo electrónico
               </label>
@@ -200,13 +199,13 @@ function Signup({ onRegistro, onLogin }) {
                   {errors.email}
                 </span>
               )}
-            </section>
+            </p>
           </fieldset>
 
           <fieldset className={styles.fieldset}>
             <legend className={styles.legend}>Seguridad y Acceso</legend>
 
-            <section className={styles.fieldGroup}>
+            <p className={styles.fieldGroup}>
               <label htmlFor="password" className={styles.label}>
                 Contraseña
               </label>
@@ -230,9 +229,9 @@ function Signup({ onRegistro, onLogin }) {
                   {errors.password}
                 </span>
               )}
-            </section>
+            </p>
 
-            <section className={styles.fieldGroup}>
+            <p className={styles.fieldGroup}>
               <label htmlFor="confirmPassword" className={styles.label}>
                 Confirmar contraseña
               </label>
@@ -258,7 +257,7 @@ function Signup({ onRegistro, onLogin }) {
                   {errors.confirmPassword}
                 </span>
               )}
-            </section>
+            </p>
           </fieldset>
 
           <button type="submit" className={styles.vibrantButton}>
@@ -268,17 +267,13 @@ function Signup({ onRegistro, onLogin }) {
           <footer className={styles.formFooter}>
             <p className={styles.switchText}>
               ¿Ya posees credenciales activas?{' '}
-              <button
-                type="button"
-                className={styles.linkButton}
-                onClick={() => navigate('/login')}
-              >
+              <Link to="/login" className={styles.linkButton}>
                 Iniciar Sesión
-              </button>
+              </Link>
             </p>
           </footer>
         </form>
-      </section>
+      </article>
     </main>
   )
 }

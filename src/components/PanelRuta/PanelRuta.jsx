@@ -71,7 +71,6 @@ function PanelRuta({
 
   let contenido
   if (accionPendiente) {
-    // Paso 2 del puente: confirmar o rechazar el sobrecosto
     const colorDeclarado = accionPendiente.color_declarado
     const base = accionPendiente.cartas_a_pagar
     const colorLibre = (mano[colorDeclarado] ?? 0) - (base[colorDeclarado] ?? 0)
@@ -140,7 +139,6 @@ function PanelRuta({
       </>
     )
   } else {
-    // Ruta libre: elegir cómo pagar y construir
     contenido = (
       <>
         {esGris && (

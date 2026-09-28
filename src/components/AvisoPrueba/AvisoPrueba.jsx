@@ -1,8 +1,6 @@
 import { useEffect, useRef } from 'react'
 import './AvisoPrueba.css'
 
-// Ventana de bienvenida de la partida de prueba. Usa <dialog> con showModal(),
-// que bloquea el resto de la página y mantiene el foco dentro hasta aceptar (o Esc)
 function AvisoPrueba({ onAceptar }) {
   const dialogo = useRef(null)
 

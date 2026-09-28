@@ -5,7 +5,6 @@ import './CrearSala.css'
 
 const CUPOS = [2, 3, 4, 5]
 
-// usuario llega desde App.jsx
 function CrearSala({ usuario }) {
   const navigate = useNavigate()
   const [nombre, setNombre] = useState('')

@@ -52,7 +52,6 @@
   color: black;
 }
 
-/* Saludo al usuario con sesión iniciada */
 .saludo {
   font-size: 0.8rem;
   letter-spacing: 0.1em;
@@ -65,7 +64,6 @@
   text-transform: uppercase;
 }
 
-/* Logo y acceso a la partida de prueba, juntos a la izquierda */
 .marca {
   display: flex;
   flex-wrap: wrap;
@@ -75,7 +73,6 @@
   max-width: 100%;
 }
 
-/* Acceso a la partida de prueba: destacado, pero secundario frente a "Registrarse" */
 .boton-probar {
   border-color: var(--naranja);
   color: var(--naranja);

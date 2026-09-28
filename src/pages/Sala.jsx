@@ -3,33 +3,27 @@ import { useParams, useNavigate, Navigate, Link } from 'react-router-dom'
 import { obtenerSala, unirseASala, marcarListo, salirDeSala, eliminarSala, iniciarSala } from '../services/api.js'
 import './Sala.css'
 
-// Iniciales para el círculo de cada jugador
 function iniciales(nombre) {
   return nombre.slice(0, 2).toUpperCase()
 }
 
-// usuario y salaActual llegan desde App.jsx
 function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
   const { salaId } = useParams()
   const navigate = useNavigate()
   const [sala, setSala] = useState(null)
   const [error, setError] = useState('')
-  // Aviso que solo ve el dueño cuando intenta empezar la partida antes de tiempo
   const [aviso, setAviso] = useState('')
 
-  // Solo se puede estar en una sala a la vez
   const enOtraSala = salaActual !== null && salaActual.id !== salaId
 
   useEffect(() => {
     async function entrar() {
       try {
-        // Si hay sesión, el usuario se agrega a la lista de jugadores
         const respuesta = usuario
           ? await unirseASala(salaId, usuario.nombre_usuario)
           : await obtenerSala(salaId)
 
         setSala({ ...respuesta })
-        // Queda registrado dónde está: mientras tanto no puede crear ni unirse a otra sala
         if (respuesta.estado === 'en_curso') {
           onIniciar(salaId)
         } else {
@@ -45,7 +39,6 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
     }
   }, [salaId])
 
-  // El dueño puede sacar a un jugador de la sala
   async function expulsar(nombreUsuario) {
     const respuesta = await salirDeSala(salaId, nombreUsuario)
     setSala({ ...respuesta })
@@ -58,7 +51,6 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
     setAviso('')
   }
 
-  // El dueño elimina la sala (desaparece del listado); los demás solo se salen de ella
   async function salir() {
     if (sala && usuario) {
       if (usuario.nombre_usuario === sala.dueno) {
@@ -71,7 +63,6 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
     navigate('/')
   }
 
-  // El servidor revisa si se puede empezar; si no, avisa por qué
   async function empezar() {
     try {
       await iniciarSala(salaId)
@@ -82,7 +73,6 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
     }
   }
 
-  // Si estaba en otra sala, lo devolvemos a la suya
   if (enOtraSala) {
     return <Navigate to={'/sala/' + salaActual.id} replace />
   }
@@ -100,7 +90,6 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
     return <p className="sala__error">Cargando sala...</p>
   }
 
-  // Si la partida ya empezó, el jugador entra directamente al juego
   if (sala.estado === 'en_curso') {
     return <Navigate to="/juego" replace />
   }
@@ -159,7 +148,6 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
           </li>
         ))}
 
-        {/* Los cupos que faltan se muestran vacíos, como en el mockup */}
         {Array.from({ length: cuposLibres }).map((_, i) => (
           <li key={i} className="jugador jugador--vacio">Esperando jugador...</li>
         ))}

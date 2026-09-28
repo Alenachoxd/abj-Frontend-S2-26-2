@@ -1,1 +1,0 @@
-No pude importar el diseño del tablero, así que todavía no he tocado el código. El MCP de Claude Design necesita autorización y /design-login no se puede ejecutar en esta sesión, porque no es interactiva.

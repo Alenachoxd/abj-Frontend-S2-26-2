@@ -4,13 +4,11 @@ import { obtenerSalasPublicas } from '../services/api.js'
 import tablero from '../assets/tablero-portada.png'
 import './Inicio.css'
 
-// usuario llega desde App.jsx: null o undefined si nadie inició sesión
 function Inicio({ usuario }) {
   const [salas, setSalas] = useState([])
   const [codigo, setCodigo] = useState('')
   const [error, setError] = useState('')
 
-  // Las salas se cargan al abrir la página, igual que lo hará con el servidor real
   useEffect(() => {
     async function cargarSalas() {
       try {
@@ -25,7 +23,6 @@ function Inicio({ usuario }) {
 
   function buscarSala(evento) {
     evento.preventDefault()
-    // TODO: buscar la sala en el servidor con el código ingresado
     setError('No encontramos ninguna sala con ese código.')
   }
 
