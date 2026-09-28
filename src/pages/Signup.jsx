@@ -10,7 +10,6 @@ function Signup({ onRegistro, onLogin }) {
     email: '',
     password: '',
     confirmPassword: '',
-    rol: 'Jugador',
   })
 
   const [touched, setTouched] = useState({
@@ -18,7 +17,6 @@ function Signup({ onRegistro, onLogin }) {
     email: false,
     password: false,
     confirmPassword: false,
-    rol: false,
   })
 
   const [errors, setErrors] = useState({})
@@ -56,12 +54,6 @@ function Signup({ onRegistro, onLogin }) {
           error = 'Debes confirmar tu contraseña.'
         } else if (valor !== estadoCompleto.password) {
           error = 'Las contraseñas no coinciden.'
-        }
-        break
-
-      case 'rol':
-        if (!valor) {
-          error = 'Debes seleccionar un rol inicial.'
         }
         break
 
@@ -103,8 +95,8 @@ function Signup({ onRegistro, onLogin }) {
     setErrors((prev) => ({ ...prev, [name]: campoError }))
   }
 
-  function getFieldStatusClass(campo, esSelect = false) {
-    const baseClass = esSelect ? styles.select : styles.input
+  function getFieldStatusClass(campo) {
+    const baseClass = styles.input
     if (!touched[campo]) return baseClass
 
     return errors[campo]
@@ -120,7 +112,6 @@ function Signup({ onRegistro, onLogin }) {
       email: validarCampo('email', formData.email, formData),
       password: validarCampo('password', formData.password, formData),
       confirmPassword: validarCampo('confirmPassword', formData.confirmPassword, formData),
-      rol: validarCampo('rol', formData.rol, formData),
     }
 
     setTouched({
@@ -128,7 +119,6 @@ function Signup({ onRegistro, onLogin }) {
       email: true,
       password: true,
       confirmPassword: true,
-      rol: true,
     })
 
     setErrors(nuevosErrores)
@@ -141,7 +131,7 @@ function Signup({ onRegistro, onLogin }) {
       registrar({
         nombre_usuario: formData.nombre_usuario,
         email: formData.email,
-        rol: formData.rol,
+        rol: 'Jugador',
       })
     }
 
@@ -266,34 +256,6 @@ function Signup({ onRegistro, onLogin }) {
               {touched.confirmPassword && errors.confirmPassword && (
                 <span id="error-confirmPassword" role="alert" className={styles.errorMessage}>
                   {errors.confirmPassword}
-                </span>
-              )}
-            </section>
-          </fieldset>
-
-          <fieldset className={styles.fieldset}>
-            <legend className={styles.legend}>Asignación de Rol Inicial</legend>
-
-            <section className={styles.fieldGroup}>
-              <label htmlFor="rol" className={styles.label}>
-                Rol en la reconstrucción europea
-              </label>
-              <select
-                id="rol"
-                name="rol"
-                value={formData.rol}
-                onChange={handleChange}
-                onBlur={handleBlur}
-                className={getFieldStatusClass('rol', true)}
-                aria-invalid={touched.rol && Boolean(errors.rol)}
-                aria-describedby={touched.rol && errors.rol ? 'error-rol' : undefined}
-              >
-                <option value="Jugador">Jugador (Operador comercial en ruta)</option>
-                <option value="Administrador">Administrador (Gestor de rutas e infraestructura)</option>
-              </select>
-              {touched.rol && errors.rol && (
-                <span id="error-rol" role="alert" className={styles.errorMessage}>
-                  {errors.rol}
                 </span>
               )}
             </section>
