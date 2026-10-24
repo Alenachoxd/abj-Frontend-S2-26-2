@@ -9,26 +9,10 @@ import Signup from './pages/Signup.jsx'
 import Juego from './pages/Juego/Juego.jsx'
 import CrearSala from './pages/CrearSala.jsx'
 import Sala from './pages/Sala.jsx'
-import { obtenerSalaDelUsuario } from './services/api.js'
-import mockUsuarios from './data/mockUsuarios.json'
+import { obtenerSalaDelUsuario, registrarUsuario, iniciarSesion, fijarSesion } from './services/api.js'
 
 function App() {
   const { pathname } = useLocation()
-
-  const [usuariosRegistrados, setUsuariosRegistrados] = useState(() => {
-    try {
-      const guardados = localStorage.getItem('conecta_europa_usuarios')
-      if (guardados) {
-        const parseados = JSON.parse(guardados)
-        if (Array.isArray(parseados) && parseados.length > 0) {
-          return parseados
-        }
-      }
-    } catch {
-      // Si localStorage no está disponible, se utiliza el mock en memoria
-    }
-    return mockUsuarios
-  })
 
   const [usuarioActivo, setUsuarioActivo] = useState(null)
 
@@ -38,54 +22,34 @@ function App() {
     async function buscarSuSala() {
       if (!usuarioActivo) return
 
-      const sala = await obtenerSalaDelUsuario(usuarioActivo.nombre_usuario)
-      if (sala) {
-        setSalaActual({ id: String(sala.sala_id), enJuego: sala.estado === 'en_curso' })
+      try {
+        const sala = await obtenerSalaDelUsuario(usuarioActivo.nombre_usuario)
+        if (sala) {
+          setSalaActual({ id: String(sala.sala_id), enJuego: sala.estado === 'en_curso' })
+        }
+      } catch {
+        // Si no se puede consultar, el usuario simplemente parte sin sala
       }
     }
     buscarSuSala()
   }, [usuarioActivo])
 
-  function handleRegistro(datosNuevoUsuario) {
-    const nuevoUsuario = {
-      id: Date.now(),
-      nombre_usuario: datosNuevoUsuario.nombre_usuario.trim(),
-      email: datosNuevoUsuario.email.trim(),
-      password: datosNuevoUsuario.password,
-      rol: datosNuevoUsuario.rol || 'Jugador',
-    }
+  function abrirSesion(usuario) {
+    fijarSesion(usuario)
+    setUsuarioActivo(usuario)
+  }
 
-    setUsuariosRegistrados((prev) => {
-      const actualizados = [...prev, nuevoUsuario]
-      try {
-        localStorage.setItem('conecta_europa_usuarios', JSON.stringify(actualizados))
-      } catch {
-        // Ignorar errores de almacenamiento del navegador
-      }
-      return actualizados
-    })
-    setUsuarioActivo(nuevoUsuario)
+  // Si el servidor rechaza el registro o el login, el error sube al formulario
+  async function handleRegistro(datosNuevoUsuario) {
+    const nuevoUsuario = await registrarUsuario(datosNuevoUsuario)
+    abrirSesion(nuevoUsuario)
     return nuevoUsuario
   }
 
-  function handleLogin(identificador, password) {
-    const idLimpio = identificador.trim().toLowerCase()
-
-    const usuarioEncontrado = usuariosRegistrados.find(
-      (u) =>
-        u.email.toLowerCase() === idLimpio ||
-        u.nombre_usuario.toLowerCase() === idLimpio
-    )
-
-    const passwordValida =
-      Boolean(usuarioEncontrado) && usuarioEncontrado.password === password
-
-    if (usuarioEncontrado && passwordValida) {
-      setUsuarioActivo(usuarioEncontrado)
-      return true
-    }
-
-    return false
+  async function handleLogin(identificador, password) {
+    const usuario = await iniciarSesion(identificador, password)
+    abrirSesion(usuario)
+    return usuario
   }
 
   function entrarASala(id) {
@@ -101,6 +65,7 @@ function App() {
   }
 
   function cerrarSesion() {
+    fijarSesion(null)
     setUsuarioActivo(null)
     setSalaActual(null)
   }
@@ -117,10 +82,10 @@ function App() {
           <Route path="/" element={suSala || <Inicio usuario={usuarioActivo} />} />
           <Route path="/reglas" element={<Reglas />} />
           <Route path="/nosotros" element={<Nosotros />} />
-          <Route path="/login" element={<Login onLogin={handleLogin} usuarios={usuariosRegistrados} />} />
+          <Route path="/login" element={<Login onLogin={handleLogin} />} />
           <Route path="/signup" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/registro" element={<Signup onRegistro={handleRegistro} />} />
-          <Route path="/crear-sala" element={suSala || <CrearSala usuario={usuarioActivo} />} />
+          <Route path="/crear-sala" element={suSala || <CrearSala />} />
           <Route
             path="/sala/:salaId"
             element={
@@ -133,7 +98,10 @@ function App() {
               />
             }
           />
-          <Route path="/juego" element={<Juego />} />
+          <Route
+            path="/juego"
+            element={<Juego usuario={usuarioActivo} salaActual={salaActual} onSalir={salirDeSala} />}
+          />
         </Routes>
       </main>
 

@@ -25,3 +25,6 @@ dist-ssr
 
 # Contexto del proyecto (local)
 _Contexto_/
+
+# Variables de entorno (se sube solo .env.example)
+.env

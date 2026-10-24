@@ -17,7 +17,7 @@ import './Juego.css'
 
 const lista = colores => colores.join(', ')
 
-function Juego() {
+function Juego({ usuario, salaActual, onSalir }) {
   const navigate = useNavigate()
   const [tablero, setTablero] = useState(null)
   const [estado, setEstado] = useState(null)
@@ -27,6 +27,7 @@ function Juego() {
   const [aviso, setAviso] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [mostrarAviso, setMostrarAviso] = useState(true)
+  const [errorCarga, setErrorCarga] = useState(null)
 
   const nuevaPartida = useCallback(async () => {
     const [config, inicio] = await Promise.all([api.obtenerTablero(), api.iniciarPartidaSimulada()])
@@ -40,13 +41,32 @@ function Juego() {
 
   useEffect(() => {
     let vigente = true
-    Promise.all([api.obtenerTablero(), api.iniciarPartidaSimulada()]).then(([config, inicio]) => {
-      if (!vigente) return
-      setTablero(config)
-      setEstado(inicio.estado)
-    })
+    Promise.all([api.obtenerTablero(), api.iniciarPartidaSimulada()])
+      .then(([config, inicio]) => {
+        if (!vigente) return
+        setTablero(config)
+        setEstado(inicio.estado)
+      })
+      .catch(e => { if (vigente) setErrorCarga(e.message) })
     return () => { vigente = false }
   }, [])
+
+  // Si la partida se juega desde una sala, al abandonarla o al terminar el jugador
+  // sale también de la sala guardada en el servidor
+  const dejarSala = useCallback(async () => {
+    if (!salaActual || !usuario) return
+    try {
+      await api.salirDeSala(salaActual.id, usuario.nombre_usuario)
+    } catch {
+      // Si la sala ya no existe en el servidor, igual se sale de ella en el cliente
+    }
+    onSalir()
+  }, [salaActual, usuario, onSalir])
+
+  const terminada = estado?.estado === 'finalizada'
+  useEffect(() => {
+    if (terminada) dejarSala()
+  }, [terminada, dejarSala])
 
   const ejecutar = async (peticion, describir) => {
     setEnviando(true)
@@ -68,7 +88,7 @@ function Juego() {
   }
 
   if (!estado || !tablero) {
-    return <section className="juego-cargando"><p>Preparando la partida…</p></section>
+    return <section className="juego-cargando"><p>{errorCarga || 'Preparando la partida…'}</p></section>
   }
 
   const yo = estado.jugadores.find(j => j.jugador_id === estado.privado.jugador_id)
@@ -160,6 +180,7 @@ function Juego() {
   const abandonar = async () => {
     try {
       await api.abandonarPartida()
+      await dejarSala()
       navigate('/')
     } catch (e) {
       setAviso({ tipo: 'error', texto: e.message, codigo: `${e.status} ${e.error}` })

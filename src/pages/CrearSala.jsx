@@ -5,7 +5,7 @@ import './CrearSala.css'
 
 const CUPOS = [2, 3, 4, 5]
 
-function CrearSala({ usuario }) {
+function CrearSala() {
   const navigate = useNavigate()
   const [nombre, setNombre] = useState('')
   const [esPrivada, setEsPrivada] = useState(false)
@@ -21,9 +21,9 @@ function CrearSala({ usuario }) {
     }
 
     try {
+      // El dueño es el usuario con sesión iniciada; el servidor lo toma de la petición
       const sala = await crearSala({
         nombre: nombre,
-        dueno: usuario ? usuario.nombre_usuario : 'invitado',
         es_privada: esPrivada,
         max_jugadores: maxJugadores
       })

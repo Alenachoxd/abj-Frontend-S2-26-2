@@ -1,13 +1,18 @@
-// Punto único de acceso a la API. Hoy responde con el servidor simulado; en las
-// siguientes entregas cada función hará el fetch real al endpoint indicado,
-// sin cambiar los componentes que la usan.
+// Punto único de acceso a la API. Usuarios, salas y tablero se piden por HTTP al
+// backend de Koa; la partida todavía la resuelve el servidor simulado, hasta que el
+// backend implemente las reglas del juego.
 
-import tablero from '../data/mockTablero.json'
-import usuarios from '../data/mockUsuarios.json'
-import salas from '../data/mockSalas.json'
+import disenoTablero from '../data/disenoTablero.json'
 import * as servidor from './servidorSimulado.js'
 
-// Jugador autenticado en la partida (en el backend real sale del JWT)
+const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
+
+// Usuario con sesión iniciada. Mientras no exista JWT (Entrega 4), su id viaja en el
+// header X-Usuario-Id para que el servidor sepa quién hace cada acción.
+let usuarioSesion = null
+export const fijarSesion = usuario => { usuarioSesion = usuario }
+
+// Jugador autenticado en la partida simulada
 let jugadorId = null
 
 // Error con la misma forma que una respuesta 4xx/5xx: { status, error, message }
@@ -19,8 +24,90 @@ export class ErrorApi extends Error {
   }
 }
 
+// Hace la petición al backend y convierte las respuestas de error en ErrorApi
+const pedir = async (metodo, ruta, body) => {
+  const headers = { 'Content-Type': 'application/json' }
+  if (usuarioSesion) headers['X-Usuario-Id'] = String(usuarioSesion.id)
+
+  let respuesta
+  try {
+    respuesta = await fetch(URL_API + ruta, {
+      method: metodo,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body)
+    })
+  } catch {
+    throw new ErrorApi(0, { error: 'SIN_CONEXION', message: 'No pudimos conectar con el servidor. Intenta de nuevo más tarde.' })
+  }
+
+  const datos = await respuesta.json().catch(() => null)
+  if (!respuesta.ok) {
+    throw new ErrorApi(respuesta.status, datos || { error: 'ERROR_INTERNO', message: 'Error inesperado del servidor.' })
+  }
+  return datos
+}
+
+// --- Usuarios ---
+
+// POST /api/auth/registro
+export const registrarUsuario = async datos => (await pedir('POST', '/auth/registro', datos)).usuario
+
+// POST /api/auth/login
+export const iniciarSesion = async (identificador, password) =>
+  (await pedir('POST', '/auth/login', { identificador, password })).usuario
+
+// GET /api/usuarios/{usuario}/sala (en qué sala o partida está el jugador, o null)
+export const obtenerSalaDelUsuario = async nombreUsuario =>
+  (await pedir('GET', `/usuarios/${encodeURIComponent(nombreUsuario)}/sala`)).sala
+
+// --- Tablero ---
+
+// GET /api/tablero. El servidor entrega las ciudades y rutas del juego; acá se les suma
+// cómo se dibujan (código, posición de la etiqueta y trazado), que es solo visual.
+export const obtenerTablero = async () => {
+  const tablero = await pedir('GET', '/tablero')
+  const diseno = (lista, id) => lista.find(d => d.id === id)
+  return {
+    ...tablero,
+    ciudades: tablero.ciudades.map(c => ({ ...c, ...diseno(disenoTablero.ciudades, c.id) })),
+    rutas: tablero.rutas.map(r => ({ ...r, ...diseno(disenoTablero.rutas, r.id) }))
+  }
+}
+
+// --- Salas ---
+
+// GET /api/salas (las salas públicas que esperan jugadores o están en juego)
+export const obtenerSalasPublicas = () => pedir('GET', '/salas')
+
+// GET /api/salas/{id}
+export const obtenerSala = salaId => pedir('GET', `/salas/${salaId}`)
+
+// GET /api/salas/codigo/{codigo} (para entrar a una sala privada)
+export const obtenerSalaPorCodigo = codigo => pedir('GET', `/salas/codigo/${encodeURIComponent(codigo.trim())}`)
+
+// POST /api/salas
+export const crearSala = datos => pedir('POST', '/salas', datos)
+
+// POST /api/salas/{id}/iniciar (hacen falta al menos 2 jugadores y que todos estén listos)
+export const iniciarSala = salaId => pedir('POST', `/salas/${salaId}/iniciar`)
+
+// DELETE /api/salas/{id} (solo el dueño puede eliminarla)
+export const eliminarSala = salaId => pedir('DELETE', `/salas/${salaId}`)
+
+// POST /api/salas/{id}/unirse
+export const unirseASala = salaId => pedir('POST', `/salas/${salaId}/unirse`)
+
+// PATCH /api/salas/{id}/listo
+export const marcarListo = (salaId, listo) => pedir('PATCH', `/salas/${salaId}/listo`, { listo })
+
+// DELETE /api/salas/{id}/jugadores/{usuario} (salir de la sala o, si eres el dueño, expulsar)
+export const salirDeSala = (salaId, nombreUsuario) =>
+  pedir('DELETE', `/salas/${salaId}/jugadores/${encodeURIComponent(nombreUsuario)}`)
+
+// --- Partida (simulada) ---
+
 // Devuelve una promesa, como lo hará fetch con el backend real, y convierte los
-// errores del servidor en ErrorApi
+// errores del servidor simulado en ErrorApi
 const llamar = fn => new Promise((resolve, reject) => {
   try {
     resolve(fn())
@@ -30,118 +117,12 @@ const llamar = fn => new Promise((resolve, reject) => {
   }
 })
 
-// GET /api/tablero
-export const obtenerTablero = () => llamar(() => tablero)
-
-// Mientras no exista el backend las salas viven en memoria: se parte de las del mock
-// y las que se crean o se eliminan se van agregando y sacando de esta lista.
-const listaSalas = salas.map(sala => ({ ...sala, jugadores: [...sala.jugadores] }))
-let ultimoId = 100
-
-// Busca la sala o lanza el 404 del protocolo
-const buscarSala = salaId => {
-  const sala = listaSalas.find(s => s.sala_id === Number(salaId))
-  if (!sala) throw new servidor.ErrorProtocolo(404, { error: 'RECURSO_NO_ENCONTRADO', message: 'La sala no existe.' })
-  return sala
-}
-
-// GET /api/salas (solo las salas públicas que están esperando jugadores)
-export const obtenerSalasPublicas = () => llamar(() => listaSalas.filter(s => !s.es_privada))
-
-// GET /api/salas/{id}
-export const obtenerSala = salaId => llamar(() => buscarSala(salaId))
-
-// Un jugador no puede estar en dos salas a la vez
-const salaDelJugador = nombreUsuario =>
-  listaSalas.find(s => s.jugadores.some(j => j.nombre_usuario === nombreUsuario)) || null
-
-// GET /api/usuarios/{usuario}/sala (en qué sala o partida está el jugador, o null)
-export const obtenerSalaDelUsuario = nombreUsuario => llamar(() => salaDelJugador(nombreUsuario))
-
-// POST /api/salas (mientras no exista el backend, la sala se arma en el cliente)
-export const crearSala = datos => llamar(() => {
-  if (salaDelJugador(datos.dueno)) {
-    throw new servidor.ErrorProtocolo(409, { error: 'YA_ESTA_EN_UNA_SALA', message: 'Ya estás en otra sala.' })
-  }
-
-  ultimoId = ultimoId + 1
-  const sala = {
-    sala_id: ultimoId,
-    nombre: datos.nombre,
-    dueno: datos.dueno,
-    es_privada: datos.es_privada,
-    codigo_invitacion: datos.es_privada ? 'EU-7K2P' : null,
-    max_jugadores: datos.max_jugadores,
-    estado: 'en_espera',
-    jugadores: [{ nombre_usuario: datos.dueno, listo: true }]
-  }
-  listaSalas.push(sala)
-  return sala
-})
-
-// POST /api/salas/{id}/iniciar (hacen falta al menos 2 jugadores y que todos estén listos)
-export const iniciarSala = salaId => llamar(() => {
-  const sala = buscarSala(salaId)
-
-  if (sala.jugadores.length < 2) {
-    throw new servidor.ErrorProtocolo(409, { error: 'JUGADORES_INSUFICIENTES', message: 'No hay suficientes jugadores: se necesitan al menos 2 para empezar.' })
-  }
-
-  const faltan = sala.jugadores.filter(j => !j.listo)
-  if (faltan.length > 0) {
-    const nombres = faltan.map(j => '@' + j.nombre_usuario).join(', ')
-    throw new servidor.ErrorProtocolo(409, { error: 'JUGADORES_NO_LISTOS', message: 'Todavía no están listos: ' + nombres + '.' })
-  }
-
-  sala.estado = 'en_curso'
-  return sala
-})
-
-// DELETE /api/salas/{id} (solo el dueño puede eliminarla)
-export const eliminarSala = salaId => llamar(() => {
-  const sala = buscarSala(salaId)
-  listaSalas.splice(listaSalas.indexOf(sala), 1)
-  return { mensaje: 'La sala fue eliminada.' }
-})
-
-// POST /api/salas/{id}/unirse
-export const unirseASala = (salaId, nombreUsuario) => llamar(() => {
-  const sala = buscarSala(salaId)
-  const yaEsta = sala.jugadores.some(j => j.nombre_usuario === nombreUsuario)
-
-  if (!yaEsta) {
-    if (salaDelJugador(nombreUsuario)) {
-      throw new servidor.ErrorProtocolo(409, { error: 'YA_ESTA_EN_UNA_SALA', message: 'Ya estás en otra sala.' })
-    }
-    if (sala.jugadores.length >= sala.max_jugadores) {
-      throw new servidor.ErrorProtocolo(409, { error: 'SALA_LLENA', message: 'La sala ya está completa.' })
-    }
-    sala.jugadores.push({ nombre_usuario: nombreUsuario, listo: false })
-  }
-  return sala
-})
-
-// POST /api/salas/{id}/listo
-export const marcarListo = (salaId, nombreUsuario, listo) => llamar(() => {
-  const sala = buscarSala(salaId)
-  const jugador = sala.jugadores.find(j => j.nombre_usuario === nombreUsuario)
-  if (jugador) jugador.listo = listo
-  return sala
-})
-
-// DELETE /api/salas/{id}/jugadores/{usuario}
-export const salirDeSala = (salaId, nombreUsuario) => llamar(() => {
-  const sala = buscarSala(salaId)
-  sala.jugadores = sala.jugadores.filter(j => j.nombre_usuario !== nombreUsuario)
-  return sala
-})
-
-// POST /api/salas/{id}/iniciar (la sala de prueba tiene a todos los usuarios mock;
-// los rivales se muestran con nombres genéricos: Jugador 1, Jugador 2, ...)
+// La partida de prueba es el jugador con sesión iniciada contra 4 rivales genéricos
+// (Jugador 1, Jugador 2, ...)
 export const iniciarPartidaSimulada = () => llamar(() => {
-  const [yo, ...rivales] = usuarios
-  const sala = [yo, ...rivales.map((u, i) => ({ ...u, nombre_usuario: `Jugador ${i + 1}` }))]
-  const respuesta = servidor.iniciarPartida(sala)
+  const yo = usuarioSesion || { id: 0, nombre_usuario: 'Tú' }
+  const rivales = [1, 2, 3, 4].map(i => ({ id: -i, nombre_usuario: `Jugador ${i}` }))
+  const respuesta = servidor.iniciarPartida([yo, ...rivales])
   jugadorId = respuesta.estado.privado.jugador_id
   return respuesta
 })

@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import mockUsuarios from '../data/mockUsuarios.json'
 import styles from './Auth.module.css'
 
-function Login({ onLogin, usuarios = mockUsuarios }) {
+function Login({ onLogin }) {
   const navigate = useNavigate()
 
   const [formData, setFormData] = useState({
@@ -67,7 +66,7 @@ function Login({ onLogin, usuarios = mockUsuarios }) {
       : `${styles.input} ${styles.inputValid}`
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
 
     const errIdentificador = validarCampo('identificador', formData.identificador)
@@ -87,23 +86,11 @@ function Login({ onLogin, usuarios = mockUsuarios }) {
       return
     }
 
-    const idLimpio = formData.identificador.trim().toLowerCase()
-    const usuarioRegistrado = usuarios.find(
-      (u) =>
-        u.email.toLowerCase() === idLimpio ||
-        u.nombre_usuario.toLowerCase() === idLimpio
-    )
-
-    const credencialesValidas =
-      Boolean(usuarioRegistrado) && usuarioRegistrado.password === formData.password
-
-    const loginExitoso =
-      credencialesValidas && (onLogin ? onLogin(formData.identificador, formData.password) : true)
-
-    if (loginExitoso) {
+    try {
+      await onLogin(formData.identificador, formData.password)
       navigate('/')
-    } else {
-      setGeneralError('Credenciales incorrectas')
+    } catch (error) {
+      setGeneralError(error.message)
     }
   }
 

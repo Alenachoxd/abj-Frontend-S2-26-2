@@ -21,6 +21,8 @@ function Signup({ onRegistro, onLogin }) {
 
   const [errors, setErrors] = useState({})
 
+  const [generalError, setGeneralError] = useState('')
+
   function validarCampo(campo, valor, estadoCompleto = formData) {
     let error = ''
 
@@ -69,6 +71,10 @@ function Signup({ onRegistro, onLogin }) {
     const updatedForm = { ...formData, [name]: value }
     setFormData(updatedForm)
 
+    if (generalError) {
+      setGeneralError('')
+    }
+
     const campoError = validarCampo(name, value, updatedForm)
 
     setErrors((prev) => {
@@ -103,7 +109,7 @@ function Signup({ onRegistro, onLogin }) {
       : `${baseClass} ${styles.inputValid}`
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
 
     const nuevosErrores = {
@@ -125,19 +131,21 @@ function Signup({ onRegistro, onLogin }) {
     const tieneErrores = Object.values(nuevosErrores).some((err) => Boolean(err))
     if (tieneErrores) return
 
+    // El rol lo asigna el servidor; confirmPassword se envía para que también lo valide
     const nuevoUsuario = {
       nombre_usuario: formData.nombre_usuario.trim(),
       email: formData.email.trim(),
       password: formData.password,
-      rol: 'Jugador',
+      confirmPassword: formData.confirmPassword,
     }
 
     const registrar = onRegistro || onLogin
-    if (registrar) {
-      registrar(nuevoUsuario)
+    try {
+      await registrar(nuevoUsuario)
+      navigate('/')
+    } catch (error) {
+      setGeneralError(error.message)
     }
-
-    navigate('/')
   }
 
   return (
@@ -149,6 +157,12 @@ function Signup({ onRegistro, onLogin }) {
         </header>
 
         <form className={styles.authForm} onSubmit={handleSubmit} noValidate>
+          {generalError && (
+            <span role="alert" className={styles.errorMessage}>
+              {generalError}
+            </span>
+          )}
+
           <fieldset className={styles.fieldset}>
             <legend className={styles.legend}>Credenciales de Identidad</legend>
 
