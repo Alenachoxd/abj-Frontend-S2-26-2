@@ -1,7 +1,7 @@
 [
-  { "id": 3, "nombre_usuario": "benja_m", "email": "benja@uc.cl" },
-  { "id": 5, "nombre_usuario": "joaco_r", "email": "joaco@uc.cl" },
-  { "id": 9, "nombre_usuario": "ale_mora", "email": "ale@uc.cl" },
-  { "id": 12, "nombre_usuario": "lukas_v", "email": "lukas@uc.cl" },
-  { "id": 14, "nombre_usuario": "marta_r", "email": "marta@uc.cl" }
+  { "id": 3, "nombre_usuario": "benja_m", "email": "benja@uc.cl", "password": "password123", "rol": "Jugador" },
+  { "id": 5, "nombre_usuario": "joaco_r", "email": "joaco@uc.cl", "password": "password123", "rol": "Jugador" },
+  { "id": 9, "nombre_usuario": "ale_mora", "email": "ale@uc.cl", "password": "password123", "rol": "Jugador" },
+  { "id": 12, "nombre_usuario": "lukas_v", "email": "lukas@uc.cl", "password": "password123", "rol": "Jugador" },
+  { "id": 14, "nombre_usuario": "marta_r", "email": "marta@uc.cl", "password": "password123", "rol": "Jugador" }
 ]

@@ -15,7 +15,20 @@ import mockUsuarios from './data/mockUsuarios.json'
 function App() {
   const { pathname } = useLocation()
 
-  const [usuariosRegistrados, setUsuariosRegistrados] = useState(mockUsuarios)
+  const [usuariosRegistrados, setUsuariosRegistrados] = useState(() => {
+    try {
+      const guardados = localStorage.getItem('conecta_europa_usuarios')
+      if (guardados) {
+        const parseados = JSON.parse(guardados)
+        if (Array.isArray(parseados) && parseados.length > 0) {
+          return parseados
+        }
+      }
+    } catch {
+      // Si localStorage no está disponible, se utiliza el mock en memoria
+    }
+    return mockUsuarios
+  })
 
   const [usuarioActivo, setUsuarioActivo] = useState(null)
 
@@ -38,10 +51,19 @@ function App() {
       id: Date.now(),
       nombre_usuario: datosNuevoUsuario.nombre_usuario.trim(),
       email: datosNuevoUsuario.email.trim(),
+      password: datosNuevoUsuario.password,
       rol: datosNuevoUsuario.rol || 'Jugador',
     }
 
-    setUsuariosRegistrados((prev) => [...prev, nuevoUsuario])
+    setUsuariosRegistrados((prev) => {
+      const actualizados = [...prev, nuevoUsuario]
+      try {
+        localStorage.setItem('conecta_europa_usuarios', JSON.stringify(actualizados))
+      } catch {
+        // Ignorar errores de almacenamiento del navegador
+      }
+      return actualizados
+    })
     setUsuarioActivo(nuevoUsuario)
     return nuevoUsuario
   }
@@ -51,11 +73,12 @@ function App() {
 
     const usuarioEncontrado = usuariosRegistrados.find(
       (u) =>
-        u.nombre_usuario.toLowerCase() === idLimpio ||
-        u.email.toLowerCase() === idLimpio
+        u.email.toLowerCase() === idLimpio ||
+        u.nombre_usuario.toLowerCase() === idLimpio
     )
 
-    const passwordValida = password && password.length > 5
+    const passwordValida =
+      Boolean(usuarioEncontrado) && usuarioEncontrado.password === password
 
     if (usuarioEncontrado && passwordValida) {
       setUsuarioActivo(usuarioEncontrado)
@@ -94,7 +117,7 @@ function App() {
           <Route path="/" element={suSala || <Inicio usuario={usuarioActivo} />} />
           <Route path="/reglas" element={<Reglas />} />
           <Route path="/nosotros" element={<Nosotros />} />
-          <Route path="/login" element={<Login onLogin={handleLogin} />} />
+          <Route path="/login" element={<Login onLogin={handleLogin} usuarios={usuariosRegistrados} />} />
           <Route path="/signup" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/registro" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/crear-sala" element={suSala || <CrearSala usuario={usuarioActivo} />} />

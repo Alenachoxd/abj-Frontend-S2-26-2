@@ -36,19 +36,19 @@ function Nosotros() {
           <article className="tarjeta integrante">
             <p className="iniciales">BM</p>
             <h3>Benjamín Masson</h3>
-            <p className="rol">Desarrollo web</p>
+            <p className="rol">UI/UX & Componentes de Tablero</p>
           </article>
 
           <article className="tarjeta integrante">
             <p className="iniciales">JR</p>
             <h3>Joaquín Rubio</h3>
-            <p className="rol">Desarrollo web</p>
+            <p className="rol">Arquitectura Backend, Base de Datos & Protocolo</p>
           </article>
 
           <article className="tarjeta integrante">
             <p className="iniciales">AM</p>
             <h3>Alejandro Mora</h3>
-            <p className="rol">Desarrollo web</p>
+            <p className="rol">Frontend Engineer & Autenticación</p>
           </article>
         </div>
       </section>

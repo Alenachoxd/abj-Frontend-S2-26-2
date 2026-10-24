@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import mockUsuarios from '../data/mockUsuarios.json'
 import styles from './Auth.module.css'
 
-function Login({ onLogin }) {
+function Login({ onLogin, usuarios = mockUsuarios }) {
   const navigate = useNavigate()
 
   const [formData, setFormData] = useState({
@@ -58,6 +59,7 @@ function Login({ onLogin }) {
   }
 
   function getFieldStatusClass(campo) {
+    if (generalError) return `${styles.input} ${styles.inputError}`
     if (!touched[campo]) return styles.input
 
     return fieldErrors[campo]
@@ -85,12 +87,23 @@ function Login({ onLogin }) {
       return
     }
 
-    const loginExitoso = onLogin ? onLogin(formData.identificador, formData.password) : false
+    const idLimpio = formData.identificador.trim().toLowerCase()
+    const usuarioRegistrado = usuarios.find(
+      (u) =>
+        u.email.toLowerCase() === idLimpio ||
+        u.nombre_usuario.toLowerCase() === idLimpio
+    )
+
+    const credencialesValidas =
+      Boolean(usuarioRegistrado) && usuarioRegistrado.password === formData.password
+
+    const loginExitoso =
+      credencialesValidas && (onLogin ? onLogin(formData.identificador, formData.password) : true)
 
     if (loginExitoso) {
       navigate('/')
     } else {
-      setGeneralError('Usuario o contraseña incorrectos')
+      setGeneralError('Credenciales incorrectas')
     }
   }
 
@@ -126,7 +139,10 @@ function Login({ onLogin }) {
                 onBlur={handleBlur}
                 className={getFieldStatusClass('identificador')}
                 placeholder="ej. benja_m o benja@uc.cl"
-                aria-invalid={touched.identificador && Boolean(fieldErrors.identificador)}
+                aria-invalid={
+                  Boolean(generalError) ||
+                  (touched.identificador && Boolean(fieldErrors.identificador))
+                }
                 aria-describedby={
                   touched.identificador && fieldErrors.identificador
                     ? 'error-identificador'
@@ -154,7 +170,9 @@ function Login({ onLogin }) {
                 onBlur={handleBlur}
                 className={getFieldStatusClass('password')}
                 placeholder="Ingresa tu contraseña"
-                aria-invalid={touched.password && Boolean(fieldErrors.password)}
+                aria-invalid={
+                  Boolean(generalError) || (touched.password && Boolean(fieldErrors.password))
+                }
                 aria-describedby={
                   touched.password && fieldErrors.password ? 'error-password' : undefined
                 }

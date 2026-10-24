@@ -125,13 +125,16 @@ function Signup({ onRegistro, onLogin }) {
     const tieneErrores = Object.values(nuevosErrores).some((err) => Boolean(err))
     if (tieneErrores) return
 
+    const nuevoUsuario = {
+      nombre_usuario: formData.nombre_usuario.trim(),
+      email: formData.email.trim(),
+      password: formData.password,
+      rol: 'Jugador',
+    }
+
     const registrar = onRegistro || onLogin
     if (registrar) {
-      registrar({
-        nombre_usuario: formData.nombre_usuario,
-        email: formData.email,
-        rol: 'Jugador',
-      })
+      registrar(nuevoUsuario)
     }
 
     navigate('/')
