@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import * as api from '../../services/api.js'
 import Tablero from '../../components/Tablero/Tablero.jsx'
 import PanelRival from '../../components/PanelRival/PanelRival.jsx'
@@ -17,7 +17,8 @@ import './Juego.css'
 
 const lista = colores => colores.join(', ')
 
-function Juego({ usuario, salaActual, onSalir }) {
+function Juego({ onSalirPartida }) {
+  const { partidaId } = useParams()
   const navigate = useNavigate()
   const [tablero, setTablero] = useState(null)
   const [estado, setEstado] = useState(null)
@@ -26,47 +27,45 @@ function Juego({ usuario, salaActual, onSalir }) {
   const [desafioResaltadoId, setDesafioResaltadoId] = useState(null)
   const [aviso, setAviso] = useState(null)
   const [enviando, setEnviando] = useState(false)
-  const [mostrarAviso, setMostrarAviso] = useState(true)
-  const [errorCarga, setErrorCarga] = useState(null)
+  const [mostrarAviso, setMostrarAviso] = useState(!partidaId)
 
   const nuevaPartida = useCallback(async () => {
-    const [config, inicio] = await Promise.all([api.obtenerTablero(), api.iniciarPartidaSimulada()])
-    setTablero(config)
-    setEstado(inicio.estado)
-    setRutaSeleccionadaId(null)
-    setSeleccionVisibles([])
-    setDesafioResaltadoId(null)
-    setAviso(null)
-  }, [])
+    try {
+      const [config, inicio] = await Promise.all([
+        api.obtenerTablero(),
+        api.iniciarPartidaSimulada(partidaId)
+      ])
+      setTablero(config)
+      setEstado(inicio.estado)
+      setRutaSeleccionadaId(null)
+      setSeleccionVisibles([])
+      setDesafioResaltadoId(null)
+      setAviso(null)
+    } catch (e) {
+      setAviso({ tipo: 'error', texto: e.message, codigo: `${e.status} ${e.error}` })
+    }
+  }, [partidaId])
 
   useEffect(() => {
     let vigente = true
-    Promise.all([api.obtenerTablero(), api.iniciarPartidaSimulada()])
-      .then(([config, inicio]) => {
+    async function cargarEstadoPartida() {
+      try {
+        // Consulta el estado del juego activo mediante GET /api/partidas/:id
+        const [config, respuestaEstado] = await Promise.all([
+          api.obtenerTablero(),
+          api.obtenerPartida(partidaId)
+        ])
         if (!vigente) return
         setTablero(config)
-        setEstado(inicio.estado)
-      })
-      .catch(e => { if (vigente) setErrorCarga(e.message) })
-    return () => { vigente = false }
-  }, [])
-
-  // Si se llegó desde una sala, al abandonar la simulación o al terminarla el jugador
-  // abandona también la partida guardada en el servidor y queda libre para otra sala
-  const dejarPartida = useCallback(async () => {
-    if (!salaActual?.partidaId || !usuario) return
-    try {
-      await api.abandonarPartida(salaActual.partidaId)
-    } catch {
-      // Si la partida ya terminó en el servidor, igual se sale de ella en el cliente
+        setEstado(respuestaEstado.estado ?? respuestaEstado)
+      } catch (e) {
+        if (!vigente) return
+        setAviso({ tipo: 'error', texto: e.message, codigo: `${e.status} ${e.error}` })
+      }
     }
-    onSalir()
-  }, [salaActual, usuario, onSalir])
-
-  const terminada = estado?.estado === 'finalizada'
-  useEffect(() => {
-    if (terminada) dejarPartida()
-  }, [terminada, dejarPartida])
+    cargarEstadoPartida()
+    return () => { vigente = false }
+  }, [partidaId])
 
   const ejecutar = async (peticion, describir) => {
     setEnviando(true)
@@ -88,9 +87,10 @@ function Juego({ usuario, salaActual, onSalir }) {
   }
 
   if (!estado || !tablero) {
-    return <section className="juego-cargando"><p>{errorCarga || 'Preparando la partida…'}</p></section>
+    return <section className="juego-cargando"><p>Preparando la partida…</p></section>
   }
 
+  const idPartidaActiva = partidaId ?? estado.partida_id
   const yo = estado.jugadores.find(j => j.jugador_id === estado.privado.jugador_id)
   const rivales = estado.jugadores.filter(j => j.jugador_id !== yo.jugador_id)
   const pendiente = estado.privado.accion_pendiente
@@ -117,7 +117,7 @@ function Juego({ usuario, salaActual, onSalir }) {
     : []
 
   const robarMazo = () => ejecutar(
-    () => api.robarCartas({ origen: 'mazo' }),
+    () => api.robarCartas(idPartidaActiva, { origen: 'mazo' }),
     r => `Robaste del mazo: ${lista(r.cartas_obtenidas)}.`
   )
 
@@ -141,14 +141,14 @@ function Juego({ usuario, salaActual, onSalir }) {
   }
 
   const tomarVisibles = () => ejecutar(
-    () => api.robarCartas({ origen: 'visible', indices: seleccionVisibles }),
+    () => api.robarCartas(idPartidaActiva, { origen: 'visible', indices: seleccionVisibles }),
     r => `Tomaste: ${lista(r.cartas_obtenidas)}.`
   )
 
   const construir = async body => {
     const ruta = tablero.rutas.find(r => r.id === body.ruta_id)
     if (ruta.es_puente) {
-      const resp = await ejecutar(() => api.construirPuente(body), r => {
+      const resp = await ejecutar(() => api.construirPuente(idPartidaActiva, body), r => {
         const reveladas = lista(r.cartas_reveladas) || 'ninguna (no quedan cartas)'
         if (r.estado_construccion === 'completada') return `Puente ${nombreRuta(ruta)} construido sin sobrecosto (reveladas: ${reveladas}). +${r.puntos_obtenidos} puntos.${desafiosNuevos(r.desafios_completados_nuevos)}`
         if (r.estado_construccion === 'fallida') return `Reveladas: ${reveladas}. No te alcanzan las cartas para el sobrecosto de ${r.costo_adicional}: pierdes el turno y conservas tus cartas.`
@@ -156,7 +156,7 @@ function Juego({ usuario, salaActual, onSalir }) {
       })
       if (resp && resp.resultado.estado_construccion !== 'pendiente_confirmacion') setRutaSeleccionadaId(null)
     } else {
-      const resp = await ejecutar(() => api.construirRuta(body),
+      const resp = await ejecutar(() => api.construirRuta(idPartidaActiva, body),
         r => `Construiste ${nombreRuta(ruta)}: +${r.puntos_obtenidos} puntos.${desafiosNuevos(r.desafios_completados_nuevos)}`)
       if (resp) setRutaSeleccionadaId(null)
     }
@@ -164,7 +164,7 @@ function Juego({ usuario, salaActual, onSalir }) {
 
   const confirmarPuente = async body => {
     const ruta = tablero.rutas.find(r => r.id === body.ruta_id)
-    const resp = await ejecutar(() => api.confirmarPuente(body), r => r.estado_construccion === 'completada'
+    const resp = await ejecutar(() => api.confirmarPuente(idPartidaActiva, body), r => r.estado_construccion === 'completada'
       ? `Puente ${nombreRuta(ruta)} construido: +${r.puntos_obtenidos} puntos.${desafiosNuevos(r.desafios_completados_nuevos)}`
       : 'Rechazaste el sobrecosto: pierdes el turno y conservas tus cartas.')
     if (resp) setRutaSeleccionadaId(null)
@@ -172,18 +172,34 @@ function Juego({ usuario, salaActual, onSalir }) {
 
   const comprarPermiso = async body => {
     const ruta = tablero.rutas.find(r => r.id === body.ruta_id)
-    const resp = await ejecutar(() => api.comprarPermiso(body),
+    const resp = await ejecutar(() => api.comprarPermiso(idPartidaActiva, body),
       r => `Compraste un permiso sobre ${nombreRuta(ruta)}. Te quedan ${r.permisos_restantes}.${desafiosNuevos(r.desafios_completados_nuevos)}`)
     if (resp) setRutaSeleccionadaId(null)
   }
 
+  // POST /api/partidas/:id/turno/finalizar
+  const finalizarTurno = () => ejecutar(
+    () => api.finalizarTurno(idPartidaActiva),
+    () => 'Finalizaste tu turno.'
+  )
+
+  // POST /api/partidas/:id/abandonar (maneja el retorno del EstadoPartida actualizado)
   const abandonar = async () => {
+    setEnviando(true)
     try {
-      await api.abandonarPartidaSimulada()
-      await dejarPartida()
+      const respuesta = await api.abandonarPartida(idPartidaActiva)
+      const estadoActualizado = respuesta?.estado ?? respuesta
+      if (estadoActualizado && estadoActualizado.partida_id) {
+        setEstado(estadoActualizado)
+      }
+      if (onSalirPartida) {
+        onSalirPartida()
+      }
       navigate('/')
     } catch (e) {
       setAviso({ tipo: 'error', texto: e.message, codigo: `${e.status} ${e.error}` })
+    } finally {
+      setEnviando(false)
     }
   }
 
@@ -199,12 +215,12 @@ function Juego({ usuario, salaActual, onSalir }) {
   const [rivalArribaIzq, rivalArribaDer, rivalIzq, rivalDer] = rivales
 
   return (
-    <section className="juego" aria-label="Partida de prueba">
+    <section className="juego" aria-label="Partida activa">
       {mostrarAviso && <AvisoPrueba onAceptar={() => setMostrarAviso(false)} />}
 
       <header className="juego__cabecera">
         <div>
-          <p className="etiqueta">Partida de prueba</p>
+          <p className="etiqueta">Partida #{idPartidaActiva}</p>
           <h1>Conecta Europa</h1>
         </div>
         {aviso && (
@@ -269,6 +285,7 @@ function Juego({ usuario, salaActual, onSalir }) {
             <PanelControl
               estado={estado}
               yo={yo}
+              onFinalizarTurno={finalizarTurno}
               onAbandonar={abandonar}
               habilitado={habilitado}
             />

@@ -52,68 +52,6 @@ npm run preview
 - **Estética Dark Mode (Ambientación de Posguerra):** Paleta visual oscura y sobria inspirada en la reconstrucción comercial tras la Tercera Guerra Mundial (`#0d1014`, `#161b21`, `#2a313b`), contrastada con acentos vibrantes ámbar/naranja (`#f5a524`) para elementos interactivos y botones de acción principal, garantizando alto contraste y accesibilidad.
 - **Enrutamiento SPA y Estado de Sesión en Memoria:** Navegación fluida del lado del cliente mediante `react-router-dom` (`BrowserRouter`, `Routes`, `Route`, `Link`, `useNavigate`) y soporte de producción para Vercel (`vercel.json` con reescritura hacia `/index.html`). La sesión se gestiona actualmente mediante elevación del estado (*lifting state up*) en `App.jsx`, manteniendo usuarios registrados y sesión activa de forma efímera en memoria con datos simulados (*mocks*), a la espera de la integración del backend definitivo.
 
-### 2.1 Estructura Modular del Proyecto
-
-El repositorio se organiza siguiendo una arquitectura modular que separa vistas de página, componentes reutilizables del tablero, servicios de comunicación y datos simulados:
-
-```text
-abj-Frontend-S2-26-2/
-├── docs/                                  # Documentación técnica y anexos de entregas
-│   ├── Declaracion_ia.md                  # Declaración de uso de herramientas de IA
-│   ├── Diagrama_de_clases_actualizado.pdf # Modelo de dominio y clases actualizado
-│   └── protocolo.md                       # Especificación detallada del protocolo JSON
-├── public/                                # Activos estáticos públicos (favicon, íconos, logo)
-├── src/
-│   ├── assets/                            # Imágenes del tablero y pilas de carreteras por color
-│   ├── components/                        # Componentes modulares de interfaz y tablero
-│   │   ├── AvisoPrueba/                   # Banner informativo del modo de simulación
-│   │   ├── Bitacora/                      # Historial de jugadas y eventos de la partida
-│   │   ├── CartaCarretera/                # Representación visual de cartas de color y comodines
-│   │   ├── CartaDesafio/                  # Tarjeta de desafíos cortos y largos
-│   │   ├── CartaReverso/                  # Reverso del mazo de cartas
-│   │   ├── DesafiosJugador/               # Panel de objetivos secretos del jugador activo
-│   │   ├── FichaCarretera/                # Ficha individual sobre los tramos del mapa
-│   │   ├── HerramientasSimulacion/        # Controles auxiliares para pruebas locales
-│   │   ├── ManoJugador/                   # Mano de cartas agrupadas por color del jugador
-│   │   ├── MesaCartas/                    # Mazo de robo y las 5 cartas visibles en mesa
-│   │   ├── PanelControl/                  # Indicador de turno, temporizador y acciones
-│   │   ├── PanelRival/                    # Resumen público de estadísticas de los rivales
-│   │   ├── PanelRuta/                     # Modal/panel de pago para construir rutas, puentes y permisos
-│   │   ├── PilaCarreteras/                # Contador visual de fichas de carretera restantes
-│   │   ├── PilaDescarte/                  # Visualización de las últimas cartas descartadas
-│   │   ├── ResultadosPartida/             # Tabla de posiciones y desglose de puntajes finales
-│   │   ├── Tablero/                       # Mapa interactivo SVG, geometría y trazado de rutas
-│   │   ├── Barra.jsx                      # Barra de navegación principal (Header / Nav)
-│   │   └── Barra.css                      # Estilos de la barra de navegación
-│   ├── data/                              # Mocks JSON para simulación antes del backend
-│   │   ├── coloresJugador.json            # Paleta de colores disponibles para los jugadores
-│   │   ├── mockDesafios.json              # Catálogo de cartas de desafío (cortos y largos)
-│   │   ├── mockPartidas.json              # Estado inicial de partidas de ejemplo
-│   │   ├── mockSalas.json                 # Salas de espera públicas y privadas simuladas
-│   │   ├── mockTablero.json               # Coordenadas de ciudades, rutas, puentes y puntajes
-│   │   └── mockUsuarios.json              # Usuarios registrados de prueba con credenciales
-│   ├── pages/                             # Vistas principales asociadas a las rutas SPA
-│   │   ├── Juego/                         # Vista principal de la partida en curso y tablero
-│   │   ├── Auth.module.css                # CSS Module compartido para Login y Signup
-│   │   ├── CrearSala.jsx                  # Formulario de creación de nueva sala/partida
-│   │   ├── Inicio.jsx                     # Landing page y listado de salas disponibles
-│   │   ├── Login.jsx                      # Vista de inicio de sesión con validación de credenciales
-│   │   ├── Nosotros.jsx                   # Presentación del proyecto y roles del equipo
-│   │   ├── Reglas.jsx                     # Documentación interactiva de las reglas del juego
-│   │   ├── Sala.jsx                       # Lobby de espera previo al inicio de la partida
-│   │   └── Signup.jsx                     # Vista de registro de nuevos usuarios
-│   ├── services/                          # Capa de abstracción de red y lógica simulada
-│   │   ├── api.js                         # Cliente de acceso a los endpoints del protocolo
-│   │   └── servidorSimulado.js            # Motor en memoria que simula las respuestas del backend
-│   ├── App.jsx                            # Enrutador principal y estado global de sesión
-│   ├── index.css                          # Variables CSS globales (tema oscuro) y reset
-│   └── main.jsx                           # Punto de entrada de React DOM
-├── index.html                             # Plantilla HTML raíz
-├── package.json                           # Dependencias y scripts de construcción (Vite)
-├── vercel.json                            # Configuración de reescritura SPA para despliegue
-└── vite.config.js                         # Configuración del empaquetador Vite
-```
-
 ---
 
 ## 3. Especificación del Protocolo JSON
@@ -131,7 +69,7 @@ Esta sección documenta los contratos de datos acordados para la comunicación e
 
 ### 3.2 Estructura del Estado del Juego (`EstadoPartida`)
 
-Se obtiene mediante `GET /api/partidas/{id}/estado` 🔒 y se retorna tras cada acción exitosa. Separa los datos públicos de los datos privados del jugador en turno:
+Se obtiene mediante `GET /api/partidas/:id` 🔒 y se retorna tras cada acción exitosa. Separa los datos públicos de los datos privados del jugador en turno:
 
 ```json
 {
@@ -218,7 +156,7 @@ Se obtiene mediante `GET /api/partidas/{id}/estado` 🔒 y se retorna tras cada 
 
 | Campo | Descripción |
 |---|---|
-| `estado` | `en_curso` o `finalizada`. |
+| `estado` | `en_curso`, `finalizada` o `abandonada`. |
 | `es_ronda_final` | `true` cuando un jugador termina su turno con 2 carreteras o menos. |
 | `turno.expira_en` | Momento en que el turno pasa automáticamente al siguiente jugador (120 segundos). Es `null` en partidas de prueba sin límite de tiempo. |
 | `cartas_en_descarte` | Cartas en el descarte. Al acabarse el mazo, el descarte se baraja y pasa a ser el mazo. |
@@ -253,7 +191,7 @@ Se obtiene mediante `GET /api/partidas/{id}/estado` 🔒 y se retorna tras cada 
 
 ---
 
-### 3.3 Contratos de Autenticación y Juego
+### 3.3 Contratos de Autenticación, Salas y Juego
 
 #### A. Registro de Usuario — `POST /api/auth/registro`
 - **Request:**
@@ -317,7 +255,7 @@ Se obtiene mediante `GET /api/partidas/{id}/estado` 🔒 y se retorna tras cada 
 
 ---
 
-#### C. Recolectar / Robar Cartas — `POST /api/partidas/{id}/acciones/robar-cartas` 🔒
+#### C. Recolectar / Robar Cartas — `POST /api/partidas/:id/acciones/robar-cartas` 🔒
 - **Request (Robo de Mazo Ciego):**
 ```json
 {
@@ -353,7 +291,7 @@ Se obtiene mediante `GET /api/partidas/{id}/estado` 🔒 y se retorna tras cada 
 
 ---
 
-#### D. Construir Ruta — `POST /api/partidas/{id}/acciones/construir-ruta` 🔒
+#### D. Construir Ruta — `POST /api/partidas/:id/acciones/construir-ruta` 🔒
 - **Request:**
 ```json
 {
@@ -389,7 +327,7 @@ Se obtiene mediante `GET /api/partidas/{id}/estado` 🔒 y se retorna tras cada 
 
 ---
 
-#### E. Comprar Permiso de Circulación — `POST /api/partidas/{id}/acciones/comprar-permiso` 🔒
+#### E. Comprar Permiso de Circulación — `POST /api/partidas/:id/acciones/comprar-permiso` 🔒
 - **Request:**
 ```json
 {
@@ -412,392 +350,72 @@ Se obtiene mediante `GET /api/partidas/{id}/estado` 🔒 y se retorna tras cada 
 
 ---
 
-#### F. Crear Partida / Sala — `POST /api/partidas` 🔒
-- **Request:**
-```json
-{
-  "nombre_sala": "Partida de Alejandro",
-  "max_jugadores": 4
-}
-```
-- **Response Exitosa (`201 Created`):**
-```json
-{
-  "partida_id": 18,
-  "nombre_sala": "Partida de Alejandro",
-  "creador_id": 15,
-  "estado": "esperando"
-}
-```
-
----
-
-#### G. Listar Partidas Disponibles — `GET /api/partidas` 🔒
-- **Request:** Sin cuerpo (`GET`). Opcionalmente soporta query string `?estado=esperando`.
-- **Response Exitosa (`200 OK`):**
-```json
-{
-  "partidas": [
-    {
-      "id": 18,
-      "nombre": "Partida de Alejandro",
-      "creador": "ale_mora",
-      "jugadores_actuales": 2,
-      "max_jugadores": 4,
-      "estado": "esperando"
-    },
-    {
-      "id": 19,
-      "nombre": "Reconstrucción del Rin",
-      "creador": "benja_m",
-      "jugadores_actuales": 3,
-      "max_jugadores": 5,
-      "estado": "esperando"
+#### F. Entidad Sala (Lobby y Sala de Espera) — `/api/salas` 🔒
+- **Listar salas disponibles:** `GET /api/salas`
+- **Crear Sala:** `POST /api/salas`
+  - **Request:**
+  ```json
+  {
+    "nombre": "Partida de Alejandro",
+    "dueno": "ale_mora",
+    "es_privada": false,
+    "max_jugadores": 4
+  }
+  ```
+  - **Response Exitosa (`201 Created`):**
+  ```json
+  {
+    "sala_id": 101,
+    "nombre": "Partida de Alejandro",
+    "dueno": "ale_mora",
+    "es_privada": false,
+    "codigo_invitacion": null,
+    "max_jugadores": 4,
+    "estado": "en_espera",
+    "jugadores": [{ "nombre_usuario": "ale_mora", "listo": true }]
+  }
+  ```
+- **Unirse a Sala:** `POST /api/salas/:id/unirse`
+- **Iniciar Partida desde Sala:** `POST /api/salas/:id/iniciar`
+  - **Response Exitosa (`200 OK`):**
+  ```json
+  {
+    "partida_id": 18,
+    "sala_id": 101,
+    "estado": {
+      "partida_id": 18,
+      "estado": "en_curso"
     }
-  ]
-}
-```
+  }
+  ```
 
 ---
 
-#### H. Unirse a una Partida — `POST /api/partidas/:id/unirse` 🔒
+#### G. Finalizar Turno y Abandonar Partida — `/api/partidas/:id` 🔒
+- **Finalizar Turno:** `POST /api/partidas/:id/turno/finalizar`
+- **Abandonar Partida:** `POST /api/partidas/:id/abandonar`
 - **Request:**
 ```json
-{
-  "usuario_id": 9,
-  "color": "#3B7DD8"
-}
+{}
 ```
 - **Response Exitosa (`200 OK`):**
 ```json
 {
-  "id": 18,
-  "nombre": "Partida de Alejandro",
-  "creador": "ale_mora",
-  "jugadores_actuales": 3,
-  "max_jugadores": 4,
-  "estado": "esperando",
-  "jugadores": [
-    { "usuario_id": 15, "nombre_usuario": "ale_mora", "color": "#D64545", "listo": true },
-    { "usuario_id": 3, "nombre_usuario": "benja_m", "color": "#2E9E5B", "listo": true },
-    { "usuario_id": 9, "nombre_usuario": "joaco_r", "color": "#3B7DD8", "listo": false }
-  ]
-}
-```
-- **Response de Error (`400 Bad Request` — Sala llena o color ocupado):**
-```json
-{
-  "error": "SALA_O_COLOR_NO_DISPONIBLE",
-  "message": "La sala ya alcanzó su capacidad máxima o el color seleccionado ya fue tomado por otro jugador."
-}
-```
-
----
-
-#### I. Iniciar Partida — `POST /api/partidas/:id/iniciar` 🔒
-- **Request (emitido por el creador de la sala):**
-```json
-{
-  "usuario_id": 15
-}
-```
-- **Response Exitosa (`200 OK` — Devuelve el `EstadoPartida` inicial):**
-```json
-{
-  "partida_id": 18,
-  "estado": "en_curso",
-  "es_ronda_final": false,
-  "turno": {
-    "numero": 1,
-    "jugador_id": 41,
-    "expira_en": "2026-09-20T18:32:00Z"
+  "resultado": {
+    "abandono": true
   },
-  "cartas_visibles": ["rojo", "verde", "comodin", "azul", "naranja"],
-  "cartas_en_mazo": 87,
-  "cartas_en_descarte": 0,
-  "descarte_superior": [],
-  "jugadores": [
-    {
-      "jugador_id": 41,
-      "nombre_usuario": "ale_mora",
-      "color_jugador": "#D64545",
-      "orden_turno": 1,
-      "carreteras_restantes": 45,
-      "cantidad_cartas_mano": 4,
-      "permisos_usados": 0,
-      "tiene_mejora_desafio_largo": false
-    },
-    {
-      "jugador_id": 42,
-      "nombre_usuario": "benja_m",
-      "color_jugador": "#2E9E5B",
-      "orden_turno": 2,
-      "carreteras_restantes": 45,
-      "cantidad_cartas_mano": 4,
-      "permisos_usados": 0,
-      "tiene_mejora_desafio_largo": false
-    }
-  ],
-  "rutas_reclamadas": [],
-  "permisos_circulacion": [],
-  "bitacora": [
-    {
-      "numero_turno": 1,
-      "jugador_id": 41,
-      "tipo_accion": "inicio_partida",
-      "descripcion": "Comienza la partida con 2 jugadores"
-    }
-  ],
-  "ganador_jugador_id": null,
-  "privado": {
-    "jugador_id": 41,
-    "puntaje": 0,
-    "mano": {
-      "azul": 2,
-      "verde": 1,
-      "rojo": 1
-    },
-    "desafios": [
-      {
-        "desafio_id": 5,
-        "tipo": "largo",
-        "ciudad_a": "París",
-        "ciudad_b": "Constantinopla",
-        "puntos": 20,
-        "completado": false
-      },
-      {
-        "desafio_id": 11,
-        "tipo": "corto",
-        "ciudad_a": "París",
-        "ciudad_b": "Frankfurt",
-        "puntos": 5,
-        "completado": false
-      }
-    ],
-    "accion_pendiente": null
-  }
-}
-```
-- **Response de Error (`400 Bad Request` — Mínimo de jugadores no cumplido):**
-```json
-{
-  "error": "JUGADORES_INSUFICIENTES",
-  "message": "No se cumple el mínimo de 2 jugadores requeridos para iniciar la partida."
-}
-```
-
----
-
-#### J. Finalizar Turno — `POST /api/partidas/:id/turno/finalizar` 🔒
-- **Request:**
-```json
-{
-  "usuario_id": 15
-}
-```
-- **Response Exitosa (`200 OK` — Devuelve el `EstadoPartida` actualizado con el nuevo `turno_actual` y tiempo restante):**
-```json
-{
-  "mensaje": "Turno finalizado correctamente.",
   "estado": {
     "partida_id": 17,
-    "estado": "en_curso",
-    "es_ronda_final": false,
-    "turno_actual": {
-      "numero": 24,
-      "jugador_id": 42,
-      "nombre_usuario": "joaco_r",
-      "tiempo_restante_segundos": 120,
-      "expira_en": "2026-09-20T18:44:00Z"
-    },
-    "turno": {
-      "numero": 24,
-      "jugador_id": 42,
-      "expira_en": "2026-09-20T18:44:00Z"
-    },
-    "cartas_visibles": ["rojo", "verde", "comodin", "azul", "naranja"],
-    "cartas_en_mazo": 56,
-    "cartas_en_descarte": 12,
-    "descarte_superior": ["azul", "azul", "comodin", "negro", "negro", "negro"],
-    "jugadores": [
-      {
-        "jugador_id": 41,
-        "nombre_usuario": "benja_m",
-        "color_jugador": "#D64545",
-        "orden_turno": 1,
-        "carreteras_restantes": 38,
-        "cantidad_cartas_mano": 8,
-        "permisos_usados": 1,
-        "tiene_mejora_desafio_largo": false
-      },
-      {
-        "jugador_id": 42,
-        "nombre_usuario": "joaco_r",
-        "color_jugador": "#3B7DD8",
-        "orden_turno": 2,
-        "carreteras_restantes": 40,
-        "cantidad_cartas_mano": 9,
-        "permisos_usados": 0,
-        "tiene_mejora_desafio_largo": true
-      }
-    ],
-    "rutas_reclamadas": [
-      { "ruta_id": 12, "jugador_id": 42 },
-      { "ruta_id": 30, "jugador_id": 41 }
-    ],
-    "permisos_circulacion": [
-      { "ruta_id": 12, "jugador_id": 41 }
-    ],
-    "bitacora": [
-      {
-        "numero_turno": 23,
-        "jugador_id": 41,
-        "tipo_accion": "finalizar_turno",
-        "descripcion": "benja_m finalizó su turno. Turno de joaco_r"
-      }
-    ],
-    "ganador_jugador_id": null,
-    "privado": {
-      "jugador_id": 41,
-      "puntaje": 7,
-      "mano": {
-        "azul": 4,
-        "blanco": 2,
-        "verde": 2
-      },
-      "desafios": [
-        {
-          "desafio_id": 5,
-          "tipo": "largo",
-          "ciudad_a": "París",
-          "ciudad_b": "Constantinopla",
-          "puntos": 20,
-          "completado": false
-        }
-      ],
-      "accion_pendiente": null
-    }
+    "estado": "abandonada"
   }
 }
 ```
 
 ---
 
-#### K. Abandonar Partida — `POST /api/partidas/:id/abandonar` 🔒
-- **Request:**
-```json
-{
-  "usuario_id": 41
-}
-```
-- **Response Exitosa (`200 OK` — Devuelve el objeto `EstadoPartida` completo detallando la eliminación, liberación de rutas, jugadores activos y reasignación de turno):**
-```json
-{
-  "mensaje": "Has abandonado la partida exitosamente.",
-  "estado": {
-    "partida_id": 17,
-    "estado": "en_curso",
-    "es_ronda_final": false,
-    "jugador_eliminado": {
-      "jugador_id": 41,
-      "usuario_id": 3,
-      "nombre_usuario": "benja_m",
-      "color_jugador": "#D64545",
-      "motivo": "abandono_voluntario"
-    },
-    "rutas_liberadas": [
-      {
-        "ruta_id": 30,
-        "ciudad_a": "París",
-        "ciudad_b": "Bruselas",
-        "estado_mapa": "disponible"
-      }
-    ],
-    "jugadores_activos": [
-      {
-        "jugador_id": 42,
-        "nombre_usuario": "joaco_r",
-        "color_jugador": "#3B7DD8",
-        "orden_turno": 1,
-        "carreteras_restantes": 40,
-        "cantidad_cartas_mano": 9,
-        "permisos_usados": 0,
-        "tiene_mejora_desafio_largo": true
-      },
-      {
-        "jugador_id": 43,
-        "nombre_usuario": "ale_mora",
-        "color_jugador": "#2E9E5B",
-        "orden_turno": 2,
-        "carreteras_restantes": 42,
-        "cantidad_cartas_mano": 7,
-        "permisos_usados": 0,
-        "tiene_mejora_desafio_largo": false
-      }
-    ],
-    "turno_actual": {
-      "numero": 24,
-      "jugador_id": 42,
-      "nombre_usuario": "joaco_r",
-      "reasignado_por_abandono": true,
-      "tiempo_restante_segundos": 120,
-      "expira_en": "2026-09-20T18:45:00Z"
-    },
-    "turno": {
-      "numero": 24,
-      "jugador_id": 42,
-      "expira_en": "2026-09-20T18:45:00Z"
-    },
-    "cartas_visibles": ["rojo", "verde", "comodin", "azul", "naranja"],
-    "cartas_en_mazo": 58,
-    "cartas_en_descarte": 18,
-    "descarte_superior": ["azul", "blanco", "verde", "negro", "negro", "negro"],
-    "jugadores": [
-      {
-        "jugador_id": 42,
-        "nombre_usuario": "joaco_r",
-        "color_jugador": "#3B7DD8",
-        "orden_turno": 1,
-        "carreteras_restantes": 40,
-        "cantidad_cartas_mano": 9,
-        "permisos_usados": 0,
-        "tiene_mejora_desafio_largo": true
-      },
-      {
-        "jugador_id": 43,
-        "nombre_usuario": "ale_mora",
-        "color_jugador": "#2E9E5B",
-        "orden_turno": 2,
-        "carreteras_restantes": 42,
-        "cantidad_cartas_mano": 7,
-        "permisos_usados": 0,
-        "tiene_mejora_desafio_largo": false
-      }
-    ],
-    "rutas_reclamadas": [
-      { "ruta_id": 12, "jugador_id": 42 }
-    ],
-    "permisos_circulacion": [],
-    "bitacora": [
-      {
-        "numero_turno": 23,
-        "jugador_id": 41,
-        "tipo_accion": "jugador_abandona",
-        "descripcion": "benja_m abandonó la partida. Sus rutas fueron liberadas y el turno pasó a joaco_r"
-      }
-    ],
-    "ganador_jugador_id": null,
-    "privado": null
-  }
-}
-```
+#### H. Construir Puente (Mecánica en Dos Pasos) 🔒
 
----
-
-#### L. Construir Puente (Mecánica en Dos Pasos) 🔒
-
-**Paso 1 — Declarar Puente — `POST /api/partidas/{id}/acciones/construir-puente`:**
+**Paso 1 — Declarar Puente — `POST /api/partidas/:id/acciones/construir-puente`:**
 - **Request:**
 ```json
 {
@@ -822,7 +440,7 @@ Se obtiene mediante `GET /api/partidas/{id}/estado` 🔒 y se retorna tras cada 
 }
 ```
 
-**Paso 2 — Confirmar o Rechazar Sobrecargo — `POST /api/partidas/{id}/acciones/confirmar-puente`:**
+**Paso 2 — Confirmar o Rechazar Sobrecargo — `POST /api/partidas/:id/acciones/confirmar-puente`:**
 - **Request:**
 ```json
 {
@@ -863,8 +481,6 @@ Todas las respuestas de error en la API presentan una estructura estandarizada:
 | Código HTTP | Código Interno | Motivo / Causa |
 |---|---|---|
 | `400` | `VALIDACION_FALLIDA` | Formato JSON incorrecto o campos requeridos ausentes. |
-| `400` | `SALA_O_COLOR_NO_DISPONIBLE` | La sala está llena o el color elegido ya fue tomado por otro jugador. |
-| `400` | `JUGADORES_INSUFICIENTES` | Intento de iniciar la partida sin cumplir el mínimo de jugadores requeridos. |
 | `401` | `NO_AUTENTICADO` | Token JWT ausente, expirado o malformado. |
 | `401` | `CREDENCIALES_INVALIDAS` | Identificador o contraseña errónea en inicio de sesión. |
 | `403` | `NO_ES_TU_TURNO` | El jugador intentó realizar una acción fuera de su turno. |

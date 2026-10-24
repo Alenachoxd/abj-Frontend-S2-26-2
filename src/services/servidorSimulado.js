@@ -52,6 +52,8 @@ const puntosDeRuta = r => tablero.puntos_por_longitud[r.longitud] ?? 0
 // Estado interno de la única partida simulada
 let p = null
 
+export const hayPartidaActiva = () => p !== null
+
 const jugador = id => p.jugadores.find(j => j.jugador_id === id)
 const registrar = (jugadorId, tipo_accion, descripcion) => {
   p.bitacora.push({ numero_turno: p.turno.numero, jugador_id: jugadorId, tipo_accion, descripcion })
@@ -248,7 +250,7 @@ const finalizarPartida = () => {
 // --- Vista del estado según el protocolo (README, sección 3) ---
 const vistaEstado = jugadorId => {
   const finalizada = p.estado === 'finalizada'
-  const yo = jugador(jugadorId)
+  const yo = jugador(jugadorId) ?? p.jugadores[0]
   const manoPrivada = Object.fromEntries(Object.entries(yo.mano).filter(([, n]) => n > 0))
   const desafioPublico = ({ desafio_id, tipo, ciudad_a, ciudad_b, puntos, completado }) =>
     ({ desafio_id, tipo, ciudad_a, ciudad_b, puntos, completado })
@@ -271,7 +273,7 @@ const vistaEstado = jugadorId => {
       cantidad_cartas_mano: sumar(j.mano),
       permisos_usados: j.permisos_usados,
       tiene_mejora_desafio_largo: j.tiene_mejora_desafio_largo,
-      ...(finalizada && {
+      ...(finalizada && j.desglose && {
         puntaje: j.puntaje,
         posicion: j.posicion,
         desglose: { ...j.desglose },
@@ -300,8 +302,8 @@ const respuesta = (jugadorId, resultado) => ({ resultado, estado: vistaEstado(ju
 // viene del JWT) y el cuerpo del request tal como lo define el protocolo.
 // =====================================================================
 
-// POST /api/salas/{id}/iniciar — reparte cartas y desafíos y abre el primer turno
-export function iniciarPartida(usuarios) {
+// POST /api/salas/:id/iniciar — reparte cartas y desafíos y abre el primer turno
+export function iniciarPartida(usuarios, partidaIdForzado = null) {
   const mazo = barajar([
     ...COLORES_CARTA.flatMap(c => Array(CARTAS_POR_COLOR).fill(c)),
     ...Array(COMODINES).fill('comodin')
@@ -310,7 +312,7 @@ export function iniciarPartida(usuarios) {
   const cortos = barajar(desafiosDisponibles.filter(d => d.tipo === 'corto'))
 
   p = {
-    partida_id: Math.floor(Math.random() * 900) + 100,
+    partida_id: partidaIdForzado ? Number(partidaIdForzado) : Math.floor(Math.random() * 900) + 100,
     estado: 'en_curso',
     es_ronda_final: false,
     mazo,
@@ -318,7 +320,7 @@ export function iniciarPartida(usuarios) {
     visibles: [],
     jugadores: usuarios.map((u, i) => ({
       jugador_id: 40 + i + 1,
-      usuario_id: u.id,
+      usuario_id: u.id ?? (i + 1),
       nombre_usuario: u.nombre_usuario,
       color_jugador: COLORES_JUGADOR[i % COLORES_JUGADOR.length],
       orden_turno: i + 1,
@@ -342,19 +344,22 @@ export function iniciarPartida(usuarios) {
     for (let i = 0; i < CARTAS_INICIALES; i++) j.mano[sacarDelMazo()] += 1
   }
   nuevoTurno()
-  registrar(p.jugador_local_id, 'inicio_partida', `Comienza la partida de prueba con ${p.jugadores.length} jugadores`)
+  registrar(p.jugador_local_id, 'inicio_partida', `Comienza la partida con ${p.jugadores.length} jugadores`)
   reponerVisibles()
 
   return { partida_id: p.partida_id, estado: vistaEstado(p.jugador_local_id) }
 }
 
-// GET /api/partidas/{id}/estado
-export function obtenerEstado(jugadorId) {
+// GET /api/partidas/:id
+export function obtenerEstado(jugadorId, partidaId = null) {
   if (!p) fallar(404, 'RECURSO_NO_ENCONTRADO', 'No hay una partida en curso.')
-  return vistaEstado(jugadorId)
+  if (partidaId != null && Number.isFinite(Number(partidaId))) {
+    p.partida_id = Number(partidaId)
+  }
+  return vistaEstado(jugadorId ?? p.jugador_local_id)
 }
 
-// POST .../acciones/robar-cartas
+// POST /api/partidas/:id/acciones/robar-cartas
 export function robarCartas(jugadorId, body) {
   validarTurno(jugadorId)
   validarSinPendiente()
@@ -399,7 +404,7 @@ export function robarCartas(jugadorId, body) {
   return respuesta(jugadorId, { cartas_obtenidas: obtenidas })
 }
 
-// POST .../acciones/construir-ruta
+// POST /api/partidas/:id/acciones/construir-ruta
 export function construirRuta(jugadorId, body) {
   validarTurno(jugadorId)
   validarSinPendiente()
@@ -425,7 +430,7 @@ export function construirRuta(jugadorId, body) {
   })
 }
 
-// POST .../acciones/construir-puente (paso 1)
+// POST /api/partidas/:id/acciones/construir-puente (paso 1)
 export function construirPuente(jugadorId, body) {
   validarTurno(jugadorId)
   validarSinPendiente()
@@ -486,7 +491,7 @@ export function construirPuente(jugadorId, body) {
   })
 }
 
-// POST .../acciones/confirmar-puente (paso 2)
+// POST /api/partidas/:id/acciones/confirmar-puente (paso 2)
 export function confirmarPuente(jugadorId, body) {
   validarTurno(jugadorId)
   const pendiente = p.accion_pendiente
@@ -518,7 +523,7 @@ export function confirmarPuente(jugadorId, body) {
   })
 }
 
-// POST .../acciones/comprar-permiso
+// POST /api/partidas/:id/acciones/comprar-permiso
 export function comprarPermiso(jugadorId, body) {
   validarTurno(jugadorId)
   validarSinPendiente()
@@ -553,14 +558,25 @@ export function comprarPermiso(jugadorId, body) {
   })
 }
 
-// POST /api/partidas/{id}/abandonar
+// POST /api/partidas/:id/turno/finalizar
+export function finalizarTurno(jugadorId) {
+  validarTurno(jugadorId)
+  validarSinPendiente()
+  const j = jugador(jugadorId)
+  registrar(jugadorId, 'finalizar_turno', `${j.nombre_usuario} finalizó su turno`)
+  terminarTurno(jugadorId)
+  return respuesta(jugadorId, { turno_finalizado: true })
+}
+
+// POST /api/partidas/:id/abandonar
 export function abandonarPartida(jugadorId) {
   if (!p || p.estado !== 'en_curso') fallar(409, 'PARTIDA_FINALIZADA', 'La partida ya terminó.')
-  const j = jugador(jugadorId)
-  registrar(jugadorId, 'jugador_abandona', `${j.nombre_usuario} abandonó la partida`)
-  p.estado = 'finalizada'
+  const j = jugador(jugadorId) ?? p.jugadores[0]
+  registrar(j.jugador_id, 'jugador_abandona', `${j.nombre_usuario} abandonó la partida`)
+  p.estado = 'abandonada'
   p.abandonada = true
-  return { resultado: { abandono: true } }
+  p.accion_pendiente = null
+  return respuesta(j.jugador_id, { abandono: true })
 }
 
 // =====================================================================

@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate, useLocation, Navigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, Navigate, Link } from 'react-router-dom'
 import { obtenerSala, unirseASala, marcarListo, salirDeSala, eliminarSala, iniciarSala } from '../services/api.js'
 import './Sala.css'
-
-const SEGUNDOS_ACTUALIZACION = 3
 
 function iniciales(nombre) {
   return nombre.slice(0, 2).toUpperCase()
@@ -12,26 +10,21 @@ function iniciales(nombre) {
 function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
   const { salaId } = useParams()
   const navigate = useNavigate()
-  // Código de invitación que se escribió en el inicio, para entrar a una sala privada
-  const codigo = useLocation().state?.codigo
   const [sala, setSala] = useState(null)
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
-  const [dentro, setDentro] = useState(false)
 
-  const enOtraSala = salaActual !== null && salaActual.id !== salaId
+  const enOtraSala = salaActual !== null && String(salaActual.id) !== String(salaId)
 
   useEffect(() => {
     async function entrar() {
       try {
+        // Unirse a la sala mediante POST /api/salas/:id/unirse (o consultar GET /api/salas/:id si es visitante)
         const respuesta = usuario
-          ? await unirseASala(salaId, codigo)
+          ? await unirseASala(salaId, usuario.nombre_usuario)
           : await obtenerSala(salaId)
 
         setSala({ ...respuesta })
-        if (!usuario) return
-
-        setDentro(true)
         if (respuesta.estado === 'en_curso') {
           onIniciar(salaId, respuesta.partida_id)
         } else {
@@ -47,41 +40,9 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
     }
   }, [salaId])
 
-  // Mientras se espera, se vuelve a pedir la sala cada pocos segundos para ver quién
-  // entra, quién está listo y si el dueño ya inició la partida
-  useEffect(() => {
-    if (!dentro) return
-
-    function dejarLaSala(mensaje) {
-      setDentro(false)
-      onSalir()
-      setError(mensaje)
-    }
-
-    const intervalo = setInterval(async () => {
-      try {
-        const actual = await obtenerSala(salaId)
-        if (!actual.jugadores.some((j) => j.nombre_usuario === usuario.nombre_usuario)) {
-          dejarLaSala('Ya no estás en esta sala.')
-          return
-        }
-        setSala(actual)
-        if (actual.estado === 'en_curso') {
-          onIniciar(salaId, actual.partida_id)
-        }
-      } catch (e) {
-        if (e.status === 404) {
-          dejarLaSala('El dueño eliminó la sala.')
-        }
-      }
-    }, SEGUNDOS_ACTUALIZACION * 1000)
-
-    return () => clearInterval(intervalo)
-  }, [dentro, salaId, usuario, onSalir, onIniciar])
-
-  async function ejecutar(peticion) {
+  async function expulsar(nombreUsuario) {
     try {
-      const respuesta = await peticion()
+      const respuesta = await salirDeSala(salaId, nombreUsuario)
       setSala({ ...respuesta })
       setAviso('')
     } catch (e) {
@@ -89,38 +50,39 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
     }
   }
 
-  function expulsar(nombreUsuario) {
-    ejecutar(() => salirDeSala(salaId, nombreUsuario))
-  }
-
-  function cambiarListo(valor) {
-    ejecutar(() => marcarListo(salaId, valor))
+  async function cambiarListo(valor) {
+    try {
+      const respuesta = await marcarListo(salaId, usuario.nombre_usuario, valor)
+      setSala({ ...respuesta })
+      setAviso('')
+    } catch (e) {
+      setAviso(e.message)
+    }
   }
 
   async function salir() {
-    if (sala && usuario) {
-      try {
+    try {
+      if (sala && usuario) {
         if (usuario.nombre_usuario === sala.dueno) {
           await eliminarSala(salaId)
         } else {
           await salirDeSala(salaId, usuario.nombre_usuario)
         }
-      } catch (e) {
-        setAviso(e.message)
-        return
       }
+      onSalir()
+      navigate('/')
+    } catch (e) {
+      setAviso(e.message)
     }
-    setDentro(false)
-    onSalir()
-    navigate('/')
   }
 
   async function empezar() {
     try {
-      const iniciada = await iniciarSala(salaId)
-      setDentro(false)
-      onIniciar(salaId, iniciada.partida_id)
-      navigate('/juego')
+      // POST /api/salas/:id/iniciar -> recibe { partida_id, estado } y redirige al tablero activo
+      const respuesta = await iniciarSala(salaId)
+      const partidaId = respuesta.partida_id
+      onIniciar(salaId, partidaId)
+      navigate(partidaId ? `/juego/${partidaId}` : '/juego')
     } catch (e) {
       setAviso(e.message)
     }
@@ -144,7 +106,8 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
   }
 
   if (sala.estado === 'en_curso') {
-    return <Navigate to="/juego" replace />
+    const destinoJuego = sala.partida_id ? `/juego/${sala.partida_id}` : '/juego'
+    return <Navigate to={destinoJuego} replace />
   }
 
   const soyDueno = usuario && usuario.nombre_usuario === sala.dueno
@@ -159,7 +122,7 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
           {sala.es_privada && <span className="chip chip--privada">Privada</span>}
         </h1>
 
-        {sala.codigo_invitacion && (
+        {sala.es_privada && (
           <p className="codigo">
             <span className="etiqueta">Código</span>
             <span className="codigo__valor">{sala.codigo_invitacion}</span>
