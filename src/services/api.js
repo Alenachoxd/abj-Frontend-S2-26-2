@@ -1,5 +1,5 @@
-// Punto único de acceso a la API. Usuarios, salas y tablero se piden por HTTP al
-// backend de Koa; la partida todavía la resuelve el servidor simulado, hasta que el
+// Punto único de acceso a la API. Usuarios, salas, partidas y tablero se piden por HTTP
+// al backend de Koa; las jugadas todavía las resuelve el servidor simulado, hasta que el
 // backend implemente las reglas del juego.
 
 import disenoTablero from '../data/disenoTablero.json'
@@ -88,14 +88,15 @@ export const obtenerSalaPorCodigo = codigo => pedir('GET', `/salas/codigo/${enco
 // POST /api/salas
 export const crearSala = datos => pedir('POST', '/salas', datos)
 
-// POST /api/salas/{id}/iniciar (hacen falta al menos 2 jugadores y que todos estén listos)
+// POST /api/salas/{id}/iniciar (hacen falta al menos 2 jugadores y que todos estén listos).
+// Crea la partida: la sala devuelta trae su partida_id.
 export const iniciarSala = salaId => pedir('POST', `/salas/${salaId}/iniciar`)
 
 // DELETE /api/salas/{id} (solo el dueño puede eliminarla)
 export const eliminarSala = salaId => pedir('DELETE', `/salas/${salaId}`)
 
-// POST /api/salas/{id}/unirse
-export const unirseASala = salaId => pedir('POST', `/salas/${salaId}/unirse`)
+// POST /api/salas/{id}/unirse (las salas privadas exigen el código de invitación)
+export const unirseASala = (salaId, codigo) => pedir('POST', `/salas/${salaId}/unirse`, codigo ? { codigo } : {})
 
 // PATCH /api/salas/{id}/listo
 export const marcarListo = (salaId, listo) => pedir('PATCH', `/salas/${salaId}/listo`, { listo })
@@ -104,7 +105,12 @@ export const marcarListo = (salaId, listo) => pedir('PATCH', `/salas/${salaId}/l
 export const salirDeSala = (salaId, nombreUsuario) =>
   pedir('DELETE', `/salas/${salaId}/jugadores/${encodeURIComponent(nombreUsuario)}`)
 
-// --- Partida (simulada) ---
+// --- Partidas ---
+
+// POST /api/partidas/{id}/abandonar
+export const abandonarPartida = partidaId => pedir('POST', `/partidas/${partidaId}/abandonar`)
+
+// --- Juego (simulado) ---
 
 // Devuelve una promesa, como lo hará fetch con el backend real, y convierte los
 // errores del servidor simulado en ErrorApi
@@ -137,8 +143,8 @@ export const construirPuente = body => llamar(() => servidor.construirPuente(jug
 export const confirmarPuente = body => llamar(() => servidor.confirmarPuente(jugadorId, body))
 export const comprarPermiso = body => llamar(() => servidor.comprarPermiso(jugadorId, body))
 
-// POST /api/partidas/{id}/abandonar
-export const abandonarPartida = () => llamar(() => servidor.abandonarPartida(jugadorId))
+// Abandono dentro de la simulación (el abandono real es abandonarPartida)
+export const abandonarPartidaSimulada = () => llamar(() => servidor.abandonarPartida(jugadorId))
 
 // Herramientas de la simulación (no existen en el backend real)
 export const simularConstruccionRival = () => llamar(() => servidor.simularConstruccionRival())

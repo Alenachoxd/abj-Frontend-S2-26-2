@@ -25,7 +25,11 @@ function App() {
       try {
         const sala = await obtenerSalaDelUsuario(usuarioActivo.nombre_usuario)
         if (sala) {
-          setSalaActual({ id: String(sala.sala_id), enJuego: sala.estado === 'en_curso' })
+          setSalaActual({
+            id: String(sala.sala_id),
+            enJuego: sala.estado === 'en_curso',
+            partidaId: sala.partida_id,
+          })
         }
       } catch {
         // Si no se puede consultar, el usuario simplemente parte sin sala
@@ -56,8 +60,8 @@ function App() {
     setSalaActual({ id: id, enJuego: false })
   }
 
-  function iniciarPartida(id) {
-    setSalaActual({ id: id, enJuego: true })
+  function iniciarPartida(id, partidaId) {
+    setSalaActual({ id: id, enJuego: true, partidaId: partidaId })
   }
 
   function salirDeSala() {

@@ -51,22 +51,22 @@ function Juego({ usuario, salaActual, onSalir }) {
     return () => { vigente = false }
   }, [])
 
-  // Si la partida se juega desde una sala, al abandonarla o al terminar el jugador
-  // sale también de la sala guardada en el servidor
-  const dejarSala = useCallback(async () => {
-    if (!salaActual || !usuario) return
+  // Si se llegó desde una sala, al abandonar la simulación o al terminarla el jugador
+  // abandona también la partida guardada en el servidor y queda libre para otra sala
+  const dejarPartida = useCallback(async () => {
+    if (!salaActual?.partidaId || !usuario) return
     try {
-      await api.salirDeSala(salaActual.id, usuario.nombre_usuario)
+      await api.abandonarPartida(salaActual.partidaId)
     } catch {
-      // Si la sala ya no existe en el servidor, igual se sale de ella en el cliente
+      // Si la partida ya terminó en el servidor, igual se sale de ella en el cliente
     }
     onSalir()
   }, [salaActual, usuario, onSalir])
 
   const terminada = estado?.estado === 'finalizada'
   useEffect(() => {
-    if (terminada) dejarSala()
-  }, [terminada, dejarSala])
+    if (terminada) dejarPartida()
+  }, [terminada, dejarPartida])
 
   const ejecutar = async (peticion, describir) => {
     setEnviando(true)
@@ -179,8 +179,8 @@ function Juego({ usuario, salaActual, onSalir }) {
 
   const abandonar = async () => {
     try {
-      await api.abandonarPartida()
-      await dejarSala()
+      await api.abandonarPartidaSimulada()
+      await dejarPartida()
       navigate('/')
     } catch (e) {
       setAviso({ tipo: 'error', texto: e.message, codigo: `${e.status} ${e.error}` })

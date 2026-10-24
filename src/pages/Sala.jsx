@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate, Navigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, useLocation, Navigate, Link } from 'react-router-dom'
 import { obtenerSala, unirseASala, marcarListo, salirDeSala, eliminarSala, iniciarSala } from '../services/api.js'
 import './Sala.css'
 
@@ -12,6 +12,8 @@ function iniciales(nombre) {
 function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
   const { salaId } = useParams()
   const navigate = useNavigate()
+  // Código de invitación que se escribió en el inicio, para entrar a una sala privada
+  const codigo = useLocation().state?.codigo
   const [sala, setSala] = useState(null)
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
@@ -23,7 +25,7 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
     async function entrar() {
       try {
         const respuesta = usuario
-          ? await unirseASala(salaId)
+          ? await unirseASala(salaId, codigo)
           : await obtenerSala(salaId)
 
         setSala({ ...respuesta })
@@ -31,7 +33,7 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
 
         setDentro(true)
         if (respuesta.estado === 'en_curso') {
-          onIniciar(salaId)
+          onIniciar(salaId, respuesta.partida_id)
         } else {
           onEntrar(salaId)
         }
@@ -65,7 +67,7 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
         }
         setSala(actual)
         if (actual.estado === 'en_curso') {
-          onIniciar(salaId)
+          onIniciar(salaId, actual.partida_id)
         }
       } catch (e) {
         if (e.status === 404) {
@@ -115,9 +117,9 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
 
   async function empezar() {
     try {
-      await iniciarSala(salaId)
+      const iniciada = await iniciarSala(salaId)
       setDentro(false)
-      onIniciar(salaId)
+      onIniciar(salaId, iniciada.partida_id)
       navigate('/juego')
     } catch (e) {
       setAviso(e.message)
@@ -157,7 +159,7 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
           {sala.es_privada && <span className="chip chip--privada">Privada</span>}
         </h1>
 
-        {sala.es_privada && (
+        {sala.codigo_invitacion && (
           <p className="codigo">
             <span className="etiqueta">Código</span>
             <span className="codigo__valor">{sala.codigo_invitacion}</span>

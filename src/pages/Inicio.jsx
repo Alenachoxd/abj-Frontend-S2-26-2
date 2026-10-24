@@ -31,8 +31,9 @@ function Inicio({ usuario }) {
     }
 
     try {
+      // El código viaja a la sala, que lo necesita para unirse si es privada
       const sala = await obtenerSalaPorCodigo(codigo)
-      navigate('/sala/' + sala.sala_id)
+      navigate('/sala/' + sala.sala_id, { state: { codigo: codigo.trim() } })
     } catch (e) {
       setError(e.message)
     }
