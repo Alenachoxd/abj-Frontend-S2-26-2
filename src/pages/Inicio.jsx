@@ -1,44 +1,8 @@
-import { useState, useEffect } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { obtenerSalasPublicas, obtenerSalaPorCodigo } from '../services/api.js'
+import { Link } from 'react-router-dom'
 import tablero from '../assets/tablero-portada.png'
 import './Inicio.css'
 
 function Inicio({ usuario }) {
-  const navigate = useNavigate()
-  const [salas, setSalas] = useState([])
-  const [codigo, setCodigo] = useState('')
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    async function cargarSalas() {
-      try {
-        const respuesta = await obtenerSalasPublicas()
-        setSalas(respuesta)
-      } catch {
-        setError('No pudimos cargar las salas. Intenta de nuevo más tarde.')
-      }
-    }
-    cargarSalas()
-  }, [])
-
-  async function buscarSala(evento) {
-    evento.preventDefault()
-
-    if (codigo.trim() === '') {
-      setError('Escribe el código de invitación.')
-      return
-    }
-
-    try {
-      // El código viaja a la sala, que lo necesita para unirse si es privada
-      const sala = await obtenerSalaPorCodigo(codigo)
-      navigate('/sala/' + sala.sala_id, { state: { codigo: codigo.trim() } })
-    } catch (e) {
-      setError(e.message)
-    }
-  }
-
   return (
     <div className="inicio">
       <section className="portada">
@@ -52,7 +16,7 @@ function Inicio({ usuario }) {
           <div className="botones">
             {usuario ? (
               <>
-                <a href="#salas" className="boton boton-naranja">Buscar una partida</a>
+                <Link to="/buscar-partida" className="boton boton-naranja">Buscar una partida</Link>
                 <Link to="/juego" className="boton">Probar el juego</Link>
               </>
             ) : (
@@ -166,75 +130,6 @@ function Inicio({ usuario }) {
 
         <div className="botones">
           <Link to="/reglas" className="boton">Reglas completas</Link>
-        </div>
-      </section>
-
-      <section id="salas">
-        <p className="etiqueta">Salas abiertas</p>
-        <h2>¡Hay partidas esperando jugadores!</h2>
-
-
-        {error && <p className="aviso">{error}</p>}
-
-        {usuario && (
-          <div className="acciones-salas">
-            <Link to="/crear-sala" className="boton boton-naranja">Crear una sala</Link>
-
-            <form className="buscador" onSubmit={buscarSala}>
-              <label htmlFor="codigo">¿Te invitaron a una sala privada?</label>
-              <div className="buscador__fila">
-                <input
-                  id="codigo"
-                  placeholder="Código de invitación"
-                  value={codigo}
-                  onChange={(e) => setCodigo(e.target.value)}
-                />
-                <button type="submit" className="boton boton-naranja">Entrar</button>
-              </div>
-            </form>
-          </div>
-        )}
-
-        <div className="tabla-scroll">
-          <table className="tabla-salas">
-          <thead>
-            <tr>
-              <th>Sala</th>
-              <th>Creador</th>
-              <th>Jugadores</th>
-              <th>Estado</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {salas.map((sala) => (
-              <tr key={sala.sala_id}>
-                <td>{sala.nombre}</td>
-                <td>@{sala.dueno}</td>
-                <td>{sala.jugadores.length} / {sala.max_jugadores}</td>
-                <td>
-                  {sala.estado === 'en_curso'
-                    ? 'En juego'
-                    : sala.jugadores.length === sala.max_jugadores
-                      ? 'Sala llena'
-                      : 'Abierta'}
-                </td>
-                <td>
-                  {sala.estado === 'en_espera' && sala.jugadores.length < sala.max_jugadores
-                    ? usuario
-                      ? <Link to={'/sala/' + sala.sala_id} className="boton boton-naranja">Unirse</Link>
-                      : (
-                        <span className="acceso">
-                          <Link to="/login" className="boton">Iniciar sesión</Link>
-                          <Link to="/registro" className="boton boton-naranja">Registrarse</Link>
-                        </span>
-                      )
-                    : null}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-          </table>
         </div>
       </section>
     </div>

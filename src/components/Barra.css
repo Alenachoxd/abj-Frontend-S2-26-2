@@ -7,13 +7,62 @@
   border-bottom: 1px solid var(--borde);
 }
 
+/* El logo es el botón que abre el menú desplegable */
 .logo {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--texto);
+  font: inherit;
   font-weight: bold;
   letter-spacing: 0.05em;
   text-transform: uppercase;
+  cursor: pointer;
+}
+
+.logo-flecha {
+  color: var(--naranja);
+  transition: transform 0.2s;
+}
+
+.logo-flecha--abierta {
+  transform: rotate(180deg);
+}
+
+.menu-desplegable {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  left: 0;
+  z-index: 10;
+  min-width: 13rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  border: 1px solid var(--borde);
+  border-radius: 0.3rem;
+  background-color: var(--caja);
+  list-style: none;
+}
+
+.menu-desplegable li {
+  margin: 0;
+}
+
+.menu-desplegable a {
+  display: block;
+  padding: 0.6rem 1rem;
+  color: var(--gris);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.menu-desplegable a:hover,
+.menu-desplegable a:focus-visible {
+  background-color: var(--fondo);
+  color: var(--naranja);
 }
 
 .logo-icono {
@@ -35,7 +84,6 @@
   max-width: 100%;
 }
 
-.links a,
 .sesion a {
   color: var(--gris);
   font-size: 0.8rem;
@@ -43,12 +91,29 @@
   text-transform: uppercase;
 }
 
-.links a:hover,
 .sesion a:hover {
   color: var(--texto);
 }
 
+/* Buscar partida y Crear sala */
+.links .boton {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
 .sesion .boton-naranja {
+  color: black;
+}
+
+/* Borde naranja que se rellena al pasar el mouse */
+.boton-contorno {
+  border-color: var(--naranja);
+  color: var(--naranja);
+}
+
+.boton-contorno:hover {
+  background-color: var(--naranja);
   color: black;
 }
 
@@ -64,26 +129,9 @@
   text-transform: uppercase;
 }
 
+/* Referencia para posicionar el menú justo debajo del logo */
 .marca {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: 1rem 1.5rem;
-  max-width: 100%;
-}
-
-.boton-probar {
-  border-color: var(--naranja);
-  color: var(--naranja);
-  font-size: 0.8rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.boton-probar:hover {
-  background-color: var(--naranja);
-  color: black;
+  position: relative;
 }
 
 @media (min-width: 48rem) {

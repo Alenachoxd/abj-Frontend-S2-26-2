@@ -1,0 +1,58 @@
+/* Código de invitación arriba y la tabla de salas públicas debajo */
+.buscar-partida h1 {
+  margin-bottom: 1.5rem;
+}
+
+.buscar-partida h2 {
+  margin-top: 2rem;
+}
+
+/* Tabla de salas: en celular se desplaza hacia el lado */
+.tabla-scroll {
+  overflow-x: auto;
+}
+
+.tabla-salas {
+  min-width: 30rem;
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+}
+
+.tabla-salas th,
+.tabla-salas td {
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+
+.tabla-salas th {
+  color: var(--gris);
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Acceso para visitantes en la tabla de salas */
+.acceso {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Código de invitación */
+.buscador__fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.buscador input {
+  width: 14rem;
+  max-width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.3rem;
+  background-color: var(--fondo);
+  color: var(--texto);
+}

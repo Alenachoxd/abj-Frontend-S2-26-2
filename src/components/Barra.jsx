@@ -1,23 +1,61 @@
+import { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import './Barra.css'
 
 function Barra({ usuarioActivo, usuario, onCerrarSesion }) {
   const sesion = usuarioActivo || usuario
+  const [menuAbierto, setMenuAbierto] = useState(false)
+  const marca = useRef(null)
+
+  // Mientras está abierto, se cierra con un clic fuera de él o con la tecla Escape
+  useEffect(() => {
+    if (!menuAbierto) return
+
+    function clicAfuera(evento) {
+      if (marca.current && !marca.current.contains(evento.target)) setMenuAbierto(false)
+    }
+    function teclaEscape(evento) {
+      if (evento.key === 'Escape') setMenuAbierto(false)
+    }
+
+    document.addEventListener('mousedown', clicAfuera)
+    document.addEventListener('keydown', teclaEscape)
+    return () => {
+      document.removeEventListener('mousedown', clicAfuera)
+      document.removeEventListener('keydown', teclaEscape)
+    }
+  }, [menuAbierto])
 
   return (
     <header>
       <nav className="barra">
-        <div className="marca">
-          <Link to="/" className="logo">
+        <div className="marca" ref={marca}>
+          <button
+            type="button"
+            className="logo"
+            aria-expanded={menuAbierto}
+            aria-controls="menu-principal"
+            onClick={() => setMenuAbierto(!menuAbierto)}
+          >
             <img src="/logo.png" alt="Logo de Conecta Europa" className="logo-icono" />
             Conecta <span className="logo-naranja">Europa</span>
-          </Link>
-          <Link to="/juego" className="boton boton-probar">Probar juego</Link>
+            <span className={menuAbierto ? 'logo-flecha logo-flecha--abierta' : 'logo-flecha'} aria-hidden="true">▾</span>
+          </button>
+
+          {menuAbierto && (
+            // Elegir una opción navega a otra página y cierra el menú
+            <ul id="menu-principal" className="menu-desplegable" onClick={() => setMenuAbierto(false)}>
+              <li><Link to="/">Inicio</Link></li>
+              <li><Link to="/reglas">Cómo se juega</Link></li>
+              <li><Link to="/juego">Probar juego</Link></li>
+              <li><Link to="/nosotros">Nosotros</Link></li>
+            </ul>
+          )}
         </div>
 
         <div className="links">
-          <Link to="/reglas">Cómo se juega</Link>
-          <Link to="/nosotros">Nosotros</Link>
+          <Link to="/buscar-partida" className="boton boton-contorno">Buscar partida</Link>
+          <Link to="/crear-sala" className="boton boton-contorno">Crear sala</Link>
         </div>
 
         {sesion ? (

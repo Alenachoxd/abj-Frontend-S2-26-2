@@ -8,6 +8,7 @@ import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import Juego from './pages/Juego/Juego.jsx'
 import CrearSala from './pages/CrearSala.jsx'
+import BuscarPartida from './pages/BuscarPartida.jsx'
 import Sala from './pages/Sala.jsx'
 import { obtenerSalaDelUsuario, registrarUsuario, iniciarSesion, fijarSesion } from './services/api.js'
 
@@ -89,7 +90,12 @@ function App() {
           <Route path="/login" element={<Login onLogin={handleLogin} />} />
           <Route path="/signup" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/registro" element={<Signup onRegistro={handleRegistro} />} />
-          <Route path="/crear-sala" element={suSala || <CrearSala />} />
+          <Route path="/buscar-partida" element={suSala || <BuscarPartida usuario={usuarioActivo} />} />
+          {/* Crear una sala exige sesión iniciada */}
+          <Route
+            path="/crear-sala"
+            element={suSala || (usuarioActivo ? <CrearSala /> : <Navigate to="/login" replace />)}
+          />
           <Route
             path="/sala/:salaId"
             element={
