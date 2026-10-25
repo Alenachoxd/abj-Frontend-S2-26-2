@@ -63,9 +63,10 @@ A partir de eso, la herramienta escribió la lógica que aplica las reglas: robo
 ![alt text](image-9.png)![alt text](image-10.png)![alt text](image-11.png)![alt text](image-12.png)
 
 ### Apoyo en revision y comits
-Se usó claude code como apoyo en revisión del codigo y para hacer commits.Cuando este daba el visto bueno de que se encontraba todo ok y no habian fallas, se le pedia que hiciese commit y push.
+Se usó claude code como apoyo en revisión del código y para hacer commits.Cuando esta daba el visto bueno de que se encontraba todo ok y no habian fallas, se le pedia que hiciese commit y push. Los nombres de los comits fueron definidos por la herramienta, por eso aparece como coautor.
 
 ![alt text](image-19.png)
+![alt text](image-29.png)
 
 ### Debug de main.jsx
 Al ingresar un jugador a la sala mediante el código proporcionado por el administrador, aparecía un mensaje de error y al cerrarlo se seguia el flujo normal de usuario, sin que haya un error. La herramienta se usó para buscar ese error y solucionarlo.
