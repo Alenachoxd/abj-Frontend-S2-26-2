@@ -62,6 +62,27 @@ Claude Code se usó para confeccionar `src/services/servidorSimulado.js`, junto 
 A partir de eso, la herramienta escribió la lógica que aplica las reglas: robo de cartas, construcción de rutas y puentes con sobrecosto, permisos de circulación, avance de los desafíos, ronda final y cálculo del puntaje con desempate. Las respuestas y los errores siguen el formato del protocolo. Después, el equipo pidió ajustes sobre este archivo, como quitar el temporizador y no enviar el puntaje de los rivales durante la partida.
 ![alt text](image-9.png)![alt text](image-10.png)![alt text](image-11.png)![alt text](image-12.png)
 
+### Apoyo en revision y comits
+Se usó claude code como apoyo en revisión del codigo y para hacer commits.Cuando este daba el visto bueno de que se encontraba todo ok y no habian fallas, se le pedia que hiciese commit y push.
+
+![alt text](image-19.png)
+
+### Debug de main.jsx
+Al ingresar un jugador a la sala mediante el código proporcionado por el administrador, aparecía un mensaje de error y al cerrarlo se seguia el flujo normal de usuario, sin que haya un error. La herramienta se usó para buscar ese error y solucionarlo.
+
+![alt text](image-21.png)
+![alt text](image-22.png)
+![alt text](image-23.png)
+![alt text](image-24.png)
+![alt text](image-25.png)
+
+### Control de progreso
+La herramienta tambies se usó para conocer el estado del desarrollo de la entrega y controlar el progreso, pidiendole una tabla con las actividades completadas, faltantes, etc.
+
+![alt text](image-26.png)
+![alt text](image-27.png)
+![alt text](image-28.png)
+
 ## Google Gemini:
 ### Solicitud: Generación de plantilla y estructura base para `README.md`
 
