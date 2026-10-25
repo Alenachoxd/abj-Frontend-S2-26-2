@@ -84,6 +84,25 @@ La herramienta tambies se usó para conocer el estado del desarrollo de la entre
 ![alt text](image-27.png)
 ![alt text](image-28.png)
 
+### Reorganización de la barra de navegación
+
+El equipo decidió reorganizar la barra superior de la página y le indicó a Claude Code cómo debía quedar: los accesos a "Cómo se juega", "Probar juego" y "Nosotros" agrupados en un menú desplegable bajo el logo, y en su lugar dos botones nuevos, "Buscar partida" y "Crear sala". A partir de esas indicaciones, la herramienta:
+
+- Convirtió el logo en el botón que abre el menú desplegable (con las opciones Inicio, Cómo se juega, Probar juego y Nosotros), que se cierra al elegir una opción, al hacer clic fuera de él o con la tecla Escape.
+- Creó la página "Buscar partida" (`/buscar-partida`), trasladando desde la portada la lista de salas públicas y el formulario para unirse a una sala privada con su código.
+- Hizo que el botón "Crear sala" redirija al inicio de sesión cuando no hay una sesión iniciada.
+
+Después el equipo pidió ajustes sobre el resultado, como que el botón "Crear sala" tuviera el mismo estilo que "Buscar partida" y se rellenara de naranja al pasar el mouse. El equipo revisó el diseño final en el navegador.
+
+![alt text](image-30.png)
+![alt text](image-31.png)
+![alt text](image-32.png)
+![alt text](image-33.png)
+![alt text](image-34.png)
+![alt text](image-35.png)
+![alt text](image-36.png)
+![alt text](image-37.png)
+
 ## Google Gemini:
 ### Solicitud: Generación de plantilla y estructura base para `README.md`
 
