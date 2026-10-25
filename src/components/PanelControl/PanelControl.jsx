@@ -2,7 +2,7 @@ import { useState } from 'react'
 import './PanelControl.css'
 
 // Panel de control del jugador: turno, recursos y guía de acciones
-function PanelControl({ estado, yo, onFinalizarTurno, onAbandonar, habilitado }) {
+function PanelControl({ estado, yo, onAbandonar, habilitado }) {
   const [confirmarAbandono, setConfirmarAbandono] = useState(false)
   const pendiente = estado.privado.accion_pendiente
   const proximoPermiso = yo.permisos_usados < 3 ? yo.permisos_usados + 1 : null
@@ -34,22 +34,11 @@ function PanelControl({ estado, yo, onFinalizarTurno, onAbandonar, habilitado })
         </ul>
       </details>
 
-      {onFinalizarTurno && !pendiente && (
-        <button
-          type="button"
-          className="boton"
-          onClick={onFinalizarTurno}
-          disabled={!habilitado}
-        >
-          Finalizar turno
-        </button>
-      )}
-
       {confirmarAbandono ? (
         <div className="panel-control__confirmar">
           <p>¿Seguro que quieres abandonar? La partida terminará para ti.</p>
           <div>
-            <button type="button" className="boton panel-control__peligro" onClick={onAbandonar} disabled={!habilitado}>Sí, abandonar</button>
+            <button type="button" className="boton panel-control__peligro" onClick={onAbandonar}>Sí, abandonar</button>
             <button type="button" className="boton" onClick={() => setConfirmarAbandono(false)}>Cancelar</button>
           </div>
         </div>

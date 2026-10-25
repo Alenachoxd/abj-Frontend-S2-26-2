@@ -9,13 +9,10 @@ import Signup from './pages/Signup.jsx'
 import Juego from './pages/Juego/Juego.jsx'
 import CrearSala from './pages/CrearSala.jsx'
 import Sala from './pages/Sala.jsx'
-import { obtenerSalaDelUsuario } from './services/api.js'
-import mockUsuarios from './data/mockUsuarios.json'
+import { obtenerSalaDelUsuario, registrarUsuario, iniciarSesion, fijarSesion } from './services/api.js'
 
 function App() {
   const { pathname } = useLocation()
-
-  const [usuariosRegistrados, setUsuariosRegistrados] = useState(mockUsuarios)
 
   const [usuarioActivo, setUsuarioActivo] = useState(null)
 
@@ -25,60 +22,46 @@ function App() {
     async function buscarSuSala() {
       if (!usuarioActivo) return
 
-      const sala = await obtenerSalaDelUsuario(usuarioActivo.nombre_usuario)
-      if (sala) {
-        setSalaActual({
-          id: String(sala.sala_id),
-          enJuego: sala.estado === 'en_curso',
-          partidaId: sala.partida_id ? String(sala.partida_id) : null
-        })
+      try {
+        const sala = await obtenerSalaDelUsuario(usuarioActivo.nombre_usuario)
+        if (sala) {
+          setSalaActual({
+            id: String(sala.sala_id),
+            enJuego: sala.estado === 'en_curso',
+            partidaId: sala.partida_id,
+          })
+        }
+      } catch {
+        // Si no se puede consultar, el usuario simplemente parte sin sala
       }
     }
     buscarSuSala()
   }, [usuarioActivo])
 
-  function handleRegistro(datosNuevoUsuario) {
-    const nuevoUsuario = {
-      id: Date.now(),
-      nombre_usuario: datosNuevoUsuario.nombre_usuario.trim(),
-      email: datosNuevoUsuario.email.trim(),
-      rol: datosNuevoUsuario.rol || 'Jugador',
-    }
+  function abrirSesion(usuario) {
+    fijarSesion(usuario)
+    setUsuarioActivo(usuario)
+  }
 
-    setUsuariosRegistrados((prev) => [...prev, nuevoUsuario])
-    setUsuarioActivo(nuevoUsuario)
+  // Si el servidor rechaza el registro o el login, el error sube al formulario
+  async function handleRegistro(datosNuevoUsuario) {
+    const nuevoUsuario = await registrarUsuario(datosNuevoUsuario)
+    abrirSesion(nuevoUsuario)
     return nuevoUsuario
   }
 
-  function handleLogin(identificador, password) {
-    const idLimpio = identificador.trim().toLowerCase()
-
-    const usuarioEncontrado = usuariosRegistrados.find(
-      (u) =>
-        u.nombre_usuario.toLowerCase() === idLimpio ||
-        u.email.toLowerCase() === idLimpio
-    )
-
-    const passwordValida = password && password.length > 5
-
-    if (usuarioEncontrado && passwordValida) {
-      setUsuarioActivo(usuarioEncontrado)
-      return true
-    }
-
-    return false
+  async function handleLogin(identificador, password) {
+    const usuario = await iniciarSesion(identificador, password)
+    abrirSesion(usuario)
+    return usuario
   }
 
   function entrarASala(id) {
-    setSalaActual({ id: String(id), enJuego: false, partidaId: null })
+    setSalaActual({ id: id, enJuego: false })
   }
 
-  function iniciarPartida(id, partidaId = null) {
-    setSalaActual({
-      id: String(id),
-      enJuego: true,
-      partidaId: partidaId ? String(partidaId) : null
-    })
+  function iniciarPartida(id, partidaId) {
+    setSalaActual({ id: id, enJuego: true, partidaId: partidaId })
   }
 
   function salirDeSala() {
@@ -86,22 +69,19 @@ function App() {
   }
 
   function cerrarSesion() {
+    fijarSesion(null)
     setUsuarioActivo(null)
     setSalaActual(null)
   }
 
-  const rutaJuegoActiva = salaActual?.partidaId
-    ? `/juego/${salaActual.partidaId}`
-    : '/juego'
-
   const suSala = salaActual && (
-    <Navigate to={salaActual.enJuego ? rutaJuegoActiva : '/sala/' + salaActual.id} replace />
+    <Navigate to={salaActual.enJuego ? '/juego' : '/sala/' + salaActual.id} replace />
   )
 
   return (
     <>
       <Barra usuarioActivo={usuarioActivo} onCerrarSesion={cerrarSesion} />
-      <main className={pathname.startsWith('/juego') ? 'principal--ancho' : undefined}>
+      <main className={pathname === '/juego' ? 'principal--ancho' : undefined}>
         <Routes>
           <Route path="/" element={suSala || <Inicio usuario={usuarioActivo} />} />
           <Route path="/reglas" element={<Reglas />} />
@@ -109,7 +89,7 @@ function App() {
           <Route path="/login" element={<Login onLogin={handleLogin} />} />
           <Route path="/signup" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/registro" element={<Signup onRegistro={handleRegistro} />} />
-          <Route path="/crear-sala" element={suSala || <CrearSala usuario={usuarioActivo} />} />
+          <Route path="/crear-sala" element={suSala || <CrearSala />} />
           <Route
             path="/sala/:salaId"
             element={
@@ -122,8 +102,10 @@ function App() {
               />
             }
           />
-          <Route path="/juego" element={<Juego onSalirPartida={salirDeSala} />} />
-          <Route path="/juego/:partidaId" element={<Juego onSalirPartida={salirDeSala} />} />
+          <Route
+            path="/juego"
+            element={<Juego usuario={usuarioActivo} salaActual={salaActual} onSalir={salirDeSala} />}
+          />
         </Routes>
       </main>
 

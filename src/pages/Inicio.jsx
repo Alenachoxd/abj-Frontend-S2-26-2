@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { obtenerSalasPublicas } from '../services/api.js'
+import { Link, useNavigate } from 'react-router-dom'
+import { obtenerSalasPublicas, obtenerSalaPorCodigo } from '../services/api.js'
 import tablero from '../assets/tablero-portada.png'
 import './Inicio.css'
 
 function Inicio({ usuario }) {
+  const navigate = useNavigate()
   const [salas, setSalas] = useState([])
   const [codigo, setCodigo] = useState('')
   const [error, setError] = useState('')
@@ -12,19 +13,30 @@ function Inicio({ usuario }) {
   useEffect(() => {
     async function cargarSalas() {
       try {
-        // Listar salas disponibles mediante GET /api/salas
         const respuesta = await obtenerSalasPublicas()
-        setSalas(Array.isArray(respuesta) ? respuesta : [])
-      } catch (e) {
-        setError(e.message || 'No pudimos cargar las salas. Intenta de nuevo más tarde.')
+        setSalas(respuesta)
+      } catch {
+        setError('No pudimos cargar las salas. Intenta de nuevo más tarde.')
       }
     }
     cargarSalas()
   }, [])
 
-  function buscarSala(evento) {
+  async function buscarSala(evento) {
     evento.preventDefault()
-    setError('No encontramos ninguna sala con ese código.')
+
+    if (codigo.trim() === '') {
+      setError('Escribe el código de invitación.')
+      return
+    }
+
+    try {
+      // El código viaja a la sala, que lo necesita para unirse si es privada
+      const sala = await obtenerSalaPorCodigo(codigo)
+      navigate('/sala/' + sala.sala_id, { state: { codigo: codigo.trim() } })
+    } catch (e) {
+      setError(e.message)
+    }
   }
 
   return (
