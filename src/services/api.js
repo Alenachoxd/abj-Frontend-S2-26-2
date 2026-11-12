@@ -3,10 +3,11 @@
 
 const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
-// Usuario con sesión iniciada. Mientras no exista JWT (Entrega 4), su id viaja en el
-// header X-Usuario-Id para que el servidor sepa quién hace cada acción.
-let usuarioSesion = null
-export const fijarSesion = usuario => { usuarioSesion = usuario }
+// Token de la sesión. El backend lo emite al registrarse o al iniciar sesión, y desde
+// ahí viaja en la cabecera Authorization de cada petición para que el servidor sepa
+// quién la hace. Cerrar sesión lo olvida.
+let tokenSesion = null
+export const fijarSesion = usuario => { if (!usuario) tokenSesion = null }
 
 // Error con la misma forma que una respuesta 4xx/5xx: { status, error, message }
 export class ErrorApi extends Error {
@@ -20,7 +21,7 @@ export class ErrorApi extends Error {
 // Hace la petición al backend y convierte las respuestas de error en ErrorApi
 const pedir = async (metodo, ruta, body) => {
   const headers = { 'Content-Type': 'application/json' }
-  if (usuarioSesion) headers['X-Usuario-Id'] = String(usuarioSesion.id)
+  if (tokenSesion) headers.Authorization = `Bearer ${tokenSesion}`
 
   let respuesta
   try {
@@ -45,11 +46,18 @@ const segmento = texto => encodeURIComponent(texto)
 // --- Usuarios ---
 
 // POST /api/auth/registro
-export const registrarUsuario = async datos => (await pedir('POST', '/auth/registro', datos)).usuario
+export const registrarUsuario = async datos => {
+  const { usuario, token } = await pedir('POST', '/auth/registro', datos)
+  tokenSesion = token
+  return usuario
+}
 
 // POST /api/auth/login
-export const iniciarSesion = async (identificador, password) =>
-  (await pedir('POST', '/auth/login', { identificador, password })).usuario
+export const iniciarSesion = async (identificador, password) => {
+  const { usuario, token } = await pedir('POST', '/auth/login', { identificador, password })
+  tokenSesion = token
+  return usuario
+}
 
 // GET /api/usuarios/{usuario}/sala (en qué sala o partida está el jugador, o null)
 export const obtenerSalaDelUsuario = async nombreUsuario =>
