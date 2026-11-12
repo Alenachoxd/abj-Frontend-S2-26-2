@@ -85,6 +85,8 @@ Se obtiene con `GET /api/partidas/:id` y se retorna también al crear la partida
   "sala_id": 4,
   "nombre_sala": "Mar Negro",
   "estado": "en_curso",
+  "fase": "turnos",
+  "planificacion_termina_en": "2026-11-12T14:04:00.000Z",
   "es_ronda_final": false,
   "turno": {
     "numero": 3,
@@ -155,7 +157,9 @@ Se obtiene con `GET /api/partidas/:id` y se retorna también al crear la partida
 | Campo | Descripción |
 |---|---|
 | `estado` | `en_curso` o `finalizada` (`abandonada` solo en partidas antiguas). |
-| `turno.expira_en` | Momento en que el turno pasa al siguiente jugador (120 segundos). El servidor procesa los turnos vencidos al consultar o jugar la partida. |
+| `fase` | `planificacion` (los 3 minutos iniciales, en los que nadie puede jugar), `turnos` o `finalizada`. |
+| `planificacion_termina_en` | Fin de la planificación; el primer turno empieza en ese momento. |
+| `turno.expira_en` | Momento en que el turno pasa al siguiente jugador (120 segundos desde `turno.iniciado_en`). Durante la planificación, el primer turno ya figura con `iniciado_en` igual al fin de la planificación. El servidor procesa los turnos vencidos al consultar o jugar la partida. |
 | `jugadores` | En orden de turno: es la vuelta a la mesa en sentido horario partiendo por el jugador sorteado. `color_jugador` corresponde a su asiento. |
 | `jugadores[].estado` | `activo` o `abandonado`. |
 | `jugadores[].cantidad_cartas_mano` | Total de cartas de cada jugador (los colores son privados). |
@@ -237,12 +241,13 @@ Sin cuerpo. Solo el dueño, con al menos 2 participantes y todos listos. El serv
 1. Sienta a los jugadores al azar alrededor del tablero; cada asiento tiene un color.
 2. Sortea quién parte; desde ahí los turnos avanzan en sentido horario (`orden_turno`).
 3. Baraja el mazo (8 colores × 12 + 14 comodines), reparte 4 cartas a cada jugador, deja 5 visibles y entrega 1 desafío largo y 3 cortos a cada uno.
+4. Abre **3 minutos de planificación** (`fase: "planificacion"`): todos ven el tablero, su mano y sus desafíos, pero ninguna jugada se acepta. Al terminar empieza el primer turno.
 
 `201 Created` con el `EstadoPartida` inicial y `Location: /api/partidas/2`. La sala pasa a `en_curso`. Errores: `403 NO_ES_DUENO`, `409 SALA_EN_CURSO` (la sala ya tiene su partida), `409 JUGADORES_NO_LISTOS`, `422 JUGADORES_INSUFICIENTES`.
 
 ### I. Hacer una Jugada — `POST /api/partidas/:id/jugadas` 🔒
 
-Cada jugada es un registro del historial de la partida. El cuerpo indica el `tipo` y sus datos. El servidor valida que la partida siga en curso, que sea el turno del jugador y que la jugada cumpla las reglas; si todo está bien aplica sus efectos, los guarda en PostgreSQL, pasa el turno al siguiente jugador y responde `201 Created`:
+Cada jugada es un registro del historial de la partida. El cuerpo indica el `tipo` y sus datos. El servidor valida que la partida siga en curso, que haya terminado la planificación, que sea el turno del jugador y que la jugada cumpla las reglas; si todo está bien aplica sus efectos, los guarda en PostgreSQL, pasa el turno al siguiente jugador y responde `201 Created`:
 
 ```json
 {
@@ -267,7 +272,7 @@ Cada jugada es un registro del historial de la partida. El cuerpo indica el `tip
 
 **Permisos de circulación:** solo sobre rutas construidas por un rival; cuestan 1, 2 y 3 comodines (máximo 3 por jugador). Sirven para completar desafíos, no para la ruta más larga.
 
-Errores: `400 VALIDACION_FALLIDA` (cuerpo mal formado: tipo, origen, colores o cantidades inválidas), `403 NO_ES_JUGADOR`, `404 RECURSO_NO_ENCONTRADO` (partida o ruta), y `422` cuando la jugada viola las reglas: `NO_ES_TU_TURNO`, `PARTIDA_FINALIZADA`, `JUGADOR_RETIRADO`, `ACCION_PENDIENTE`, `NO_HAY_PUENTE_PENDIENTE`, `SELECCION_CARTAS_INVALIDA`, `MAZO_AGOTADO`, `RUTA_OCUPADA`, `RUTA_ES_PUENTE`, `RUTA_NO_ES_PUENTE`, `CARRETERAS_INSUFICIENTES`, `CARTAS_INSUFICIENTES`, `PAGO_INVALIDO`, `PERMISOS_AGOTADOS`, `PERMISO_DUPLICADO`, `RUTA_NO_RECLAMADA`, `RUTA_PROPIA`.
+Errores: `400 VALIDACION_FALLIDA` (cuerpo mal formado: tipo, origen, colores o cantidades inválidas), `403 NO_ES_JUGADOR`, `404 RECURSO_NO_ENCONTRADO` (partida o ruta), y `422` cuando la jugada viola las reglas: `PLANIFICACION_EN_CURSO`, `NO_ES_TU_TURNO`, `PARTIDA_FINALIZADA`, `JUGADOR_RETIRADO`, `ACCION_PENDIENTE`, `NO_HAY_PUENTE_PENDIENTE`, `SELECCION_CARTAS_INVALIDA`, `MAZO_AGOTADO`, `RUTA_OCUPADA`, `RUTA_ES_PUENTE`, `RUTA_NO_ES_PUENTE`, `CARRETERAS_INSUFICIENTES`, `CARTAS_INSUFICIENTES`, `PAGO_INVALIDO`, `PERMISOS_AGOTADOS`, `PERMISO_DUPLICADO`, `RUTA_NO_RECLAMADA`, `RUTA_PROPIA`.
 
 ### J. Abandonar la Partida — `PATCH /api/partidas/:id/jugadores/:jugador_id` 🔒
 ```json
@@ -309,6 +314,7 @@ Cada jugador solo puede retirarse a sí mismo. Sus cartas van al descarte y sus 
 | `409` | `DUENO_EN_SALA` | El dueño no puede salir de su sala; debe eliminarla. |
 | `409` | `PARTIDA_FINALIZADA` / `JUGADOR_RETIRADO` | No se puede abandonar una partida terminada o ya abandonada. |
 | `422` | `JUGADORES_INSUFICIENTES` | Se necesitan al menos 2 jugadores para crear la partida. |
+| `422` | `PLANIFICACION_EN_CURSO` | Jugada durante los 3 minutos de planificación del inicio. |
 | `422` | `NO_ES_TU_TURNO` | Jugada fuera de turno. |
 | `422` | `PARTIDA_FINALIZADA` | Jugada en una partida terminada. |
 | `422` | `JUGADOR_RETIRADO` | Jugada de un jugador que abandonó. |

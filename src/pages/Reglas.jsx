@@ -11,7 +11,8 @@ function Reglas() {
         <p><span className="dato">2-5</span> jugadores</p>
         <p><span className="dato">47</span> ciudades</p>
         <p><span className="dato">45</span> carreteras por jugador</p>
-        <p><span className="dato">120s</span> por turno</p>
+        <p><span className="dato">3 min</span> para planificar</p>
+        <p><span className="dato">2 min</span> por turno</p>
       </div>
 
       <section>
@@ -70,12 +71,18 @@ function Reglas() {
           asiento tiene su color de carreteras. Se sortea quién parte y, desde ahí, los
           turnos avanzan en el sentido de las agujas del reloj.
         </p>
+        <p>
+          Antes del primer turno hay <span className="termino">3 minutos de planificación</span>:
+          todos pueden revisar sus desafíos, su mano y el tablero para pensar su estrategia,
+          pero nadie puede jugar. Cuando el tiempo se acaba, comienza el turno del jugador
+          sorteado.
+        </p>
       </section>
 
       <section>
         <h2>El turno</h2>
         <p>
-          En tu turno tienes 120 segundos para elegir una de estas tres acciones, y solo
+          En tu turno tienes 2 minutos para elegir una de estas tres acciones, y solo
           una. Si no haces nada en ese tiempo, pierdes el turno.
         </p>
 

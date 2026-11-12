@@ -11,6 +11,9 @@ import PanelControl from '../../components/PanelControl/PanelControl.jsx'
 import PanelRuta from '../../components/PanelRuta/PanelRuta.jsx'
 import Bitacora from '../../components/Bitacora/Bitacora.jsx'
 import ResultadosPartida from '../../components/ResultadosPartida/ResultadosPartida.jsx'
+import RelojPartida from '../../components/RelojPartida/RelojPartida.jsx'
+import AvisoPlanificacion from '../../components/AvisoPlanificacion/AvisoPlanificacion.jsx'
+import { useMomentoAlcanzado } from '../../hooks/useReloj.js'
 import './Juego.css'
 
 // Cada cuántos segundos se vuelve a pedir el estado para ver las jugadas de los demás
@@ -38,6 +41,7 @@ function Juego({ usuario, salaActual, onSalir }) {
   const [aviso, setAviso] = useState(null)
   const [enviando, setEnviando] = useState(false)
   const [errorCarga, setErrorCarga] = useState(null)
+  const [avisoPlanificacionVisto, setAvisoPlanificacionVisto] = useState(false)
   // Evita que una actualización periódica pise el estado que devuelve una jugada en curso
   const jugadaEnCurso = useRef(false)
 
@@ -57,6 +61,8 @@ function Juego({ usuario, salaActual, onSalir }) {
   // Mientras la partida sigue, se vuelve a pedir el estado para ver las jugadas de los
   // demás, los cambios de turno y el fin de la partida
   const enCurso = estado?.estado === 'en_curso'
+  // La planificación termina a la hora que fijó el servidor; el reloj local solo avisa cuándo
+  const planificacionTerminada = useMomentoAlcanzado(estado?.planificacion_termina_en)
   useEffect(() => {
     if (!partidaId || !enCurso) return undefined
     const intervalo = setInterval(async () => {
@@ -115,8 +121,9 @@ function Juego({ usuario, salaActual, onSalir }) {
 
   const pendiente = estado.privado.accion_pendiente
   const jugadorEnTurno = estado.jugadores.find(j => j.jugador_id === estado.turno.jugador_id)
+  const enPlanificacion = enCurso && estado.fase === 'planificacion' && !planificacionTerminada
   const esMiTurno = enCurso && yo.estado === 'activo' && jugadorEnTurno?.jugador_id === yo.jugador_id
-  const habilitado = esMiTurno && !enviando
+  const habilitado = esMiTurno && !enviando && !enPlanificacion
   const nombreCiudad = id => tablero.ciudades.find(c => c.id === id).nombre
   const nombreRuta = ruta => `${nombreCiudad(ruta.ciudad_a_id)} – ${nombreCiudad(ruta.ciudad_b_id)}`
   const desafiosNuevos = ids => {
@@ -240,11 +247,29 @@ function Juego({ usuario, salaActual, onSalir }) {
 
   return (
     <section className="juego" aria-label={`Partida ${estado.nombre_sala}`}>
+      {enPlanificacion && !avisoPlanificacionVisto && (
+        <AvisoPlanificacion
+          terminaEn={estado.planificacion_termina_en}
+          primerJugador={jugadorEnTurno?.nombre_usuario}
+          soyPrimero={esMiTurno}
+          onAceptar={() => setAvisoPlanificacionVisto(true)}
+        />
+      )}
+
       <header className="juego__cabecera">
         <div>
           <p className="etiqueta">{estado.nombre_sala}</p>
           <h1>Conecta Europa</h1>
         </div>
+        {enCurso && (
+          <RelojPartida
+            enPlanificacion={enPlanificacion}
+            planificacionTerminaEn={estado.planificacion_termina_en}
+            expiraEn={estado.turno.expira_en}
+            jugadorEnTurno={jugadorEnTurno}
+            esMiTurno={esMiTurno}
+          />
+        )}
         {aviso && (
           <p className={`juego__aviso juego__aviso--${aviso.tipo}`} role="status">
             {aviso.texto}
@@ -309,6 +334,7 @@ function Juego({ usuario, salaActual, onSalir }) {
               yo={yo}
               jugadorEnTurno={jugadorEnTurno}
               esMiTurno={esMiTurno}
+              enPlanificacion={enPlanificacion}
               onAbandonar={abandonar}
               habilitado={!enviando}
             />
