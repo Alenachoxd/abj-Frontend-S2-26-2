@@ -10,7 +10,7 @@ const CONCEPTOS = [
 ]
 
 // Pantalla de fin de partida: ranking, desglose de puntos y desafíos revelados
-function ResultadosPartida({ estado, onNuevaPartida }) {
+function ResultadosPartida({ estado, onVolver }) {
   const miId = estado.privado.jugador_id
   const ranking = [...estado.jugadores].sort((a, b) => a.posicion - b.posicion)
   const ganador = ranking[0]
@@ -20,7 +20,7 @@ function ResultadosPartida({ estado, onNuevaPartida }) {
       <header className="resultados__cabecera">
         <p className="etiqueta">Partida finalizada</p>
         <h2>{ganador.jugador_id === miId ? '¡Ganaste!' : `Ganó ${ganador.nombre_usuario}`}</h2>
-        <button type="button" className="boton boton-naranja" onClick={onNuevaPartida}>Jugar otra partida</button>
+        <button type="button" className="boton boton-naranja" onClick={onVolver}>Volver al inicio</button>
       </header>
 
       <div className="resultados__tabla-contenedor">
@@ -39,7 +39,7 @@ function ResultadosPartida({ estado, onNuevaPartida }) {
                 <td>{j.posicion}</td>
                 <th scope="row">
                   <svg className="resultados__color" viewBox="0 0 10 10" aria-hidden="true">
-                    <circle cx="5" cy="5" r="4.5" fill={j.color_jugador} />
+                    <circle cx="5" cy="5" r="4.5" className={`relleno-jugador--${j.color_jugador}`} />
                   </svg>
                   {j.nombre_usuario}
                 </th>

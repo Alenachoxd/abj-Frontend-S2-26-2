@@ -30,6 +30,14 @@
   text-transform: uppercase;
 }
 
+.panel-control__titulo--propio {
+  color: var(--naranja);
+}
+
+.panel-control__reloj {
+  color: var(--texto);
+}
+
 .panel-control__alerta {
   margin: 0;
   padding: 0.5rem 0.7rem;

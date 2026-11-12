@@ -63,8 +63,12 @@ function Reglas() {
         </ul>
         <p>
           Al lado del tablero quedan el mazo boca abajo y 5 cartas visibles, que se
-          reponen cada vez que alguien toma una. El orden de los turnos se sortea al
-          azar.
+          reponen cada vez que alguien toma una.
+        </p>
+        <p>
+          Los jugadores se sientan al azar alrededor del tablero, como en una mesa, y cada
+          asiento tiene su color de carreteras. Se sortea quién parte y, desde ahí, los
+          turnos avanzan en el sentido de las agujas del reloj.
         </p>
       </section>
 
@@ -169,6 +173,11 @@ function Reglas() {
           Cuando a un jugador le quedan 2 carreteras o menos al terminar su turno, todos
           juegan un último turno, incluido él, y la partida termina. Ahí se revelan los
           desafíos y se cuentan los puntos.
+        </p>
+        <p>
+          Si un jugador abandona, sus cartas van al descarte y sus rutas quedan libres para
+          que otros las construyan (los permisos que había sobre ellas se pierden). Si solo
+          queda un jugador en la mesa, la partida termina y él gana.
         </p>
       </section>
 

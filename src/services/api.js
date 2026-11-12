@@ -1,9 +1,5 @@
-// Punto único de acceso a la API. Usuarios, salas, partidas y tablero se piden por HTTP
-// al backend de Koa; las jugadas todavía las resuelve el servidor simulado, hasta que el
-// backend implemente las reglas del juego.
-
-import disenoTablero from '../data/disenoTablero.json'
-import * as servidor from './servidorSimulado.js'
+// Punto único de acceso a la API de Koa. Todo lo que muestra el juego (usuarios, salas,
+// tablero, partidas y jugadas) se pide por HTTP al backend, que lo guarda en PostgreSQL.
 
 const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
@@ -11,9 +7,6 @@ const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 // header X-Usuario-Id para que el servidor sepa quién hace cada acción.
 let usuarioSesion = null
 export const fijarSesion = usuario => { usuarioSesion = usuario }
-
-// Jugador autenticado en la partida simulada
-let jugadorId = null
 
 // Error con la misma forma que una respuesta 4xx/5xx: { status, error, message }
 export class ErrorApi extends Error {
@@ -47,6 +40,8 @@ const pedir = async (metodo, ruta, body) => {
   return datos
 }
 
+const segmento = texto => encodeURIComponent(texto)
+
 // --- Usuarios ---
 
 // POST /api/auth/registro
@@ -58,93 +53,62 @@ export const iniciarSesion = async (identificador, password) =>
 
 // GET /api/usuarios/{usuario}/sala (en qué sala o partida está el jugador, o null)
 export const obtenerSalaDelUsuario = async nombreUsuario =>
-  (await pedir('GET', `/usuarios/${encodeURIComponent(nombreUsuario)}/sala`)).sala
+  (await pedir('GET', `/usuarios/${segmento(nombreUsuario)}/sala`)).sala
 
 // --- Tablero ---
 
-// GET /api/tablero. El servidor entrega las ciudades y rutas del juego; acá se les suma
-// cómo se dibujan (código, posición de la etiqueta y trazado), que es solo visual.
-export const obtenerTablero = async () => {
-  const tablero = await pedir('GET', '/tablero')
-  const diseno = (lista, id) => lista.find(d => d.id === id)
-  return {
-    ...tablero,
-    ciudades: tablero.ciudades.map(c => ({ ...c, ...diseno(disenoTablero.ciudades, c.id) })),
-    rutas: tablero.rutas.map(r => ({ ...r, ...diseno(disenoTablero.rutas, r.id) }))
-  }
-}
+// GET /api/tablero: ciudades, rutas (con su trazado) y puntos por longitud
+export const obtenerTablero = () => pedir('GET', '/tablero')
 
 // --- Salas ---
 
 // GET /api/salas (las salas públicas que esperan jugadores o están en juego)
 export const obtenerSalasPublicas = () => pedir('GET', '/salas')
 
+// GET /api/salas?codigo={codigo} (para entrar a una sala privada). Devuelve la sala o null.
+export const buscarSalaPorCodigo = async codigo =>
+  (await pedir('GET', `/salas?codigo=${segmento(codigo.trim())}`))[0] ?? null
+
 // GET /api/salas/{id}
 export const obtenerSala = salaId => pedir('GET', `/salas/${salaId}`)
-
-// GET /api/salas/codigo/{codigo} (para entrar a una sala privada)
-export const obtenerSalaPorCodigo = codigo => pedir('GET', `/salas/codigo/${encodeURIComponent(codigo.trim())}`)
 
 // POST /api/salas
 export const crearSala = datos => pedir('POST', '/salas', datos)
 
-// POST /api/salas/{id}/iniciar (hacen falta al menos 2 jugadores y que todos estén listos).
-// Crea la partida: la sala devuelta trae su partida_id.
-export const iniciarSala = salaId => pedir('POST', `/salas/${salaId}/iniciar`)
-
 // DELETE /api/salas/{id} (solo el dueño puede eliminarla)
 export const eliminarSala = salaId => pedir('DELETE', `/salas/${salaId}`)
 
-// POST /api/salas/{id}/unirse (las salas privadas exigen el código de invitación)
-export const unirseASala = (salaId, codigo) => pedir('POST', `/salas/${salaId}/unirse`, codigo ? { codigo } : {})
+// POST /api/salas/{id}/participantes (las salas privadas exigen el código de invitación)
+export const unirseASala = (salaId, codigo) =>
+  pedir('POST', `/salas/${salaId}/participantes`, codigo ? { codigo } : {})
 
-// PATCH /api/salas/{id}/listo
-export const marcarListo = (salaId, listo) => pedir('PATCH', `/salas/${salaId}/listo`, { listo })
+// PATCH /api/salas/{id}/participantes/{usuario}
+export const marcarListo = (salaId, nombreUsuario, listo) =>
+  pedir('PATCH', `/salas/${salaId}/participantes/${segmento(nombreUsuario)}`, { listo })
 
-// DELETE /api/salas/{id}/jugadores/{usuario} (salir de la sala o, si eres el dueño, expulsar)
+// DELETE /api/salas/{id}/participantes/{usuario} (salir de la sala o, si eres el dueño, expulsar)
 export const salirDeSala = (salaId, nombreUsuario) =>
-  pedir('DELETE', `/salas/${salaId}/jugadores/${encodeURIComponent(nombreUsuario)}`)
+  pedir('DELETE', `/salas/${salaId}/participantes/${segmento(nombreUsuario)}`)
+
+// POST /api/salas/{id}/partidas (solo el dueño; hacen falta al menos 2 jugadores y que
+// todos estén listos). Devuelve el estado inicial de la partida creada.
+export const iniciarPartida = salaId => pedir('POST', `/salas/${salaId}/partidas`)
 
 // --- Partidas ---
 
-// POST /api/partidas/{id}/abandonar
-export const abandonarPartida = partidaId => pedir('POST', `/partidas/${partidaId}/abandonar`)
+// GET /api/partidas/{id}: EstadoPartida, con los datos privados del jugador que pregunta
+export const obtenerPartida = partidaId => pedir('GET', `/partidas/${partidaId}`)
 
-// --- Juego (simulado) ---
+// POST /api/partidas/{id}/jugadas. Cada jugada lleva su tipo y sus datos; el servidor la
+// valida y responde { resultado, estado }.
+const jugar = (partidaId, tipo, datos) => pedir('POST', `/partidas/${partidaId}/jugadas`, { tipo, ...datos })
 
-// Devuelve una promesa, como lo hará fetch con el backend real, y convierte los
-// errores del servidor simulado en ErrorApi
-const llamar = fn => new Promise((resolve, reject) => {
-  try {
-    resolve(fn())
-  } catch (e) {
-    if (e instanceof servidor.ErrorProtocolo) reject(new ErrorApi(e.status, e.body))
-    else reject(new ErrorApi(500, { error: 'ERROR_INTERNO', message: 'Error inesperado del servidor.' }))
-  }
-})
+export const robarCartas = (partidaId, datos) => jugar(partidaId, 'robar_cartas', datos)
+export const construirRuta = (partidaId, datos) => jugar(partidaId, 'construir_ruta', datos)
+export const construirPuente = (partidaId, datos) => jugar(partidaId, 'construir_puente', datos)
+export const confirmarPuente = (partidaId, datos) => jugar(partidaId, 'confirmar_puente', datos)
+export const comprarPermiso = (partidaId, datos) => jugar(partidaId, 'comprar_permiso', datos)
 
-// La partida de prueba es el jugador con sesión iniciada contra 4 rivales genéricos
-// (Jugador 1, Jugador 2, ...)
-export const iniciarPartidaSimulada = () => llamar(() => {
-  const yo = usuarioSesion || { id: 0, nombre_usuario: 'Tú' }
-  const rivales = [1, 2, 3, 4].map(i => ({ id: -i, nombre_usuario: `Jugador ${i}` }))
-  const respuesta = servidor.iniciarPartida([yo, ...rivales])
-  jugadorId = respuesta.estado.privado.jugador_id
-  return respuesta
-})
-
-// GET /api/partidas/{id}/estado
-export const obtenerEstado = () => llamar(() => servidor.obtenerEstado(jugadorId))
-
-// POST /api/partidas/{id}/acciones/...
-export const robarCartas = body => llamar(() => servidor.robarCartas(jugadorId, body))
-export const construirRuta = body => llamar(() => servidor.construirRuta(jugadorId, body))
-export const construirPuente = body => llamar(() => servidor.construirPuente(jugadorId, body))
-export const confirmarPuente = body => llamar(() => servidor.confirmarPuente(jugadorId, body))
-export const comprarPermiso = body => llamar(() => servidor.comprarPermiso(jugadorId, body))
-
-// Abandono dentro de la simulación (el abandono real es abandonarPartida)
-export const abandonarPartidaSimulada = () => llamar(() => servidor.abandonarPartida(jugadorId))
-
-// Herramientas de la simulación (no existen en el backend real)
-export const simularConstruccionRival = () => llamar(() => servidor.simularConstruccionRival())
+// PATCH /api/partidas/{id}/jugadores/{jugador_id} con { estado: "abandonado" }
+export const abandonarPartida = (partidaId, jugadorId) =>
+  pedir('PATCH', `/partidas/${partidaId}/jugadores/${jugadorId}`, { estado: 'abandonado' })

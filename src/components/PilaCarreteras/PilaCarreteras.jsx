@@ -1,4 +1,3 @@
-import coloresJugador from '../../data/coloresJugador.json'
 import pilaVerde from '../../assets/pilas/pila-verde.png'
 import pilaNegro from '../../assets/pilas/pila-negro.png'
 import pilaAzul from '../../assets/pilas/pila-azul.png'
@@ -11,8 +10,7 @@ const IMAGENES = { verde: pilaVerde, negro: pilaNegro, azul: pilaAzul, rojo: pil
 
 // Pila de fichas de carretera de un jugador con la cantidad que le queda
 function PilaCarreteras({ colorJugador, cantidad, tamano = 'chica' }) {
-  const color = coloresJugador.find(c => c.hex.toLowerCase() === colorJugador?.toLowerCase())
-  const imagen = (color && IMAGENES[color.nombre]) ?? pilaGenerica
+  const imagen = IMAGENES[colorJugador] ?? pilaGenerica
 
   return (
     <figure className={`pila-carreteras pila-carreteras--${tamano}`}>

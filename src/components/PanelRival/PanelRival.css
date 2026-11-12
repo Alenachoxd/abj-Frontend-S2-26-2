@@ -29,6 +29,28 @@
   text-transform: none;
 }
 
+.panel-rival--en-turno {
+  outline: 2px solid var(--naranja);
+}
+
+.panel-rival--retirado {
+  opacity: 0.45;
+}
+
+.panel-rival__estado {
+  padding: 0 0.3rem;
+  border-radius: 0.25rem;
+  background-color: var(--borde);
+  color: var(--texto);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+
+.panel-rival__estado--turno {
+  background-color: var(--naranja);
+  color: black;
+}
+
 .panel-rival__mejora {
   padding: 0 0.3rem;
   border-radius: 0.25rem;

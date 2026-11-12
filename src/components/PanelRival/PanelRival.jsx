@@ -6,16 +6,22 @@ const MAX_REVERSOS = 5
 
 // Información pública de un rival: cartas en mano (solo cantidad), desafíos ocultos,
 // carreteras restantes y permisos usados. El puntaje se mantiene oculto hasta el final
-function PanelRival({ jugador, orientacion = 'horizontal' }) {
+function PanelRival({ jugador, orientacion = 'horizontal', enTurno = false }) {
   const reversos = Math.min(jugador.cantidad_cartas_mano, MAX_REVERSOS)
+  const retirado = jugador.estado === 'abandonado'
+  const clases = ['panel-rival', `panel-rival--${orientacion}`]
+  if (enTurno) clases.push('panel-rival--en-turno')
+  if (retirado) clases.push('panel-rival--retirado')
 
   return (
-    <article className={`panel-rival panel-rival--${orientacion}`} aria-label={`Rival ${jugador.nombre_usuario}`}>
+    <article className={clases.join(' ')} aria-label={`Rival ${jugador.nombre_usuario}${enTurno ? ' (en turno)' : ''}`}>
       <header className="panel-rival__cabecera">
         <svg className="panel-rival__color" viewBox="0 0 12 12" aria-hidden="true">
-          <circle cx="6" cy="6" r="5.5" fill={jugador.color_jugador} />
+          <circle cx="6" cy="6" r="5.5" className={`relleno-jugador--${jugador.color_jugador}`} />
         </svg>
         <h3 className="panel-rival__nombre">{jugador.nombre_usuario}</h3>
+        {retirado && <span className="panel-rival__estado">Abandonó</span>}
+        {enTurno && <span className="panel-rival__estado panel-rival__estado--turno">Jugando</span>}
         {jugador.tiene_mejora_desafio_largo && (
           <span className="panel-rival__mejora" title="Completó su desafío largo: roba 3 cartas del mazo">+1</span>
         )}

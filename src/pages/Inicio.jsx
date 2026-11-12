@@ -17,7 +17,7 @@ function Inicio({ usuario }) {
             {usuario ? (
               <>
                 <Link to="/buscar-partida" className="boton boton-naranja">Buscar una partida</Link>
-                <Link to="/juego" className="boton">Probar el juego</Link>
+                <Link to="/crear-sala" className="boton">Crear una sala</Link>
               </>
             ) : (
               <>

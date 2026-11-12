@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { obtenerSalasPublicas, obtenerSalaPorCodigo } from '../services/api.js'
+import { obtenerSalasPublicas, buscarSalaPorCodigo } from '../services/api.js'
 import './BuscarPartida.css'
 
 function BuscarPartida({ usuario }) {
@@ -31,7 +31,11 @@ function BuscarPartida({ usuario }) {
 
     try {
       // El código viaja a la sala, que lo necesita para unirse si es privada
-      const sala = await obtenerSalaPorCodigo(codigo)
+      const sala = await buscarSalaPorCodigo(codigo)
+      if (!sala) {
+        setError('No encontramos ninguna sala con ese código.')
+        return
+      }
       navigate('/sala/' + sala.sala_id, { state: { codigo: codigo.trim() } })
     } catch (e) {
       setError(e.message)

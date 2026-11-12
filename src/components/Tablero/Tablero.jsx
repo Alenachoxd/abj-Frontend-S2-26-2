@@ -5,14 +5,10 @@ import {
   MAPA_ANCHO, MAPA_ALTO, MAPA_ESCALA
 } from './mapaBase.js'
 import FichaCarretera, { DefinicionesFicha } from '../FichaCarretera/FichaCarretera.jsx'
-import coloresJugador from '../../data/coloresJugador.json'
 import './Tablero.css'
 
-// Nombre de la paleta de ficha que corresponde al color (hex) del jugador
-const paletaDe = hex => coloresJugador.find(c => c.hex.toLowerCase() === hex?.toLowerCase())?.nombre ?? 'generica'
-
 // Tablero del juego. Recibe la configuración fija del mapa (GET /api/tablero) y el
-// EstadoPartida (GET /api/partidas/{id}/estado) definidos en el protocolo del README.
+// EstadoPartida (GET /api/partidas/{id}) definidos en el protocolo del README.
 function Tablero({
   tablero, estado, rutaSeleccionadaId = null, onSeleccionarRuta, ciudadesResaltadas = [], mostrarGrilla = true
 }) {
@@ -161,7 +157,7 @@ function Tablero({
                       <rect className="tablero__casilla" x="-31" y="-12" width="62" height="24" rx="4" />
                       <rect className="tablero__casilla-interior" x="-24" y="-6" width="48" height="12" rx="2" />
                       {dueno && (
-                        <FichaCarretera paleta={paletaDe(dueno.color_jugador)} />
+                        <FichaCarretera paleta={dueno.color_jugador} />
                       )}
                     </g>
                   ))}
@@ -175,8 +171,8 @@ function Tablero({
                 const centro = r.casillas[Math.floor(r.casillas.length / 2)]
                 return permisosDeRuta[r.id].map((j, i) => (
                   <g key={`${r.id}-${j.jugador_id}`} className="tablero__permiso" transform={`translate(${centro.x + i * 50} ${centro.y - 46})`}>
-                    <line className="tablero__permiso-guia" x1={-i * 50} y1="46" x2="0" y2="0" stroke={j.color_jugador} />
-                    <circle className="tablero__permiso-insignia" r="24" fill={j.color_jugador} />
+                    <line className={`tablero__permiso-guia trazo-jugador--${j.color_jugador}`} x1={-i * 50} y1="46" x2="0" y2="0" />
+                    <circle className={`tablero__permiso-insignia relleno-jugador--${j.color_jugador}`} r="24" />
                     <text className="tablero__permiso-letra" y="10">P</text>
                   </g>
                 ))

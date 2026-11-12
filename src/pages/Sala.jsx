@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation, Navigate, Link } from 'react-router-dom'
-import { obtenerSala, unirseASala, marcarListo, salirDeSala, eliminarSala, iniciarSala } from '../services/api.js'
+import { obtenerSala, unirseASala, marcarListo, salirDeSala, eliminarSala, iniciarPartida } from '../services/api.js'
 import './Sala.css'
 
 const SEGUNDOS_ACTUALIZACION = 3
@@ -94,7 +94,7 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
   }
 
   function cambiarListo(valor) {
-    ejecutar(() => marcarListo(salaId, valor))
+    ejecutar(() => marcarListo(salaId, usuario.nombre_usuario, valor))
   }
 
   async function salir() {
@@ -117,9 +117,9 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
 
   async function empezar() {
     try {
-      const iniciada = await iniciarSala(salaId)
+      const partida = await iniciarPartida(salaId)
       setDentro(false)
-      onIniciar(salaId, iniciada.partida_id)
+      onIniciar(salaId, partida.partida_id)
       navigate('/juego')
     } catch (e) {
       setAviso(e.message)

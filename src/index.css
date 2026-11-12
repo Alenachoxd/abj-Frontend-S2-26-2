@@ -6,7 +6,28 @@
   --gris: #8d949e;
   --naranja: #f5a524;
   --rojo: #ef4444;
+
+  /* Colores de los jugadores (el servidor asigna uno por asiento en la mesa) */
+  --jugador-verde: #1f9d55;
+  --jugador-negro: #2a2f36;
+  --jugador-azul: #2f6fd1;
+  --jugador-rojo: #cf3a2e;
+  --jugador-amarillo: #f2cf3b;
+  --jugador-generico: #8d949e;
 }
+
+.relleno-jugador--verde { fill: var(--jugador-verde); }
+.relleno-jugador--negro { fill: var(--jugador-negro); }
+.relleno-jugador--azul { fill: var(--jugador-azul); }
+.relleno-jugador--rojo { fill: var(--jugador-rojo); }
+.relleno-jugador--amarillo { fill: var(--jugador-amarillo); }
+.relleno-jugador--generico { fill: var(--jugador-generico); }
+
+.trazo-jugador--verde { stroke: var(--jugador-verde); }
+.trazo-jugador--negro { stroke: var(--jugador-negro); }
+.trazo-jugador--azul { stroke: var(--jugador-azul); }
+.trazo-jugador--rojo { stroke: var(--jugador-rojo); }
+.trazo-jugador--amarillo { stroke: var(--jugador-amarillo); }
 
 * {
   box-sizing: border-box;

@@ -49,7 +49,7 @@
 
 .bitacora__entrada--turno_agotado .bitacora__texto,
 .bitacora__entrada--puente_fallido .bitacora__texto,
-.bitacora__entrada--jugador_expulsado .bitacora__texto {
+.bitacora__entrada--abandonar .bitacora__texto {
   color: #ff8a78;
 }
 
@@ -59,7 +59,3 @@
   color: var(--naranja);
 }
 
-.bitacora__entrada--simulacion .bitacora__texto {
-  color: var(--gris);
-  font-style: italic;
-}
