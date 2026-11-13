@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useLocation, Navigate, Link } from 'react-router-dom'
 import { obtenerSala, unirseASala, marcarListo, salirDeSala, eliminarSala, iniciarPartida } from '../services/api.js'
+import { conectarSocket } from '../services/socket.js'
 import './Sala.css'
 
 const SEGUNDOS_ACTUALIZACION = 3
@@ -76,8 +77,55 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
       }
     }, SEGUNDOS_ACTUALIZACION * 1000)
 
-    return () => clearInterval(intervalo)
-  }, [dentro, salaId, usuario, onSalir, onIniciar])
+    const socket = conectarSocket()
+    const unirseAlCanal = () => socket?.emit('sala:unirse', salaId)
+
+    function alActualizarSala(datos) {
+      if (!datos) return
+      if (datos.eliminada) {
+        dejarLaSala('El dueño eliminó la sala.')
+        return
+      }
+      if (datos.jugadores && !datos.jugadores.some((j) => j.nombre_usuario === usuario.nombre_usuario)) {
+        dejarLaSala('Ya no estás en esta sala.')
+        return
+      }
+      setSala((prev) => (
+        prev
+          ? { ...prev, ...datos, codigo_invitacion: datos.codigo_invitacion ?? prev.codigo_invitacion }
+          : datos
+      ))
+      if (datos.estado === 'en_curso' && datos.partida_id) {
+        setDentro(false)
+        onIniciar(salaId, datos.partida_id)
+        navigate('/juego')
+      }
+    }
+
+    function alIniciarPartida(datos) {
+      if (!datos?.partida_id) return
+      setDentro(false)
+      onIniciar(salaId, datos.partida_id)
+      navigate('/juego')
+    }
+
+    if (socket) {
+      unirseAlCanal()
+      socket.on('connect', unirseAlCanal)
+      socket.on('sala:actualizada', alActualizarSala)
+      socket.on('partida:iniciada', alIniciarPartida)
+    }
+
+    return () => {
+      clearInterval(intervalo)
+      if (socket) {
+        socket.off('connect', unirseAlCanal)
+        socket.off('sala:actualizada', alActualizarSala)
+        socket.off('partida:iniciada', alIniciarPartida)
+        socket.emit('sala:salir', salaId)
+      }
+    }
+  }, [dentro, salaId, usuario, onSalir, onIniciar, navigate])
 
   async function ejecutar(peticion) {
     try {

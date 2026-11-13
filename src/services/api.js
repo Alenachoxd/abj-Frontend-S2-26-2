@@ -7,6 +7,7 @@ const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 // ahí viaja en la cabecera Authorization de cada petición para que el servidor sepa
 // quién la hace. Cerrar sesión lo olvida.
 let tokenSesion = null
+export const obtenerTokenSesion = () => tokenSesion
 export const fijarSesion = usuario => { if (!usuario) tokenSesion = null }
 
 // Error con la misma forma que una respuesta 4xx/5xx: { status, error, message }

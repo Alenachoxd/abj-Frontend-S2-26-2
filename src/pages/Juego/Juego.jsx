@@ -14,6 +14,7 @@ import ResultadosPartida from '../../components/ResultadosPartida/ResultadosPart
 import RelojPartida from '../../components/RelojPartida/RelojPartida.jsx'
 import AvisoPlanificacion from '../../components/AvisoPlanificacion/AvisoPlanificacion.jsx'
 import { useMomentoAlcanzado } from '../../hooks/useReloj.js'
+import { conectarSocket } from '../../services/socket.js'
 import './Juego.css'
 
 // Cada cuántos segundos se vuelve a pedir el estado para ver las jugadas de los demás
@@ -75,6 +76,35 @@ function Juego({ usuario, salaActual, onSalir }) {
       }
     }, SEGUNDOS_ACTUALIZACION * 1000)
     return () => clearInterval(intervalo)
+  }, [partidaId, enCurso])
+
+  useEffect(() => {
+    if (!partidaId || !enCurso) return undefined
+
+    const socket = conectarSocket()
+    if (!socket) return undefined
+
+    const unirseAlCanal = () => socket.emit('partida:unirse', partidaId)
+
+    const actualizarPartida = async () => {
+      if (jugadaEnCurso.current) return
+      try {
+        const actual = await api.obtenerPartida(partidaId)
+        if (!jugadaEnCurso.current) setEstado(actual)
+      } catch {
+        // Si falla la actualización por evento, el polling actúa como respaldo
+      }
+    }
+
+    unirseAlCanal()
+    socket.on('connect', unirseAlCanal)
+    socket.on('partida:actualizada', actualizarPartida)
+
+    return () => {
+      socket.off('connect', unirseAlCanal)
+      socket.off('partida:actualizada', actualizarPartida)
+      socket.emit('partida:salir', partidaId)
+    }
   }, [partidaId, enCurso])
 
   const volverAlInicio = useCallback(() => {
