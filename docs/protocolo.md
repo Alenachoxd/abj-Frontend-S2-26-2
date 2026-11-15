@@ -8,7 +8,7 @@ Contratos de datos entre el frontend (React) y el backend (Koa) mediante una API
 
 - API REST bajo el prefijo `/api`. Todos los cuerpos van en JSON (`Content-Type: application/json`).
 - **Recursos, no acciones:** las URLs nombran entidades (`salas`, `participantes`, `partidas`, `jugadores`, `jugadas`) y el método HTTP indica la operación (`GET` consulta, `POST` crea, `PATCH` actualiza parcialmente, `DELETE` elimina).
-- Las rutas protegidas (🔒) identifican al usuario con el header `X-Usuario-Id: <id>` (autenticación básica de la Entrega 3). En la Entrega 4 se reemplaza por `Authorization: Bearer <JWT>` sin cambiar los contratos.
+- Las rutas protegidas (🔒) autentican al usuario mediante un token JWT enviado en la cabecera `Authorization: Bearer <token>` (obtenido en `POST /api/auth/registro` o `POST /api/auth/login`). Las rutas administrativas (`/api/admin/*`) exigen además que el usuario posea el rol `administrador` (`403 Forbidden` si tiene rol `jugador`, `401 Unauthorized` si falta el token o es inválido).
 - Claves en `snake_case`, coherentes con el modelo ER. Fechas en formato ISO 8601 (UTC).
 - Colores de carta válidos: `morado`, `azul`, `naranja`, `blanco`, `verde`, `amarillo`, `negro`, `rojo`, `comodin`. Las rutas usan esos 8 colores más `gris`.
 - Colores de jugador: `verde`, `negro`, `azul`, `rojo`, `amarillo` (uno por asiento en la mesa).
@@ -43,6 +43,9 @@ Contratos de datos entre el frontend (React) y el backend (Koa) mediante una API
 | `POST` 🔒 | `/api/partidas/:id/jugadas` | Hacer una jugada en el turno propio | `201` |
 | `GET` | `/api/tablero` | Ciudades, rutas y puntos por longitud | `200` |
 | `GET` | `/api/estado` | Verificar que el servidor responde | `200` |
+| `GET` 🔒 | `/api/admin/usuarios` | Listado administrativo de usuarios (rol `administrador`) | `200` |
+| `GET` 🔒 | `/api/admin/partidas` | Listado administrativo de partidas (rol `administrador`) | `200` |
+| `GET` 🔒 | `/api/admin/resumen` | Resumen de métricas globales del sistema (rol `administrador`) | `200` |
 
 ---
 
@@ -205,7 +208,10 @@ Datos fijos guardados en PostgreSQL (seeders `ciudades`, `rutas`), incluido cóm
 ```
 `201 Created`:
 ```json
-{ "usuario": { "id": 17, "nombre_usuario": "comandante_26", "email": "operador@conecta-europa.cl", "rol": "jugador" } }
+{
+  "usuario": { "id": 17, "nombre_usuario": "comandante_26", "email": "operador@conecta-europa.cl", "rol": "jugador" },
+  "token": "<JWT>"
+}
 ```
 Errores: `400 VALIDACION_FALLIDA`, `409 USUARIO_EN_USO`.
 
@@ -213,7 +219,7 @@ Errores: `400 VALIDACION_FALLIDA`, `409 USUARIO_EN_USO`.
 ```json
 { "identificador": "ale_mora", "password": "conecta123" }
 ```
-`200 OK`: `{ "usuario": { "id": 3, "nombre_usuario": "ale_mora", "email": "ale_mora@conecta-europa.cl", "rol": "jugador" } }`. Error: `401 CREDENCIALES_INVALIDAS`.
+`200 OK`: `{ "usuario": { "id": 3, "nombre_usuario": "ale_mora", "email": "ale_mora@conecta-europa.cl", "rol": "jugador" }, "token": "<JWT>" }`. Error: `401 CREDENCIALES_INVALIDAS`.
 
 ### C. Crear Sala — `POST /api/salas` 🔒
 ```json
@@ -370,3 +376,25 @@ Cuando termina la ronda final (o queda un solo jugador activo), el servidor calc
 | `permisos_no_usados` | `(3 − permisos_usados) × 4`. |
 
 **Posición:** los jugadores activos van antes que los que abandonaron. Entre ellos se ordena por `total`; en caso de empate gana quien completó más desafíos, luego quien usó menos permisos y finalmente quien terminó con menos cartas en la mano.
+
+---
+
+## 7. Comunicación en Tiempo Real (WebSockets — Socket.io)
+
+A partir de la **Entrega 4**, las vistas activas de sala de espera (`Sala.jsx`) y partida en curso (`Juego.jsx`) complementan la API REST con una conexión WebSocket usando **`socket.io-client`** (`src/services/socket.js`), manteniendo el *polling* HTTP periódico como respaldo seguro.
+
+### Conexión y Autenticación
+- **URL base:** derivada de `VITE_API_URL` removiendo el sufijo `/api` (apuntando al mismo servidor HTTP de Koa que monta `Socket.io`).
+- **Handshake JWT:** el cliente envía `{ auth: { token } }` con el JWT de la sesión activa; el servidor verifica el token e identifica al socket antes de admitir suscripciones.
+
+### Eventos Implementados
+
+| Dirección | Evento | Carga útil | Descripción |
+|---|---|---|---|
+| Cliente → Servidor | `sala:unirse` | `salaId` | Une el socket al canal `sala_${salaId}` en la sala de espera |
+| Cliente → Servidor | `sala:salir` | `salaId` | Retira el socket del canal de la sala al salir de la vista |
+| Cliente → Servidor | `partida:unirse` | `partidaId` | Une el socket al canal `partida_${partidaId}` en el tablero |
+| Cliente → Servidor | `partida:salir` | `partidaId` | Retira el socket del canal de la partida al desmontar la vista |
+| Servidor → Cliente | `sala:actualizada` | Datos actualizados de la sala | Dispara recarga inmediata del estado de la sala (unión, `listo`, abandono) |
+| Servidor → Cliente | `partida:iniciada` | `{ partida_id, ... }` | Redirige al instante a los jugadores de la sala hacia `/juego/:partidaId` |
+| Servidor → Cliente | `partida:actualizada` | Notificación de cambio en partida | Dispara actualización inmediata del `EstadoPartida` tras jugada o abandono |

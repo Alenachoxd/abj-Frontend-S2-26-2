@@ -122,3 +122,37 @@ Corrige y debuguea el siguiente código React respetando estrictamente estas reg
 Explica brevemente los errores encontrados y entrega el código corregido:
 ```
 ![alt text](image-18.png)
+
+---
+
+## Entrega 4: WebSockets en Tiempo Real (`socket.io-client`), Sesiones JWT y Documentación
+
+### 1. Alcance y contexto
+
+Durante la **Entrega 4** en el repositorio `abj-Frontend-S2-26-2`, las herramientas de inteligencia artificial se utilizaron como apoyo técnico en:
+
+- **Cliente WebSocket (`src/services/socket.js`):** integración de `socket.io-client` conectada a la raíz del servidor backend derivada de `VITE_API_URL` (sin `/api`) enviando el JWT en `auth: { token }`.
+- **Sincronización en tiempo real con respaldo HTTP (`Sala.jsx` y `Juego.jsx`):** suscripción a `sala_${salaId}` / `partida_${partidaId}`, escucha de `sala:actualizada`, `partida:iniciada` y `partida:actualizada`, manteniendo el *polling* HTTP como respaldo seguro y limpieza ordenada de listeners al desmontar.
+- **Autenticación con `Authorization: Bearer <token>` (`src/services/api.js` y `App.jsx`):** transición desde `X-Usuario-Id` al manejo de tokens JWT entregados por registro/login.
+- **Actualización documental:** alineación de `README.md`, `docs/protocolo.md` y esta declaración.
+
+### 2. Registro de interacción
+
+> **[PENDIENTE MANUAL — Captura Entrega 4 Frontend]:** Insertar aquí captura de pantalla de la conversación con IA para la integración de `socket.io-client` en `src/services/socket.js`, `Sala.jsx` y `Juego.jsx` (`![Evidencia IA E4 Frontend](ruta_a_captura_frontend_e4.png)`).
+
+```text
+Prompt representativo — Capa WebSockets en Frontend (React + socket.io-client):
+"Sobre abj-Frontend-S2-26-2 (React + Vite, solo JavaScript ES6+), instala socket.io-client y crea
+src/services/socket.js enviando el JWT en auth: { token }. En Sala.jsx emite sala:unirse/sala:salir
+y escucha sala:actualizada y partida:iniciada; en Juego.jsx emite partida:unirse/partida:salir y
+escucha partida:actualizada, preservando el polling existente como fallback seguro."
+```
+
+### 3. Aporte y análisis crítico del equipo
+
+1. **Derivación de URL para Socket.io desde `VITE_API_URL`:**  
+   El equipo verificó que `VITE_API_URL` incluye el sufijo `/api` para peticiones REST (`http://localhost:3000/api` o URL de Render en producción), por lo que en `src/services/socket.js` se aseguró el recorte `replace(/\/api\/?$/, '')` para conectar `Socket.io` al origen raíz HTTP sin fallos de *namespace*.
+2. **Prevención de listeners duplicados y fugas de memoria:**  
+   Se auditaron los hooks `useEffect` en `Sala.jsx` y `Juego.jsx` para garantizar el retorno de limpieza (`off` de cada evento y emisión de `sala:salir` / `partida:salir`) evitando múltiples recargas tras navegar entre vistas.
+3. **Conservación del polling HTTP como respaldo:**  
+   A pesar de contar con actualización instantánea por WebSocket, el equipo optó por conservar los intervalos de respaldo (`3s` en sala de espera y `2s` en partida) para tolerar reconexiones o cortes temporales de red sin congelar la UI.
