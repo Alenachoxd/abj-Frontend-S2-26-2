@@ -35,7 +35,7 @@ npm run dev
 
 | Variable | Descripción | Valor por defecto |
 |---|---|---|
-| `VITE_API_URL` | URL base de la API HTTP de Koa (y raíz sin `/api` para Socket.io) | `http://localhost:3000/api` *(en producción: `[PEGA_AQUI_TU_URL_DE_RENDER]/api`)* |
+| `VITE_API_URL` | URL base de la API HTTP de Koa (y raíz sin `/api` para Socket.io) | `http://localhost:3000/api` *(en producción: `https://abj-backend-s2-26-2.onrender.com/api`)* |
 
 El cliente estará accesible en `http://localhost:5173`. Para compilar y verificar el build de producción:
 

@@ -11,6 +11,7 @@ import CrearSala from './pages/CrearSala.jsx'
 import BuscarPartida from './pages/BuscarPartida.jsx'
 import Sala from './pages/Sala.jsx'
 import { obtenerSalaDelUsuario, registrarUsuario, iniciarSesion, fijarSesion } from './services/api.js'
+import { desconectarSocket } from './services/socket.js'
 
 function App() {
   const { pathname } = useLocation()
@@ -70,6 +71,7 @@ function App() {
   }
 
   function cerrarSesion() {
+    desconectarSocket()
     fijarSesion(null)
     setUsuarioActivo(null)
     setSalaActual(null)
