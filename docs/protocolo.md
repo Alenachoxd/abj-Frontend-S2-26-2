@@ -6,7 +6,7 @@ Contratos de datos entre el frontend (React) y el backend (Koa) mediante una API
 
 ## 1. Convenciones Generales
 
-- API REST bajo el prefijo `/api`. Todos los cuerpos van en JSON (`Content-Type: application/json`).
+- API REST bajo el prefijo `/api` (en producción: `https://abj-backend-s2-26-2.onrender.com/api`). Todos los cuerpos van en JSON (`Content-Type: application/json`).
 - **Recursos, no acciones:** las URLs nombran entidades (`salas`, `participantes`, `partidas`, `jugadores`, `jugadas`) y el método HTTP indica la operación (`GET` consulta, `POST` crea, `PATCH` actualiza parcialmente, `DELETE` elimina).
 - Las rutas protegidas (🔒) autentican al usuario mediante un token JWT enviado en la cabecera `Authorization: Bearer <token>` (obtenido en `POST /api/auth/registro` o `POST /api/auth/login`). Las rutas administrativas (`/api/admin/*`) exigen además que el usuario posea el rol `administrador` (`403 Forbidden` si tiene rol `jugador`, `401 Unauthorized` si falta el token o es inválido).
 - Claves en `snake_case`, coherentes con el modelo ER. Fechas en formato ISO 8601 (UTC).
@@ -384,7 +384,7 @@ Cuando termina la ronda final (o queda un solo jugador activo), el servidor calc
 A partir de la **Entrega 4**, las vistas activas de sala de espera (`Sala.jsx`) y partida en curso (`Juego.jsx`) complementan la API REST con una conexión WebSocket usando **`socket.io-client`** (`src/services/socket.js`), manteniendo el *polling* HTTP periódico como respaldo seguro.
 
 ### Conexión y Autenticación
-- **URL base:** derivada de `VITE_API_URL` removiendo el sufijo `/api` (apuntando al mismo servidor HTTP de Koa que monta `Socket.io`).
+- **URL base:** derivada de `VITE_API_URL` removiendo el sufijo `/api` (apuntando al mismo servidor HTTP de Koa que monta `Socket.io`, en producción `https://abj-backend-s2-26-2.onrender.com`).
 - **Handshake JWT:** el cliente envía `{ auth: { token } }` con el JWT de la sesión activa; el servidor verifica el token e identifica al socket antes de admitir suscripciones.
 
 ### Eventos Implementados

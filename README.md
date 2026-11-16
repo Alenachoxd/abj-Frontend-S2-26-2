@@ -8,6 +8,7 @@
 
 ### Enlace al Despliegue
 - **Producción (Vercel):** [https://testeo-pi.vercel.app/]
+- **Backend en Producción (Render):** [https://abj-backend-s2-26-2.onrender.com](https://abj-backend-s2-26-2.onrender.com) *(API REST en `https://abj-backend-s2-26-2.onrender.com/api`)*
 ### Enlace al Tablero Kanban
 - **Trello:** [https://trello.com/b/rAcPrUsP/grupo-abj]
 
@@ -138,7 +139,7 @@ Esta sección es la misma especificación de [`docs/protocolo.md`](docs/protocol
 
 ### 3.1 Convenciones Generales
 
-- API REST bajo el prefijo `/api`. Todos los cuerpos van en JSON (`Content-Type: application/json`).
+- API REST bajo el prefijo `/api` (en producción: `https://abj-backend-s2-26-2.onrender.com/api`). Todos los cuerpos van en JSON (`Content-Type: application/json`).
 - **Recursos, no acciones:** las URLs nombran entidades (`salas`, `participantes`, `partidas`, `jugadores`, `jugadas`) y el método HTTP indica la operación (`GET` consulta, `POST` crea, `PATCH` actualiza parcialmente, `DELETE` elimina).
 - Las rutas protegidas (🔒) autentican al usuario mediante un token JWT enviado en la cabecera `Authorization: Bearer <token>` (obtenido en `POST /api/auth/registro` o `POST /api/auth/login`). Las rutas administrativas (`/api/admin/*`) exigen además que el usuario posea el rol `administrador` (`403 Forbidden` si tiene rol `jugador`, `401 Unauthorized` si falta el token o es inválido).
 - Claves en `snake_case`, coherentes con el modelo ER. Fechas en formato ISO 8601 (UTC).
@@ -511,7 +512,7 @@ Cuando termina la ronda final (o queda un solo jugador activo), el servidor calc
 
 ### 3.7 Comunicación en Tiempo Real (WebSockets — Socket.io)
 
-El cliente establece conexión WebSocket desde `src/services/socket.js` usando `socket.io-client` hacia el origen del servidor (`VITE_API_URL` sin el sufijo `/api`), enviando `{ auth: { token } }` en el handshake:
+El cliente establece conexión WebSocket desde `src/services/socket.js` usando `socket.io-client` hacia el origen del servidor (`VITE_API_URL` sin el sufijo `/api`; en producción `https://abj-backend-s2-26-2.onrender.com`), enviando `{ auth: { token } }` en el handshake:
 
 | Dirección | Evento | Carga útil | Descripción |
 |---|---|---|---|

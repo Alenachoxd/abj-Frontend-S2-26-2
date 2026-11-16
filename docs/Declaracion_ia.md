@@ -138,7 +138,7 @@ Durante la **Entrega 4** en el repositorio `abj-Frontend-S2-26-2`, las herramien
 
 ### 2. Registro de interacción
 
-> **[PENDIENTE MANUAL — Captura Entrega 4 Frontend]:** Insertar aquí captura de pantalla de la conversación con IA para la integración de `socket.io-client` en `src/services/socket.js`, `Sala.jsx` y `Juego.jsx` (`![Evidencia IA E4 Frontend](ruta_a_captura_frontend_e4.png)`).
+![Evidencia IA E4 - WebSockets y JWT en Frontend](./capturas/e4-websockets-frontend.png)
 
 ```text
 Prompt representativo — Capa WebSockets en Frontend (React + socket.io-client):
@@ -151,7 +151,7 @@ escucha partida:actualizada, preservando el polling existente como fallback segu
 ### 3. Aporte y análisis crítico del equipo
 
 1. **Derivación de URL para Socket.io desde `VITE_API_URL`:**  
-   El equipo verificó que `VITE_API_URL` incluye el sufijo `/api` para peticiones REST (`http://localhost:3000/api` o URL de Render en producción), por lo que en `src/services/socket.js` se aseguró el recorte `replace(/\/api\/?$/, '')` para conectar `Socket.io` al origen raíz HTTP sin fallos de *namespace*.
+   El equipo verificó que `VITE_API_URL` incluye el sufijo `/api` para peticiones REST (`http://localhost:3000/api` en local o `https://abj-backend-s2-26-2.onrender.com/api` en producción), por lo que en `src/services/socket.js` se aseguró el recorte `replace(/\/api\/?$/, '')` para conectar `Socket.io` al origen raíz HTTP (`https://abj-backend-s2-26-2.onrender.com`) sin fallos de *namespace*.
 2. **Prevención de listeners duplicados y fugas de memoria:**  
    Se auditaron los hooks `useEffect` en `Sala.jsx` y `Juego.jsx` para garantizar el retorno de limpieza (`off` de cada evento y emisión de `sala:salir` / `partida:salir`) evitando múltiples recargas tras navegar entre vistas.
 3. **Conservación del polling HTTP como respaldo:**  
