@@ -138,7 +138,9 @@ Durante la **Entrega 4** en el repositorio `abj-Frontend-S2-26-2`, las herramien
 
 ### 2. Registro de interacción
 
-![Evidencia IA E4 - WebSockets y JWT en Frontend](./capturas/e4-websockets-frontend.png)
+![Evidencia IA E4 - WebSockets y cierre de sesión en Frontend](./capturas/e4-websockets-qa.png)
+
+![Evidencia IA E4 - Configuración de Render y Documentación](./capturas/e4-deploy-docs.png)
 
 ```text
 Prompt representativo — Capa WebSockets en Frontend (React + socket.io-client):
@@ -146,6 +148,34 @@ Prompt representativo — Capa WebSockets en Frontend (React + socket.io-client)
 src/services/socket.js enviando el JWT en auth: { token }. En Sala.jsx emite sala:unirse/sala:salir
 y escucha sala:actualizada y partida:iniciada; en Juego.jsx emite partida:unirse/partida:salir y
 escucha partida:actualizada, preservando el polling existente como fallback seguro."
+```
+
+Fragmento representativo generado (`src/services/socket.js` y `src/App.jsx`):
+
+```javascript
+// src/services/socket.js
+const URL_SERVIDOR = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/api\/?$/, '')
+
+export function conectarSocket() {
+  const token = obtenerTokenSesion()
+  if (!token) return null
+  if (!socket) socket = io(URL_SERVIDOR, { auth: { token } })
+  return socket
+}
+
+export function desconectarSocket() {
+  if (!socket) return
+  socket.disconnect()
+  socket = null
+}
+
+// src/App.jsx
+function cerrarSesion() {
+  desconectarSocket()
+  fijarSesion(null)
+  setUsuarioActivo(null)
+  setSalaActual(null)
+}
 ```
 
 ### 3. Aporte y análisis crítico del equipo
