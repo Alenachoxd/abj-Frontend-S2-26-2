@@ -17,9 +17,6 @@ import { useMomentoAlcanzado } from '../../hooks/useReloj.js'
 import { conectarSocket } from '../../services/socket.js'
 import './Juego.css'
 
-// Cada cuántos segundos se vuelve a pedir el estado para ver las jugadas de los demás
-const SEGUNDOS_ACTUALIZACION = 2
-
 // Lugar de cada rival alrededor del tablero según cuántos son. El jugador local va abajo y
 // los demás siguen en sentido horario: izquierda, arriba y derecha.
 const LUGARES = {
@@ -43,8 +40,10 @@ function Juego({ salaActual, buscandoSala, onSalir }) {
   const [enviando, setEnviando] = useState(false)
   const [errorCarga, setErrorCarga] = useState(null)
   const [avisoPlanificacionVisto, setAvisoPlanificacionVisto] = useState(false)
-  // Evita que una actualización periódica pise el estado que devuelve una jugada en curso
+  // Evita que una actualización por evento pise el estado que devuelve una jugada en
+  // curso; el evento queda pendiente y se atiende cuando la jugada termina
   const jugadaEnCurso = useRef(false)
+  const actualizacionPendiente = useRef(false)
 
   useEffect(() => {
     if (!partidaId) return undefined
@@ -59,43 +58,33 @@ function Juego({ salaActual, buscandoSala, onSalir }) {
     return () => { vigente = false }
   }, [partidaId])
 
-  // Mientras la partida sigue, se vuelve a pedir el estado para ver las jugadas de los
-  // demás, los cambios de turno y el fin de la partida
   const enCurso = estado?.estado === 'en_curso'
   // La planificación termina a la hora que fijó el servidor; el reloj local solo avisa cuándo
   const planificacionTerminada = useMomentoAlcanzado(estado?.planificacion_termina_en)
-  useEffect(() => {
-    if (!partidaId || !enCurso) return undefined
-    const intervalo = setInterval(async () => {
-      if (jugadaEnCurso.current) return
-      try {
-        const actual = await api.obtenerPartida(partidaId)
-        if (!jugadaEnCurso.current) setEstado(actual)
-      } catch {
-        // Si falla una actualización, se reintenta en la siguiente
-      }
-    }, SEGUNDOS_ACTUALIZACION * 1000)
-    return () => clearInterval(intervalo)
-  }, [partidaId, enCurso])
 
+  // Pide el estado de la partida al servidor
+  const actualizarPartida = useCallback(async () => {
+    if (jugadaEnCurso.current) {
+      actualizacionPendiente.current = true
+      return
+    }
+    try {
+      const actual = await api.obtenerPartida(partidaId)
+      if (!jugadaEnCurso.current) setEstado(actual)
+    } catch {
+      // Si falla, se reintenta con el próximo evento o al reconectar el socket
+    }
+  }, [partidaId])
+
+  // Mientras la partida sigue, el servidor avisa por WebSocket cada jugada de los demás,
+  // cada turno que vence y el fin de la partida, y el tablero se actualiza al instante
   useEffect(() => {
     if (!partidaId || !enCurso) return undefined
 
     const socket = conectarSocket()
-    if (!socket) return undefined
 
-    const actualizarPartida = async () => {
-      if (jugadaEnCurso.current) return
-      try {
-        const actual = await api.obtenerPartida(partidaId)
-        if (!jugadaEnCurso.current) setEstado(actual)
-      } catch {
-        // Si falla la actualización por evento, el polling actúa como respaldo
-      }
-    }
-
-    // Al confirmar la suscripción se pide el estado, por si hubo jugadas mientras el
-    // socket se conectaba
+    // Cada vez que el servidor confirma la suscripción (al entrar y tras una reconexión)
+    // se pide el estado, por si hubo cambios mientras el socket no escuchaba
     const unirseAlCanal = () => socket.emit('partida:unirse', partidaId, actualizarPartida)
 
     unirseAlCanal()
@@ -107,7 +96,7 @@ function Juego({ salaActual, buscandoSala, onSalir }) {
       socket.off('partida:actualizada', actualizarPartida)
       socket.emit('partida:salir', partidaId)
     }
-  }, [partidaId, enCurso])
+  }, [partidaId, enCurso, actualizarPartida])
 
   const volverAlInicio = useCallback(() => {
     onSalir()
@@ -193,6 +182,10 @@ function Juego({ salaActual, buscandoSala, onSalir }) {
     } finally {
       jugadaEnCurso.current = false
       setEnviando(false)
+      if (actualizacionPendiente.current) {
+        actualizacionPendiente.current = false
+        actualizarPartida()
+      }
     }
   }
 

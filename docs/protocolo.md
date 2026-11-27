@@ -162,7 +162,7 @@ Se obtiene con `GET /api/partidas/:id` y se retorna también al crear la partida
 | `estado` | `en_curso` o `finalizada` (`abandonada` solo en partidas antiguas). |
 | `fase` | `planificacion` (los 3 minutos iniciales, en los que nadie puede jugar), `turnos` o `finalizada`. |
 | `planificacion_termina_en` | Fin de la planificación; el primer turno empieza en ese momento. |
-| `turno.expira_en` | Momento en que el turno pasa al siguiente jugador (120 segundos desde `turno.iniciado_en`). Durante la planificación, el primer turno ya figura con `iniciado_en` igual al fin de la planificación. El servidor procesa los turnos vencidos al consultar o jugar la partida. |
+| `turno.expira_en` | Momento en que el turno pasa al siguiente jugador (120 segundos desde `turno.iniciado_en`). Durante la planificación, el primer turno ya figura con `iniciado_en` igual al fin de la planificación. Cuando vence, el servidor procesa el turno perdido y avisa por WebSocket. |
 | `jugadores` | En orden de turno: es la vuelta a la mesa en sentido horario partiendo por el jugador sorteado. `color_jugador` corresponde a su asiento. |
 | `jugadores[].estado` | `activo` o `abandonado`. |
 | `jugadores[].cantidad_cartas_mano` | Total de cartas de cada jugador (los colores son privados). |
@@ -381,20 +381,23 @@ Cuando termina la ronda final (o queda un solo jugador activo), el servidor calc
 
 ## 7. Comunicación en Tiempo Real (WebSockets — Socket.io)
 
-A partir de la **Entrega 4**, las vistas activas de sala de espera (`Sala.jsx`) y partida en curso (`Juego.jsx`) complementan la API REST con una conexión WebSocket usando **`socket.io-client`** (`src/services/socket.js`), manteniendo el *polling* HTTP periódico como respaldo seguro.
+A partir de la **Entrega 4**, las vistas activas de sala de espera (`Sala.jsx`) y partida en curso (`Juego.jsx`) complementan la API REST con una conexión WebSocket usando **`socket.io-client`** (`src/services/socket.js`). Desde la **Entrega 5** no hay *polling*: también el listado de salas (`BuscarPartida.jsx`) se actualiza por WebSocket, y los turnos vencidos los avisa el servidor.
 
 ### Conexión y Autenticación
 - **URL base:** derivada de `VITE_API_URL` removiendo el sufijo `/api` (apuntando al mismo servidor HTTP de Koa que monta `Socket.io`, en producción `https://abj-backend-s2-26-2.onrender.com`).
-- **Handshake JWT:** el cliente envía `{ auth: { token } }` con el JWT de la sesión activa; el servidor verifica el token e identifica al socket antes de admitir suscripciones.
+- **Handshake JWT:** el cliente envía `{ auth: { token } }` con el JWT de la sesión activa; el servidor verifica el token e identifica al socket antes de admitir suscripciones. Sin token la conexión es anónima y solo puede suscribirse a `lobby`.
 
 ### Eventos Implementados
 
 | Dirección | Evento | Carga útil | Descripción |
 |---|---|---|---|
+| Cliente → Servidor | `lobby:unirse` | (+ ack) | Une el socket al canal `lobby` del listado de salas (también sin sesión) |
+| Cliente → Servidor | `lobby:salir` | — | Retira el socket del canal `lobby` |
 | Cliente → Servidor | `sala:unirse` | `salaId` (+ ack) | Une el socket al canal `sala_${salaId}` en la sala de espera; el servidor confirma con `{ ok }` |
 | Cliente → Servidor | `sala:salir` | `salaId` | Retira el socket del canal de la sala al salir de la vista |
 | Cliente → Servidor | `partida:unirse` | `partidaId` (+ ack) | Une el socket al canal `partida_${partidaId}` en el tablero; el servidor confirma con `{ ok }` |
 | Cliente → Servidor | `partida:salir` | `partidaId` | Retira el socket del canal de la partida al desmontar la vista |
 | Servidor → Cliente | `sala:actualizada` | Datos actualizados de la sala | Dispara recarga inmediata del estado de la sala (unión, `listo`, abandono) |
 | Servidor → Cliente | `partida:iniciada` | `{ partida_id, ... }` | Redirige al instante a los jugadores de la sala hacia `/juego/:partidaId` |
-| Servidor → Cliente | `partida:actualizada` | Notificación de cambio en partida | Dispara actualización inmediata del `EstadoPartida` tras jugada o abandono |
+| Servidor → Cliente | `partida:actualizada` | Notificación de cambio en partida | Dispara actualización inmediata del `EstadoPartida` tras jugada, abandono, turno vencido o fin de partida |
+| Servidor → Cliente | `salas:actualizadas` | `{}` | Dispara recarga del listado de salas |

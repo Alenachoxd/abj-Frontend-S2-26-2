@@ -56,7 +56,7 @@ Una partida necesita al menos 2 jugadores, así que conviene usar dos navegadore
 2. En el navegador B, iniciar sesión como `joaco_r`, ir a **Buscar partida**, entrar a la sala y presionar **Estoy listo**.
 3. En el navegador A, presionar **Iniciar partida**. Ambos pasan al tablero; el servidor sortea quién parte.
 4. Aparece la ventana de **planificación**: al aceptarla se ve el tablero con el reloj de 3 minutos. Durante ese tiempo nadie puede jugar.
-5. Terminada la planificación, jugar por turnos de 2 minutos: cada navegador ve las jugadas del otro en tiempo real sin recargar mediante WebSockets (`Socket.io`), con *polling* HTTP como respaldo automático.
+5. Terminada la planificación, jugar por turnos de 2 minutos: cada navegador ve las jugadas del otro, los turnos vencidos y el fin de la partida en tiempo real sin recargar, mediante WebSockets (`Socket.io`).
 
 También se puede entrar a la partida ya sembrada (sala *Rutas del Danubio*) iniciando sesión como `rocio_m`, `javi_t`, `feli_o` o `martin_z`.
 
@@ -71,7 +71,7 @@ También se puede entrar a la partida ya sembrada (sala *Rutas del Danubio*) ini
 - **Estética Dark Mode (Ambientación de Posguerra):** Paleta oscura (`#0d1014`, `#161b21`, `#2a313b`) con acentos ámbar/naranja (`#f5a524`) para los elementos interactivos.
 - **Enrutamiento SPA:** `react-router-dom` (`Routes`, `Route`, `Link`, `useNavigate`, `Navigate`) y reescritura hacia `/index.html` en Vercel (`vercel.json`). La sesión (usuario y token JWT) se guarda en `localStorage` desde `src/services/sesion.js`, así que sobrevive a una recarga de la página; al cargar se descarta si el token ya venció, y si el servidor responde `401` a una petición con token, la sesión se cierra. El token se adjunta en `Authorization: Bearer <token>` desde `src/services/api.js` y en el handshake de Socket.io. Las rutas privadas (`/crear-sala`, `/sala/:salaId`, `/juego`) están envueltas en `RutaPrivada`, que redirige a `/login` y, tras iniciar sesión, vuelve a la ruta pedida.
 - **Sin datos simulados:** Todo lo que se muestra viene del backend por HTTP (`src/services/api.js`, con `fetch`): usuarios, salas, el tablero completo (ciudades, rutas y su dibujo), el estado de cada partida y las jugadas. El servidor es el árbitro del juego: el cliente solo envía la jugada que el usuario eligió y muestra el estado que el servidor devuelve.
-- **Tiempo real con WebSockets (`Socket.io`) y respaldo HTTP:** `src/services/socket.js` conecta `socket.io-client` al servidor backend autenticándose en el handshake mediante `{ auth: { token } }`. `Sala.jsx` se suscribe a `sala_${salaId}` (`sala:actualizada`, `partida:iniciada`) y `Juego.jsx` a `partida_${partidaId}` (`partida:actualizada`) para reflejar cambios al instante. Cuando el servidor confirma la suscripción (ack), la vista vuelve a pedir el estado por HTTP para no perder cambios ocurridos mientras el socket se conectaba. El *polling* HTTP (`3s` en sala / `2s` en partida) se conserva como respaldo.
+- **Tiempo real con WebSockets (`Socket.io`), sin polling:** `src/services/socket.js` conecta `socket.io-client` al servidor backend autenticándose en el handshake mediante `{ auth: { token } }` (sin sesión se conecta como anónimo, solo para el listado de salas). `BuscarPartida.jsx` se suscribe a `lobby` (`salas:actualizadas`), `Sala.jsx` a `sala_${salaId}` (`sala:actualizada`, `partida:iniciada`) y `Juego.jsx` a `partida_${partidaId}` (`partida:actualizada`). Ninguna vista consulta periódicamente al servidor: los turnos vencidos los procesa el reloj de turnos del backend y llegan como eventos. Cada vez que el servidor confirma una suscripción (ack), también tras una reconexión, la vista pide el estado por HTTP una vez para no perder cambios ocurridos mientras el socket no escuchaba.
 - **Ubicación de los jugadores:** el jugador local se dibuja abajo y los rivales alrededor del tablero en el orden de turno (sentido horario): izquierda, arriba y derecha.
 
 ### 2.1 Estructura Modular del Proyecto
@@ -295,7 +295,7 @@ Se obtiene con `GET /api/partidas/:id` y se retorna también al crear la partida
 | `estado` | `en_curso` o `finalizada` (`abandonada` solo en partidas antiguas). |
 | `fase` | `planificacion` (los 3 minutos iniciales, en los que nadie puede jugar), `turnos` o `finalizada`. |
 | `planificacion_termina_en` | Fin de la planificación; el primer turno empieza en ese momento. |
-| `turno.expira_en` | Momento en que el turno pasa al siguiente jugador (120 segundos desde `turno.iniciado_en`). Durante la planificación, el primer turno ya figura con `iniciado_en` igual al fin de la planificación. El servidor procesa los turnos vencidos al consultar o jugar la partida. |
+| `turno.expira_en` | Momento en que el turno pasa al siguiente jugador (120 segundos desde `turno.iniciado_en`). Durante la planificación, el primer turno ya figura con `iniciado_en` igual al fin de la planificación. Cuando vence, el servidor procesa el turno perdido y avisa por WebSocket. |
 | `jugadores` | En orden de turno: es la vuelta a la mesa en sentido horario partiendo por el jugador sorteado. `color_jugador` corresponde a su asiento. |
 | `jugadores[].estado` | `activo` o `abandonado`. |
 | `jugadores[].cantidad_cartas_mano` | Total de cartas de cada jugador (los colores son privados). |
@@ -512,17 +512,20 @@ Cuando termina la ronda final (o queda un solo jugador activo), el servidor calc
 
 ### 3.7 Comunicación en Tiempo Real (WebSockets — Socket.io)
 
-El cliente establece conexión WebSocket desde `src/services/socket.js` usando `socket.io-client` hacia el origen del servidor (`VITE_API_URL` sin el sufijo `/api`; en producción `https://abj-backend-s2-26-2.onrender.com`), enviando `{ auth: { token } }` en el handshake:
+El cliente establece conexión WebSocket desde `src/services/socket.js` usando `socket.io-client` hacia el origen del servidor (`VITE_API_URL` sin el sufijo `/api`; en producción `https://abj-backend-s2-26-2.onrender.com`), enviando `{ auth: { token } }` en el handshake. No hay *polling*: todas las actualizaciones llegan por estos eventos.
 
 | Dirección | Evento | Carga útil | Descripción |
 |---|---|---|---|
+| Cliente → Servidor | `lobby:unirse` | (+ ack) | Suscribe `BuscarPartida.jsx` al listado de salas (también sin sesión) |
+| Cliente → Servidor | `lobby:salir` | — | Desuscribe al salir del listado |
 | Cliente → Servidor | `sala:unirse` | `salaId` (+ ack) | Suscribe la vista `Sala.jsx` al canal `sala_${salaId}`; el servidor confirma con `{ ok }` |
 | Cliente → Servidor | `sala:salir` | `salaId` | Desuscribe al salir de la sala de espera |
 | Cliente → Servidor | `partida:unirse` | `partidaId` (+ ack) | Suscribe la vista `Juego.jsx` al canal `partida_${partidaId}`; el servidor confirma con `{ ok }` |
 | Cliente → Servidor | `partida:salir` | `partidaId` | Desuscribe al desmontar la vista del tablero |
 | Servidor → Cliente | `sala:actualizada` | Detalle actualizado de la sala | Sincroniza participantes y estado `listo` en tiempo real |
 | Servidor → Cliente | `partida:iniciada` | `{ partida_id, ... }` | Navega automáticamente a `/juego/:partidaId` al iniciar partida |
-| Servidor → Cliente | `partida:actualizada` | Notificación de estado/turno | Recarga al instante `EstadoPartida` tras jugadas o abandono |
+| Servidor → Cliente | `partida:actualizada` | Notificación de estado/turno | Recarga al instante `EstadoPartida` tras jugadas, abandono, turno vencido o fin de partida |
+| Servidor → Cliente | `salas:actualizadas` | `{}` | Recarga el listado de salas (sala creada, llena, iniciada, terminada o eliminada) |
 
 ---
 
@@ -562,5 +565,12 @@ El cliente establece conexión WebSocket desde `src/services/socket.js` usando `
 ### 4.3 Novedades de la Entrega 4
 
 - **Autenticación con JWT (`Authorization: Bearer <token>`):** reemplazo definitivo de `X-Usuario-Id` manteniendo intactos los contratos REST y agregando soporte en `src/services/api.js` y en el handshake WebSocket.
-- **Capa en tiempo real con `socket.io-client` (`src/services/socket.js`):** actualización instantánea en `Sala.jsx` y `Juego.jsx` mediante eventos bidireccionales, preservando el *polling* HTTP (`3s` y `2s`) como respaldo seguro.
+- **Capa en tiempo real con `socket.io-client` (`src/services/socket.js`):** actualización instantánea en `Sala.jsx` y `Juego.jsx` mediante eventos bidireccionales.
+
+### 4.4 Correcciones de la Entrega 4 (en la Entrega 5)
+
+- **Sesión persistente:** la sesión se guarda en `localStorage` (`src/services/sesion.js`) y sobrevive a recargar la página.
+- **Rutas protegidas:** `RutaPrivada` protege `/crear-sala`, `/sala/:salaId` y `/juego`.
+- **Tiempo real confiable:** se corrigió un doble `connect()` del socket que cortaba la conexión y perdía eventos (por ejemplo, jugadores entrando a la sala o marcándose listos). Cada suscripción se confirma con un ack, tras el cual se pide el estado actual.
+- **Sin polling:** sala, tablero y listado de salas se actualizan solo por WebSocket; el backend avisa también los turnos vencidos mediante su reloj de turnos.
 - **Declaración de uso de IA actualizada:** documentada en [docs/Declaracion_ia.md](docs/Declaracion_ia.md).

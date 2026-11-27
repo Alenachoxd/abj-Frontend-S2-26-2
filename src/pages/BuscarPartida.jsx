@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { obtenerSalasPublicas, buscarSalaPorCodigo } from '../services/api.js'
+import { conectarSocket } from '../services/socket.js'
 import './BuscarPartida.css'
 
 function BuscarPartida({ usuario }) {
@@ -9,17 +10,37 @@ function BuscarPartida({ usuario }) {
   const [codigo, setCodigo] = useState('')
   const [error, setError] = useState('')
 
+  // El listado se mantiene al día por WebSocket: el servidor avisa en el canal lobby cada
+  // vez que una sala se crea, cambia de jugadores, empieza, termina o se elimina. Al
+  // confirmar la suscripción (también tras una reconexión) se vuelve a pedir el listado.
+  // Se rehace al iniciar o cerrar sesión, porque el socket se reconecta con otro token.
   useEffect(() => {
+    let vigente = true
+
     async function cargarSalas() {
       try {
         const respuesta = await obtenerSalasPublicas()
-        setSalas(respuesta)
+        if (vigente) setSalas(respuesta)
       } catch {
-        setError('No pudimos cargar las salas. Intenta de nuevo más tarde.')
+        if (vigente) setError('No pudimos cargar las salas. Intenta de nuevo más tarde.')
       }
     }
+
+    const socket = conectarSocket()
+    const unirseAlLobby = () => socket.emit('lobby:unirse', null, cargarSalas)
+
     cargarSalas()
-  }, [])
+    unirseAlLobby()
+    socket.on('connect', unirseAlLobby)
+    socket.on('salas:actualizadas', cargarSalas)
+
+    return () => {
+      vigente = false
+      socket.off('connect', unirseAlLobby)
+      socket.off('salas:actualizadas', cargarSalas)
+      socket.emit('lobby:salir')
+    }
+  }, [usuario])
 
   async function buscarSala(evento) {
     evento.preventDefault()

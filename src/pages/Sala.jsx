@@ -4,8 +4,6 @@ import { obtenerSala, unirseASala, marcarListo, salirDeSala, eliminarSala, inici
 import { conectarSocket } from '../services/socket.js'
 import './Sala.css'
 
-const SEGUNDOS_ACTUALIZACION = 3
-
 function iniciales(nombre) {
   return nombre.slice(0, 2).toUpperCase()
 }
@@ -46,8 +44,7 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
   }, [salaId, codigo, enOtraSala, onEntrar, onIniciar])
 
   // Mientras se espera, la sala se actualiza en tiempo real por WebSocket: quién entra,
-  // quién está listo y si el dueño ya inició la partida. Pedirla cada pocos segundos
-  // queda como respaldo por si el socket se cae.
+  // quién está listo y si el dueño ya inició la partida.
   useEffect(() => {
     if (!dentro) return
 
@@ -78,12 +75,11 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
       }
     }
 
-    const intervalo = setInterval(refrescarSala, SEGUNDOS_ACTUALIZACION * 1000)
-
-    // Cuando el servidor confirma la suscripción al canal se vuelve a pedir la sala, por
-    // si alguien entró o cambió su estado mientras el socket se conectaba
+    // Cada vez que el servidor confirma la suscripción al canal (al entrar y después de
+    // una reconexión) se vuelve a pedir la sala, por si cambió algo mientras el socket
+    // no estaba escuchando
     const socket = conectarSocket()
-    const unirseAlCanal = () => socket?.emit('sala:unirse', salaId, refrescarSala)
+    const unirseAlCanal = () => socket.emit('sala:unirse', salaId, refrescarSala)
 
     function alActualizarSala(datos) {
       if (!datos) return
@@ -114,22 +110,17 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
       navigate('/juego')
     }
 
-    if (socket) {
-      unirseAlCanal()
-      socket.on('connect', unirseAlCanal)
-      socket.on('sala:actualizada', alActualizarSala)
-      socket.on('partida:iniciada', alIniciarPartida)
-    }
+    unirseAlCanal()
+    socket.on('connect', unirseAlCanal)
+    socket.on('sala:actualizada', alActualizarSala)
+    socket.on('partida:iniciada', alIniciarPartida)
 
     return () => {
       vigente = false
-      clearInterval(intervalo)
-      if (socket) {
-        socket.off('connect', unirseAlCanal)
-        socket.off('sala:actualizada', alActualizarSala)
-        socket.off('partida:iniciada', alIniciarPartida)
-        socket.emit('sala:salir', salaId)
-      }
+      socket.off('connect', unirseAlCanal)
+      socket.off('sala:actualizada', alActualizarSala)
+      socket.off('partida:iniciada', alIniciarPartida)
+      socket.emit('sala:salir', salaId)
     }
   }, [dentro, salaId, usuario, onSalir, onIniciar, navigate])
 

@@ -7,21 +7,22 @@ const URL_SERVIDOR = URL_API.replace(/\/api\/?$/, '')
 
 let socket = null
 
-// Devuelve el socket de la sesión, creándolo si hace falta. Se llama cada vez que una
-// vista se suscribe a un canal, así que no debe abrir una conexión nueva si ya hay una
-// conectándose: volver a llamar connect() en ese momento manda un segundo CONNECT al
-// servidor, que corta el transporte y se pierden los eventos hasta la reconexión.
+// Devuelve el socket de la sesión, creándolo si hace falta. Sin sesión se conecta como
+// anónimo, lo que solo sirve para el listado de salas (canal lobby). Si la sesión cambia,
+// se reconecta con el token nuevo.
+// Se llama cada vez que una vista se suscribe a un canal, así que no debe abrir una
+// conexión nueva si ya hay una conectándose: volver a llamar connect() en ese momento
+// manda un segundo CONNECT al servidor, que corta el transporte y se pierden eventos.
 export function conectarSocket() {
   const token = obtenerToken()
-  if (!token) return null
 
-  if (socket && socket.auth?.token !== token) {
+  if (socket && (socket.auth?.token ?? null) !== token) {
     socket.disconnect()
     socket = null
   }
 
   if (!socket) {
-    socket = io(URL_SERVIDOR, { auth: { token } })
+    socket = io(URL_SERVIDOR, { auth: token ? { token } : {} })
   } else if (!socket.active) {
     socket.connect()
   }
