@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Barra from './components/Barra.jsx'
+import RutaPrivada from './components/RutaPrivada.jsx'
 import Inicio from './pages/Inicio.jsx'
 import Reglas from './pages/Reglas.jsx'
 import Nosotros from './pages/Nosotros.jsx'
@@ -10,15 +11,35 @@ import Juego from './pages/Juego/Juego.jsx'
 import CrearSala from './pages/CrearSala.jsx'
 import BuscarPartida from './pages/BuscarPartida.jsx'
 import Sala from './pages/Sala.jsx'
-import { obtenerSalaDelUsuario, registrarUsuario, iniciarSesion, fijarSesion } from './services/api.js'
+import { obtenerSalaDelUsuario, registrarUsuario, iniciarSesion, registrarAlVencerSesion } from './services/api.js'
+import { leerSesion, guardarSesion, borrarSesion } from './services/sesion.js'
 import { desconectarSocket } from './services/socket.js'
 
 function App() {
   const { pathname } = useLocation()
 
-  const [usuarioActivo, setUsuarioActivo] = useState(null)
+  // La sesión guardada en localStorage se recupera al cargar la página
+  const [usuarioActivo, setUsuarioActivo] = useState(() => leerSesion()?.usuario ?? null)
 
   const [salaActual, setSalaActual] = useState(null)
+
+  // Mientras se consulta en qué sala o partida está el usuario (al recargar la página
+  // o al iniciar sesión), el tablero espera en vez de mandar al inicio
+  const [buscandoSala, setBuscandoSala] = useState(usuarioActivo !== null)
+
+  const olvidarSesion = useCallback(() => {
+    desconectarSocket()
+    borrarSesion()
+    setUsuarioActivo(null)
+    setSalaActual(null)
+  }, [])
+
+  // Si el servidor rechaza el token guardado (venció o la cuenta ya no existe), la
+  // sesión se cierra y las rutas privadas mandan al login
+  useEffect(() => {
+    registrarAlVencerSesion(olvidarSesion)
+    return () => registrarAlVencerSesion(() => {})
+  }, [olvidarSesion])
 
   useEffect(() => {
     async function buscarSuSala() {
@@ -35,47 +56,42 @@ function App() {
         }
       } catch {
         // Si no se puede consultar, el usuario simplemente parte sin sala
+      } finally {
+        setBuscandoSala(false)
       }
     }
     buscarSuSala()
   }, [usuarioActivo])
 
-  function abrirSesion(usuario) {
-    fijarSesion(usuario)
+  function abrirSesion({ usuario, token }) {
+    guardarSesion(usuario, token)
+    setBuscandoSala(true)
     setUsuarioActivo(usuario)
+    return usuario
   }
 
   // Si el servidor rechaza el registro o el login, el error sube al formulario
   async function handleRegistro(datosNuevoUsuario) {
-    const nuevoUsuario = await registrarUsuario(datosNuevoUsuario)
-    abrirSesion(nuevoUsuario)
-    return nuevoUsuario
+    return abrirSesion(await registrarUsuario(datosNuevoUsuario))
   }
 
   async function handleLogin(identificador, password) {
-    const usuario = await iniciarSesion(identificador, password)
-    abrirSesion(usuario)
-    return usuario
+    return abrirSesion(await iniciarSesion(identificador, password))
   }
 
-  function entrarASala(id) {
-    setSalaActual({ id: id, enJuego: false })
-  }
+  // Estas funciones se pasan a Sala y Juego, que las usan en sus efectos: se memorizan
+  // para que esos efectos (y su suscripción al socket) no se rehagan en cada render
+  const entrarASala = useCallback((id) => {
+    setSalaActual({ id, enJuego: false })
+  }, [])
 
-  function iniciarPartida(id, partidaId) {
-    setSalaActual({ id: id, enJuego: true, partidaId: partidaId })
-  }
+  const iniciarPartida = useCallback((id, partidaId) => {
+    setSalaActual({ id, enJuego: true, partidaId })
+  }, [])
 
-  function salirDeSala() {
+  const salirDeSala = useCallback(() => {
     setSalaActual(null)
-  }
-
-  function cerrarSesion() {
-    desconectarSocket()
-    fijarSesion(null)
-    setUsuarioActivo(null)
-    setSalaActual(null)
-  }
+  }, [])
 
   const suSala = salaActual && (
     <Navigate to={salaActual.enJuego ? '/juego' : '/sala/' + salaActual.id} replace />
@@ -83,7 +99,7 @@ function App() {
 
   return (
     <>
-      <Barra usuarioActivo={usuarioActivo} onCerrarSesion={cerrarSesion} />
+      <Barra usuarioActivo={usuarioActivo} onCerrarSesion={olvidarSesion} />
       <main className={pathname === '/juego' ? 'principal--ancho' : undefined}>
         <Routes>
           <Route path="/" element={suSala || <Inicio usuario={usuarioActivo} />} />
@@ -93,26 +109,39 @@ function App() {
           <Route path="/signup" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/registro" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/buscar-partida" element={suSala || <BuscarPartida usuario={usuarioActivo} />} />
-          {/* Crear una sala exige sesión iniciada */}
           <Route
             path="/crear-sala"
-            element={suSala || (usuarioActivo ? <CrearSala /> : <Navigate to="/login" replace />)}
+            element={
+              <RutaPrivada usuario={usuarioActivo}>
+                {suSala || <CrearSala />}
+              </RutaPrivada>
+            }
           />
           <Route
             path="/sala/:salaId"
             element={
-              <Sala
-                usuario={usuarioActivo}
-                salaActual={salaActual}
-                onEntrar={entrarASala}
-                onIniciar={iniciarPartida}
-                onSalir={salirDeSala}
-              />
+              <RutaPrivada usuario={usuarioActivo}>
+                <Sala
+                  usuario={usuarioActivo}
+                  salaActual={salaActual}
+                  onEntrar={entrarASala}
+                  onIniciar={iniciarPartida}
+                  onSalir={salirDeSala}
+                />
+              </RutaPrivada>
             }
           />
           <Route
             path="/juego"
-            element={<Juego usuario={usuarioActivo} salaActual={salaActual} onSalir={salirDeSala} />}
+            element={
+              <RutaPrivada usuario={usuarioActivo}>
+                <Juego
+                  salaActual={salaActual}
+                  buscandoSala={buscandoSala}
+                  onSalir={salirDeSala}
+                />
+              </RutaPrivada>
+            }
           />
         </Routes>
       </main>

@@ -69,9 +69,9 @@ También se puede entrar a la partida ya sembrada (sala *Rutas del Danubio*) ini
 - **Maquetación con HTML Semántico:** Estructura basada en significado y accesibilidad (`<header>`, `<nav>`, `<main>`, `<section>`, `<form>`, `<fieldset>`, `<label>`, etc.).
 - **Distribución de Layouts con Flexbox y CSS Grid.**
 - **Estética Dark Mode (Ambientación de Posguerra):** Paleta oscura (`#0d1014`, `#161b21`, `#2a313b`) con acentos ámbar/naranja (`#f5a524`) para los elementos interactivos.
-- **Enrutamiento SPA:** `react-router-dom` (`Routes`, `Route`, `Link`, `useNavigate`, `Navigate`) y reescritura hacia `/index.html` en Vercel (`vercel.json`). La sesión y el token JWT se mantienen en el estado de `App.jsx` y se adjuntan en `Authorization: Bearer <token>` desde `src/services/api.js`; las rutas protegidas redirigen a `/login`.
+- **Enrutamiento SPA:** `react-router-dom` (`Routes`, `Route`, `Link`, `useNavigate`, `Navigate`) y reescritura hacia `/index.html` en Vercel (`vercel.json`). La sesión (usuario y token JWT) se guarda en `localStorage` desde `src/services/sesion.js`, así que sobrevive a una recarga de la página; al cargar se descarta si el token ya venció, y si el servidor responde `401` a una petición con token, la sesión se cierra. El token se adjunta en `Authorization: Bearer <token>` desde `src/services/api.js` y en el handshake de Socket.io. Las rutas privadas (`/crear-sala`, `/sala/:salaId`, `/juego`) están envueltas en `RutaPrivada`, que redirige a `/login` y, tras iniciar sesión, vuelve a la ruta pedida.
 - **Sin datos simulados:** Todo lo que se muestra viene del backend por HTTP (`src/services/api.js`, con `fetch`): usuarios, salas, el tablero completo (ciudades, rutas y su dibujo), el estado de cada partida y las jugadas. El servidor es el árbitro del juego: el cliente solo envía la jugada que el usuario eligió y muestra el estado que el servidor devuelve.
-- **Tiempo real con WebSockets (`Socket.io`) y respaldo HTTP:** `src/services/socket.js` conecta `socket.io-client` al servidor backend autenticándose en el handshake mediante `{ auth: { token } }`. `Sala.jsx` se suscribe a `sala_${salaId}` (`sala:actualizada`, `partida:iniciada`) y `Juego.jsx` a `partida_${partidaId}` (`partida:actualizada`) para reflejar cambios al instante, conservando el *polling* HTTP (`3s` en sala / `2s` en partida) como mecanismo de respaldo seguro.
+- **Tiempo real con WebSockets (`Socket.io`) y respaldo HTTP:** `src/services/socket.js` conecta `socket.io-client` al servidor backend autenticándose en el handshake mediante `{ auth: { token } }`. `Sala.jsx` se suscribe a `sala_${salaId}` (`sala:actualizada`, `partida:iniciada`) y `Juego.jsx` a `partida_${partidaId}` (`partida:actualizada`) para reflejar cambios al instante. Cuando el servidor confirma la suscripción (ack), la vista vuelve a pedir el estado por HTTP para no perder cambios ocurridos mientras el socket se conectaba. El *polling* HTTP (`3s` en sala / `2s` en partida) se conserva como respaldo.
 - **Ubicación de los jugadores:** el jugador local se dibuja abajo y los rivales alrededor del tablero en el orden de turno (sentido horario): izquierda, arriba y derecha.
 
 ### 2.1 Estructura Modular del Proyecto
@@ -516,9 +516,9 @@ El cliente establece conexión WebSocket desde `src/services/socket.js` usando `
 
 | Dirección | Evento | Carga útil | Descripción |
 |---|---|---|---|
-| Cliente → Servidor | `sala:unirse` | `salaId` | Suscribe la vista `Sala.jsx` al canal `sala_${salaId}` |
+| Cliente → Servidor | `sala:unirse` | `salaId` (+ ack) | Suscribe la vista `Sala.jsx` al canal `sala_${salaId}`; el servidor confirma con `{ ok }` |
 | Cliente → Servidor | `sala:salir` | `salaId` | Desuscribe al salir de la sala de espera |
-| Cliente → Servidor | `partida:unirse` | `partidaId` | Suscribe la vista `Juego.jsx` al canal `partida_${partidaId}` |
+| Cliente → Servidor | `partida:unirse` | `partidaId` (+ ack) | Suscribe la vista `Juego.jsx` al canal `partida_${partidaId}`; el servidor confirma con `{ ok }` |
 | Cliente → Servidor | `partida:salir` | `partidaId` | Desuscribe al desmontar la vista del tablero |
 | Servidor → Cliente | `sala:actualizada` | Detalle actualizado de la sala | Sincroniza participantes y estado `listo` en tiempo real |
 | Servidor → Cliente | `partida:iniciada` | `{ partida_id, ... }` | Navega automáticamente a `/juego/:partidaId` al iniciar partida |

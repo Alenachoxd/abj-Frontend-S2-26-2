@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import styles from './Auth.module.css'
 
 function Login({ onLogin }) {
   const navigate = useNavigate()
+  // Página privada que mandó al login, para volver a ella después de entrar
+  const desde = useLocation().state?.desde || '/'
 
   const [formData, setFormData] = useState({
     identificador: '',
@@ -88,7 +90,7 @@ function Login({ onLogin }) {
 
     try {
       await onLogin(formData.identificador, formData.password)
-      navigate('/')
+      navigate(desde, { replace: true })
     } catch (error) {
       setGeneralError(error.message)
     }

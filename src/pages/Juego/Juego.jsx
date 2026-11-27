@@ -31,7 +31,7 @@ const LUGARES = {
 
 const lista = colores => colores.join(', ')
 
-function Juego({ usuario, salaActual, onSalir }) {
+function Juego({ salaActual, buscandoSala, onSalir }) {
   const navigate = useNavigate()
   const partidaId = salaActual?.partidaId
   const [tablero, setTablero] = useState(null)
@@ -84,8 +84,6 @@ function Juego({ usuario, salaActual, onSalir }) {
     const socket = conectarSocket()
     if (!socket) return undefined
 
-    const unirseAlCanal = () => socket.emit('partida:unirse', partidaId)
-
     const actualizarPartida = async () => {
       if (jugadaEnCurso.current) return
       try {
@@ -95,6 +93,10 @@ function Juego({ usuario, salaActual, onSalir }) {
         // Si falla la actualización por evento, el polling actúa como respaldo
       }
     }
+
+    // Al confirmar la suscripción se pide el estado, por si hubo jugadas mientras el
+    // socket se conectaba
+    const unirseAlCanal = () => socket.emit('partida:unirse', partidaId, actualizarPartida)
 
     unirseAlCanal()
     socket.on('connect', unirseAlCanal)
@@ -112,12 +114,11 @@ function Juego({ usuario, salaActual, onSalir }) {
     navigate('/')
   }, [onSalir, navigate])
 
-  if (!usuario) {
-    return <Navigate to="/login" replace />
-  }
-
+  // Al recargar la página, la partida del usuario se conoce recién cuando App la consulta
   if (!partidaId) {
-    return <Navigate to="/" replace />
+    return buscandoSala
+      ? <section className="juego-cargando"><p>Cargando la partida…</p></section>
+      : <Navigate to="/" replace />
   }
 
   if (errorCarga) {

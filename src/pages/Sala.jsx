@@ -22,16 +22,13 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
 
   const enOtraSala = salaActual !== null && salaActual.id !== salaId
 
+  // Abrir la sala inscribe al usuario como participante (si ya estaba, el servidor
+  // responde la sala sin cambios), y desde ahí queda suscrito a sus actualizaciones
   useEffect(() => {
     async function entrar() {
       try {
-        const respuesta = usuario
-          ? await unirseASala(salaId, codigo)
-          : await obtenerSala(salaId)
-
+        const respuesta = await unirseASala(salaId, codigo)
         setSala({ ...respuesta })
-        if (!usuario) return
-
         setDentro(true)
         if (respuesta.estado === 'en_curso') {
           onIniciar(salaId, respuesta.partida_id)
@@ -46,12 +43,15 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
     if (!enOtraSala) {
       entrar()
     }
-  }, [salaId])
+  }, [salaId, codigo, enOtraSala, onEntrar, onIniciar])
 
-  // Mientras se espera, se vuelve a pedir la sala cada pocos segundos para ver quién
-  // entra, quién está listo y si el dueño ya inició la partida
+  // Mientras se espera, la sala se actualiza en tiempo real por WebSocket: quién entra,
+  // quién está listo y si el dueño ya inició la partida. Pedirla cada pocos segundos
+  // queda como respaldo por si el socket se cae.
   useEffect(() => {
     if (!dentro) return
+
+    let vigente = true
 
     function dejarLaSala(mensaje) {
       setDentro(false)
@@ -59,9 +59,10 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
       setError(mensaje)
     }
 
-    const intervalo = setInterval(async () => {
+    async function refrescarSala() {
       try {
         const actual = await obtenerSala(salaId)
+        if (!vigente) return
         if (!actual.jugadores.some((j) => j.nombre_usuario === usuario.nombre_usuario)) {
           dejarLaSala('Ya no estás en esta sala.')
           return
@@ -71,14 +72,18 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
           onIniciar(salaId, actual.partida_id)
         }
       } catch (e) {
-        if (e.status === 404) {
+        if (vigente && e.status === 404) {
           dejarLaSala('El dueño eliminó la sala.')
         }
       }
-    }, SEGUNDOS_ACTUALIZACION * 1000)
+    }
 
+    const intervalo = setInterval(refrescarSala, SEGUNDOS_ACTUALIZACION * 1000)
+
+    // Cuando el servidor confirma la suscripción al canal se vuelve a pedir la sala, por
+    // si alguien entró o cambió su estado mientras el socket se conectaba
     const socket = conectarSocket()
-    const unirseAlCanal = () => socket?.emit('sala:unirse', salaId)
+    const unirseAlCanal = () => socket?.emit('sala:unirse', salaId, refrescarSala)
 
     function alActualizarSala(datos) {
       if (!datos) return
@@ -117,6 +122,7 @@ function Sala({ usuario, salaActual, onEntrar, onIniciar, onSalir }) {
     }
 
     return () => {
+      vigente = false
       clearInterval(intervalo)
       if (socket) {
         socket.off('connect', unirseAlCanal)

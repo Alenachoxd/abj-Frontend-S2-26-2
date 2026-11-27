@@ -391,9 +391,9 @@ A partir de la **Entrega 4**, las vistas activas de sala de espera (`Sala.jsx`) 
 
 | Dirección | Evento | Carga útil | Descripción |
 |---|---|---|---|
-| Cliente → Servidor | `sala:unirse` | `salaId` | Une el socket al canal `sala_${salaId}` en la sala de espera |
+| Cliente → Servidor | `sala:unirse` | `salaId` (+ ack) | Une el socket al canal `sala_${salaId}` en la sala de espera; el servidor confirma con `{ ok }` |
 | Cliente → Servidor | `sala:salir` | `salaId` | Retira el socket del canal de la sala al salir de la vista |
-| Cliente → Servidor | `partida:unirse` | `partidaId` | Une el socket al canal `partida_${partidaId}` en el tablero |
+| Cliente → Servidor | `partida:unirse` | `partidaId` (+ ack) | Une el socket al canal `partida_${partidaId}` en el tablero; el servidor confirma con `{ ok }` |
 | Cliente → Servidor | `partida:salir` | `partidaId` | Retira el socket del canal de la partida al desmontar la vista |
 | Servidor → Cliente | `sala:actualizada` | Datos actualizados de la sala | Dispara recarga inmediata del estado de la sala (unión, `listo`, abandono) |
 | Servidor → Cliente | `partida:iniciada` | `{ partida_id, ... }` | Redirige al instante a los jugadores de la sala hacia `/juego/:partidaId` |

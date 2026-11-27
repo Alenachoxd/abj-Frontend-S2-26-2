@@ -1,14 +1,14 @@
 // Punto único de acceso a la API de Koa. Todo lo que muestra el juego (usuarios, salas,
 // tablero, partidas y jugadas) se pide por HTTP al backend, que lo guarda en PostgreSQL.
 
+import { obtenerToken, borrarSesion } from './sesion.js'
+
 const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
-// Token de la sesión. El backend lo emite al registrarse o al iniciar sesión, y desde
-// ahí viaja en la cabecera Authorization de cada petición para que el servidor sepa
-// quién la hace. Cerrar sesión lo olvida.
-let tokenSesion = null
-export const obtenerTokenSesion = () => tokenSesion
-export const fijarSesion = usuario => { if (!usuario) tokenSesion = null }
+// Qué hacer cuando el servidor rechaza el token guardado (venció o la cuenta ya no
+// existe). App.jsx lo registra para cerrar la sesión en la interfaz.
+let alVencerSesion = () => {}
+export const registrarAlVencerSesion = funcion => { alVencerSesion = funcion }
 
 // Error con la misma forma que una respuesta 4xx/5xx: { status, error, message }
 export class ErrorApi extends Error {
@@ -19,10 +19,12 @@ export class ErrorApi extends Error {
   }
 }
 
-// Hace la petición al backend y convierte las respuestas de error en ErrorApi
+// Hace la petición al backend con el JWT de la sesión (cabecera Authorization) y
+// convierte las respuestas de error en ErrorApi
 const pedir = async (metodo, ruta, body) => {
   const headers = { 'Content-Type': 'application/json' }
-  if (tokenSesion) headers.Authorization = `Bearer ${tokenSesion}`
+  const token = obtenerToken()
+  if (token) headers.Authorization = `Bearer ${token}`
 
   let respuesta
   try {
@@ -36,6 +38,10 @@ const pedir = async (metodo, ruta, body) => {
   }
 
   const datos = await respuesta.json().catch(() => null)
+  if (respuesta.status === 401 && token) {
+    borrarSesion()
+    alVencerSesion()
+  }
   if (!respuesta.ok) {
     throw new ErrorApi(respuesta.status, datos || { error: 'ERROR_INTERNO', message: 'Error inesperado del servidor.' })
   }
@@ -46,19 +52,12 @@ const segmento = texto => encodeURIComponent(texto)
 
 // --- Usuarios ---
 
-// POST /api/auth/registro
-export const registrarUsuario = async datos => {
-  const { usuario, token } = await pedir('POST', '/auth/registro', datos)
-  tokenSesion = token
-  return usuario
-}
+// POST /api/auth/registro. Devuelve { usuario, token }.
+export const registrarUsuario = datos => pedir('POST', '/auth/registro', datos)
 
-// POST /api/auth/login
-export const iniciarSesion = async (identificador, password) => {
-  const { usuario, token } = await pedir('POST', '/auth/login', { identificador, password })
-  tokenSesion = token
-  return usuario
-}
+// POST /api/auth/login. Devuelve { usuario, token }.
+export const iniciarSesion = (identificador, password) =>
+  pedir('POST', '/auth/login', { identificador, password })
 
 // GET /api/usuarios/{usuario}/sala (en qué sala o partida está el jugador, o null)
 export const obtenerSalaDelUsuario = async nombreUsuario =>
