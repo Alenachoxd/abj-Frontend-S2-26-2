@@ -308,6 +308,7 @@ Cada jugador solo puede retirarse a sí mismo. Sus cartas van al descarte y sus 
 | `401` | `NO_AUTENTICADO` | Falta identificar al usuario en una ruta protegida. |
 | `401` | `CREDENCIALES_INVALIDAS` | Identificador o contraseña incorrectos al iniciar sesión. |
 | `403` | `NO_AUTORIZADO` | Intento de modificar la cuenta, el estado o el jugador de otra persona. |
+| `403` | `CUENTA_SANCIONADA` | La cuenta está suspendida, baneada o dada de baja. La respuesta incluye `sancion: { tipo, hasta, motivo }` y el `message` explica el motivo y hasta cuándo dura. |
 | `403` | `NO_ES_DUENO` | Solo el dueño de la sala puede iniciar, expulsar o eliminar. |
 | `403` | `CODIGO_INVALIDO` | Código de invitación incorrecto para una sala privada. |
 | `403` | `NO_ES_JUGADOR` | El usuario no participa en la partida. |
@@ -401,3 +402,4 @@ A partir de la **Entrega 4**, las vistas activas de sala de espera (`Sala.jsx`) 
 | Servidor → Cliente | `partida:iniciada` | `{ partida_id, ... }` | Redirige al instante a los jugadores de la sala hacia `/juego/:partidaId` |
 | Servidor → Cliente | `partida:actualizada` | Notificación de cambio en partida | Dispara actualización inmediata del `EstadoPartida` tras jugada, abandono, turno vencido o fin de partida |
 | Servidor → Cliente | `salas:actualizadas` | `{}` | Dispara recarga del listado de salas |
+| Servidor → Cliente | `cuenta:sancionada` | `{ sancion, message }` | La cuenta fue sancionada: `App.jsx` cierra la sesión y el login muestra el motivo. El servidor desconecta el socket justo después |

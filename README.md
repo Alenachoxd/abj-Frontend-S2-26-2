@@ -441,6 +441,7 @@ Cada jugador solo puede retirarse a sí mismo. Sus cartas van al descarte y sus 
 | `401` | `NO_AUTENTICADO` | Falta identificar al usuario en una ruta protegida. |
 | `401` | `CREDENCIALES_INVALIDAS` | Identificador o contraseña incorrectos al iniciar sesión. |
 | `403` | `NO_AUTORIZADO` | Intento de modificar la cuenta, el estado o el jugador de otra persona. |
+| `403` | `CUENTA_SANCIONADA` | La cuenta está suspendida, baneada o dada de baja. La respuesta incluye `sancion: { tipo, hasta, motivo }` y el `message` explica el motivo y hasta cuándo dura. |
 | `403` | `NO_ES_DUENO` | Solo el dueño de la sala puede iniciar, expulsar o eliminar. |
 | `403` | `CODIGO_INVALIDO` | Código de invitación incorrecto para una sala privada. |
 | `403` | `NO_ES_JUGADOR` | El usuario no participa en la partida. |
@@ -526,6 +527,7 @@ El cliente establece conexión WebSocket desde `src/services/socket.js` usando `
 | Servidor → Cliente | `partida:iniciada` | `{ partida_id, ... }` | Navega automáticamente a `/juego/:partidaId` al iniciar partida |
 | Servidor → Cliente | `partida:actualizada` | Notificación de estado/turno | Recarga al instante `EstadoPartida` tras jugadas, abandono, turno vencido o fin de partida |
 | Servidor → Cliente | `salas:actualizadas` | `{}` | Recarga el listado de salas (sala creada, llena, iniciada, terminada o eliminada) |
+| Servidor → Cliente | `cuenta:sancionada` | `{ sancion, message }` | La cuenta fue sancionada: `App.jsx` cierra la sesión y el login muestra el motivo. El servidor desconecta el socket justo después |
 
 ---
 
@@ -573,4 +575,10 @@ El cliente establece conexión WebSocket desde `src/services/socket.js` usando `
 - **Rutas protegidas:** `RutaPrivada` protege `/crear-sala`, `/sala/:salaId` y `/juego`.
 - **Tiempo real confiable:** se corrigió un doble `connect()` del socket que cortaba la conexión y perdía eventos (por ejemplo, jugadores entrando a la sala o marcándose listos). Cada suscripción se confirma con un ack, tras el cual se pide el estado actual.
 - **Sin polling:** sala, tablero y listado de salas se actualizan solo por WebSocket; el backend avisa también los turnos vencidos mediante su reloj de turnos.
+
+### 4.5 Cuentas sancionadas (Entrega 5)
+
+- Si una petición responde `403 CUENTA_SANCIONADA`, `src/services/api.js` borra la sesión guardada y `App.jsx` manda al login, que muestra el motivo de la sanción y hasta cuándo dura.
+- La sanción también llega por WebSocket (`cuenta:sancionada`) en el momento en que un moderador la aplica, así que el jugador sale aunque no esté haciendo nada. Si vuelve con una sesión guardada, el servidor rechaza la conexión del socket con el mismo motivo.
+- El aviso vive en el estado de `App.jsx` y no en el de la navegación: así no se pierde cuando `RutaPrivada` también redirige al login.
 - **Declaración de uso de IA actualizada:** documentada en [docs/Declaracion_ia.md](docs/Declaracion_ia.md).

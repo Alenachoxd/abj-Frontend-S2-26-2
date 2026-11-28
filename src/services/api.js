@@ -5,8 +5,9 @@ import { obtenerToken, borrarSesion } from './sesion.js'
 
 const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
 
-// Qué hacer cuando el servidor rechaza el token guardado (venció o la cuenta ya no
-// existe). App.jsx lo registra para cerrar la sesión en la interfaz.
+// Qué hacer cuando el servidor rechaza el token guardado: venció, la cuenta ya no existe
+// o fue sancionada (en ese caso recibe el mensaje con el motivo). App.jsx lo registra
+// para cerrar la sesión en la interfaz.
 let alVencerSesion = () => {}
 export const registrarAlVencerSesion = funcion => { alVencerSesion = funcion }
 
@@ -41,6 +42,10 @@ const pedir = async (metodo, ruta, body) => {
   if (respuesta.status === 401 && token) {
     borrarSesion()
     alVencerSesion()
+  }
+  if (respuesta.status === 403 && datos?.error === 'CUENTA_SANCIONADA' && token) {
+    borrarSesion()
+    alVencerSesion(datos.message)
   }
   if (!respuesta.ok) {
     throw new ErrorApi(respuesta.status, datos || { error: 'ERROR_INTERNO', message: 'Error inesperado del servidor.' })

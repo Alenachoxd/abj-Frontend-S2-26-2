@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import Barra from './components/Barra.jsx'
 import RutaPrivada from './components/RutaPrivada.jsx'
 import Inicio from './pages/Inicio.jsx'
@@ -13,10 +13,11 @@ import BuscarPartida from './pages/BuscarPartida.jsx'
 import Sala from './pages/Sala.jsx'
 import { obtenerSalaDelUsuario, registrarUsuario, iniciarSesion, registrarAlVencerSesion } from './services/api.js'
 import { leerSesion, guardarSesion, borrarSesion } from './services/sesion.js'
-import { desconectarSocket } from './services/socket.js'
+import { conectarSocket, desconectarSocket } from './services/socket.js'
 
 function App() {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
 
   // La sesión guardada en localStorage se recupera al cargar la página
   const [usuarioActivo, setUsuarioActivo] = useState(() => leerSesion()?.usuario ?? null)
@@ -34,12 +35,42 @@ function App() {
     setSalaActual(null)
   }, [])
 
+  // Una cuenta sancionada pierde la sesión y va al login, que muestra el motivo. El aviso
+  // vive acá y no en el estado de la navegación: si estaba en una ruta privada, RutaPrivada
+  // también redirige al login y esa redirección reemplazaría el estado.
+  const [avisoSesion, setAvisoSesion] = useState('')
+
+  const cerrarPorSancion = useCallback((mensaje) => {
+    setAvisoSesion(mensaje || 'Tu cuenta fue sancionada.')
+    olvidarSesion()
+    navigate('/login', { replace: true })
+  }, [olvidarSesion, navigate])
+
   // Si el servidor rechaza el token guardado (venció o la cuenta ya no existe), la
-  // sesión se cierra y las rutas privadas mandan al login
+  // sesión se cierra y las rutas privadas mandan al login. Si la cuenta fue sancionada,
+  // llega el mensaje con el motivo.
   useEffect(() => {
-    registrarAlVencerSesion(olvidarSesion)
+    registrarAlVencerSesion((mensaje) => (mensaje ? cerrarPorSancion(mensaje) : olvidarSesion()))
     return () => registrarAlVencerSesion(() => {})
-  }, [olvidarSesion])
+  }, [olvidarSesion, cerrarPorSancion])
+
+  // La sanción también llega por WebSocket en el momento en que un moderador la aplica,
+  // aunque el usuario no esté haciendo nada. Y si alguien vuelve con una sesión guardada
+  // de una cuenta sancionada, el servidor rechaza la conexión con el mismo motivo.
+  useEffect(() => {
+    if (!usuarioActivo) return undefined
+    const socket = conectarSocket()
+    const alSancionar = ({ message }) => cerrarPorSancion(message)
+    const alRechazar = (error) => {
+      if (error.message === 'CUENTA_SANCIONADA') cerrarPorSancion(error.data?.message)
+    }
+    socket.on('cuenta:sancionada', alSancionar)
+    socket.on('connect_error', alRechazar)
+    return () => {
+      socket.off('cuenta:sancionada', alSancionar)
+      socket.off('connect_error', alRechazar)
+    }
+  }, [usuarioActivo, cerrarPorSancion])
 
   useEffect(() => {
     async function buscarSuSala() {
@@ -65,6 +96,7 @@ function App() {
 
   function abrirSesion({ usuario, token }) {
     guardarSesion(usuario, token)
+    setAvisoSesion('')
     setBuscandoSala(true)
     setUsuarioActivo(usuario)
     return usuario
@@ -105,7 +137,7 @@ function App() {
           <Route path="/" element={suSala || <Inicio usuario={usuarioActivo} />} />
           <Route path="/reglas" element={<Reglas />} />
           <Route path="/nosotros" element={<Nosotros />} />
-          <Route path="/login" element={<Login onLogin={handleLogin} />} />
+          <Route path="/login" element={<Login onLogin={handleLogin} aviso={avisoSesion} />} />
           <Route path="/signup" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/registro" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/buscar-partida" element={suSala || <BuscarPartida usuario={usuarioActivo} />} />

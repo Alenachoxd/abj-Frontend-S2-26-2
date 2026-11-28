@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import styles from './Auth.module.css'
 
-function Login({ onLogin }) {
+// aviso: motivo por el que se cerró la sesión (cuenta sancionada), si lo hay
+function Login({ onLogin, aviso }) {
   const navigate = useNavigate()
   // Página privada que mandó al login, para volver a ella después de entrar
   const desde = useLocation().state?.desde || '/'
@@ -105,9 +106,9 @@ function Login({ onLogin }) {
         </header>
 
         <form className={styles.authForm} onSubmit={handleSubmit} noValidate>
-          {generalError && (
+          {(generalError || aviso) && (
             <span role="alert" className={styles.errorMessage}>
-              {generalError}
+              {generalError || aviso}
             </span>
           )}
 
