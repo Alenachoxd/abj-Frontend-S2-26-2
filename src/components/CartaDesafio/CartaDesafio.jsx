@@ -15,8 +15,7 @@ function CartaDesafio({ desafio, tamano = 'mediana' }) {
     >
       <div className="carta-desafio__cara">
         <span className="carta-desafio__sello">
-          Desafío
-          {tipo}
+          {`Desafío ${tipo}`}
         </span>
         <div className="carta-desafio__ciudades">
           <span className="carta-desafio__ciudad">{ciudadA}</span>

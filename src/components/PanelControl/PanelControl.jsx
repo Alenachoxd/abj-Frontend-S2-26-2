@@ -69,8 +69,7 @@ function PanelControl({
             <span className="termino">Permiso:</span>
             {' '}
             haz clic en una ruta de un rival para comprar un permiso
-            {proximoPermiso ? ` (${proximoPermiso} ${proximoPermiso === 1 ? 'comodín' : 'comodines'})` : ''}
-            .
+            {proximoPermiso ? ` (${proximoPermiso} ${proximoPermiso === 1 ? 'comodín' : 'comodines'}).` : '.'}
           </li>
           <li>
             <span className="termino">Tiempo:</span>

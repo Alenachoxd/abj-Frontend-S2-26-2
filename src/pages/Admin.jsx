@@ -401,8 +401,7 @@ function Admin({ usuario, modo = 'administracion' }) {
                 {partidas.map((p) => (
                   <tr key={p.partida_id}>
                     <td>
-                      Partida
-                      {p.partida_id}
+                      {`Partida ${p.partida_id}`}
                       {p.nombre_sala ? ` (${p.nombre_sala})` : ''}
                     </td>
                     <td>

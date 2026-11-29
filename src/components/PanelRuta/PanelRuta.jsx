@@ -177,10 +177,7 @@ function PanelRuta({
                 {' '}
                 {costoPermiso === 1 ? 'comodín' : 'comodines'}
               </span>
-              ; tienes
-              {' '}
-              {cartasComodin}
-              .
+              {`; tienes ${cartasComodin}.`}
             </p>
             <div className="panel-ruta__acciones">
               <button
@@ -240,12 +237,7 @@ function PanelRuta({
         {faltanCartas && <p className="panel-ruta__aviso">No tienes suficientes cartas para este pago.</p>}
         {faltanCarreteras && (
         <p className="panel-ruta__aviso">
-          Te quedan
-          {yo.carreteras_restantes}
-          {' '}
-          carreteras y esta ruta necesita
-          {ruta.longitud}
-          .
+          {`Te quedan ${yo.carreteras_restantes} carreteras y esta ruta necesita ${ruta.longitud}.`}
         </p>
         )}
         <div className="panel-ruta__acciones">

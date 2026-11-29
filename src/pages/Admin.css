@@ -202,20 +202,17 @@
   border: 1px solid currentColor;
 }
 
-/* El resultado aparece fijo arriba, para verlo aunque estés a mitad de la tabla */
+/* El resultado queda fijo abajo, para verlo sin tapar el contenido del panel */
 .admin__aviso--exito {
   position: fixed;
-  top: 5rem;
+  bottom: 1.5rem;
   left: 50%;
   z-index: 60;
   transform: translateX(-50%);
   margin: 0;
+  color: #1b7f3b;
   background-color: var(--caja);
   box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
-}
-
-.admin__aviso--exito {
-  color: #1b7f3b;
 }
 
 .admin__aviso--error {

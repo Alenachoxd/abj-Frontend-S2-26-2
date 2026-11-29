@@ -46,8 +46,7 @@ function MesaCartas({
             {[0, 1, 2].map((i) => <CartaReverso key={i} tipo="carretera" tamano="mini" />)}
           </span>
           <span className="mesa-cartas__accion">
-            Robar
-            {cartasPorRobo}
+            {`Robar ${cartasPorRobo}`}
           </span>
         </button>
       </div>

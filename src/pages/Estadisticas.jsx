@@ -145,10 +145,7 @@ function Estadisticas({ usuario }) {
             <span className="kpi__etiqueta">Jugadores activos</span>
             <strong className="kpi__valor">{resumen.jugadores_activos}</strong>
             <span className="kpi__detalle">
-              de
-              {resumen.total_usuarios}
-              {' '}
-              cuentas registradas
+              {`de ${resumen.total_usuarios} cuentas registradas`}
             </span>
           </article>
 

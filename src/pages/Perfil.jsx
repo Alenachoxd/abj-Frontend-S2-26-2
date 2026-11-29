@@ -106,8 +106,7 @@ function Perfil({ usuario }) {
                 {partidas.map((p) => (
                   <tr key={p.partida_id}>
                     <td>
-                      Partida
-                      {p.partida_id}
+                      {`Partida ${p.partida_id}`}
                       {p.nombre_sala ? ` (${p.nombre_sala})` : ''}
                     </td>
                     <td>
@@ -150,8 +149,7 @@ function Perfil({ usuario }) {
             {bitacora.entradas.map((e) => (
               <li key={e.jugada_id} className={`perfil__accion perfil__accion--${e.tipo_accion}`}>
                 <span className="perfil__partida">
-                  Partida
-                  {e.partida_id}
+                  {`Partida ${e.partida_id}`}
                 </span>
                 <span className="perfil__turno">
                   T
