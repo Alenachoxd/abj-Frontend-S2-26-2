@@ -3,7 +3,7 @@
 
 import { obtenerToken, borrarSesion } from './sesion.js'
 
-const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api'
+const URL_API = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '')
 
 // Qué hacer cuando el servidor rechaza el token guardado: venció, la cuenta ya no existe
 // o fue sancionada (en ese caso recibe el mensaje con el motivo). App.jsx lo registra
