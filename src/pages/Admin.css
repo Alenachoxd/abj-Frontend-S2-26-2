@@ -1,0 +1,277 @@
+/* Panel de moderación: cifras del sistema, cuentas, partidas y bitácora de moderación */
+.admin h1 {
+  margin-bottom: 1.5rem;
+}
+
+.admin h2 {
+  margin-top: 2.5rem;
+}
+
+.admin__vacio {
+  margin: 1rem 0;
+  opacity: 0.75;
+}
+
+.admin__cifras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin__cifras li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 7rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+}
+
+.admin__cifras strong {
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.admin__cifras span {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+/* Cada tabla se desplaza dentro de su caja, para que la página no crezca sin control */
+.admin__caja {
+  max-height: 22rem;
+  overflow: auto;
+}
+
+.tabla-admin {
+  min-width: 38rem;
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+}
+
+.admin .tabla-admin thead th {
+  position: sticky;
+  top: 0;
+  background-color: var(--fondo);
+}
+
+.tabla-admin th,
+.tabla-admin td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--borde);
+}
+
+.etiqueta-rol,
+.etiqueta-estado {
+  padding: 0.15rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+
+.etiqueta-rol--jugador {
+  color: var(--gris);
+}
+
+.etiqueta-rol--moderador {
+  color: var(--naranja);
+}
+
+.etiqueta-rol--administrador {
+  color: #2f9ed1;
+}
+
+.etiqueta-estado--activa,
+.etiqueta-estado--finalizada {
+  color: #1b7f3b;
+}
+
+.etiqueta-estado--suspension,
+.etiqueta-estado--en_curso {
+  color: #b06a00;
+}
+
+.etiqueta-estado--baneo,
+.etiqueta-estado--baja,
+.etiqueta-estado--cancelada {
+  color: #a32b2b;
+}
+
+.etiqueta-estado--abandonada {
+  color: var(--gris);
+}
+
+.admin__acciones {
+  max-height: 20rem;
+  overflow-y: auto;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin__accion {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.admin__fecha,
+.admin__tipo {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.admin__tipo {
+  min-width: 6rem;
+}
+
+/* Confirmación de una acción: ventana centrada sobre el panel difuminado */
+.admin__fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background-color: rgba(5, 7, 10, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.admin__confirmacion {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: min(34rem, 100%);
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--naranja);
+  border-radius: 0.5rem;
+  background-color: var(--caja);
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.5);
+}
+
+.admin__confirmacion-titulo {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.admin__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 36rem;
+  font-size: 0.9rem;
+}
+
+.admin__campo input,
+.admin__campo select,
+.admin__campo textarea {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.35rem;
+  background-color: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+}
+
+.admin__campo input {
+  max-width: 8rem;
+}
+
+.admin__botones {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.admin__aviso {
+  margin: 1rem 0;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.35rem;
+  border: 1px solid currentColor;
+}
+
+/* El resultado aparece fijo arriba, para verlo aunque estés a mitad de la tabla */
+.admin__aviso--exito {
+  position: fixed;
+  top: 5rem;
+  left: 50%;
+  z-index: 60;
+  transform: translateX(-50%);
+  margin: 0;
+  background-color: var(--caja);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+}
+
+.admin__aviso--exito {
+  color: #1b7f3b;
+}
+
+.admin__aviso--error {
+  color: var(--rojo);
+}
+
+/* Botones chicos dentro de las filas de la tabla */
+.admin__acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.boton-mini {
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.35rem;
+  background-color: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.boton-mini:hover {
+  border-color: var(--naranja);
+  color: var(--naranja);
+}
+
+.boton-mini--rojo:hover {
+  border-color: var(--rojo);
+  color: var(--rojo);
+}
+
+.admin__sin-acciones {
+  opacity: 0.4;
+}
+
+/* Dar de baja no se deshace: el botón va en rojo desde el principio */
+.boton-mini--peligro {
+  border-color: var(--rojo);
+  color: var(--rojo);
+}
+
+.boton-mini--peligro:hover {
+  border-color: var(--rojo);
+  color: var(--texto);
+  background-color: var(--rojo);
+}
+
+.admin__advertencia {
+  margin: 0;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--rojo);
+  border-radius: 0.35rem;
+  color: var(--rojo);
+  font-size: 0.9rem;
+}
+

@@ -58,8 +58,7 @@ function Perfil({ usuario }) {
   return (
     <div className="perfil">
       <h1>
-        Perfil de
-        {usuario.nombre_usuario}
+        {`Perfil de ${usuario.nombre_usuario}`}
       </h1>
 
       <section aria-label="Resumen de partidas">

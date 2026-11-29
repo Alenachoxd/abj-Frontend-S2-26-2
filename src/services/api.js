@@ -131,3 +131,32 @@ export const obtenerBitacora = (usuarioId) => pedir('GET', `/usuarios/${usuarioI
 
 // GET /api/estadisticas/global: métricas de la comunidad, leaderboard Top 10 y distribución
 export const obtenerEstadisticasGlobales = () => pedir('GET', '/estadisticas/global');
+
+// --- Administración y moderación ---
+
+// GET /api/admin/resumen: cifras del sistema (solo moderadores y administradores)
+export const obtenerResumenAdmin = () => pedir('GET', '/admin/resumen');
+
+// GET /api/admin/usuarios: cuentas registradas con su rol y su sanción vigente
+export const listarUsuariosAdmin = () => pedir('GET', '/admin/usuarios');
+
+// GET /api/admin/partidas: partidas del sistema, en curso y terminadas
+export const listarPartidasAdmin = () => pedir('GET', '/admin/partidas');
+
+// GET /api/admin/moderacion: últimas acciones registradas por la moderación
+export const listarAccionesModeracion = () => pedir('GET', '/admin/moderacion');
+
+// POST /api/admin/usuarios/{id}/sancion con { tipo: "suspension" | "baneo", horas?, motivo }
+export const sancionarUsuario = (usuarioId, datos) => pedir('POST', `/admin/usuarios/${usuarioId}/sancion`, datos);
+
+// DELETE /api/admin/usuarios/{id}/sancion con { motivo }
+export const levantarSancionUsuario = (usuarioId, motivo) => pedir('DELETE', `/admin/usuarios/${usuarioId}/sancion`, { motivo });
+
+// PATCH /api/admin/usuarios/{id}/rol con { rol, motivo } (solo administradores)
+export const cambiarRolUsuario = (usuarioId, rol, motivo) => pedir('PATCH', `/admin/usuarios/${usuarioId}/rol`, { rol, motivo });
+
+// DELETE /api/admin/usuarios/{id} con { motivo } (solo administradores)
+export const darDeBajaUsuario = (usuarioId, motivo) => pedir('DELETE', `/admin/usuarios/${usuarioId}`, { motivo });
+
+// PATCH /api/admin/partidas/{id} con { estado: "cancelada", motivo }
+export const cancelarPartidaAdmin = (partidaId, motivo) => pedir('PATCH', `/admin/partidas/${partidaId}`, { estado: 'cancelada', motivo });

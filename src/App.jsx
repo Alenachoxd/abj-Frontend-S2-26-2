@@ -4,6 +4,8 @@ import {
 } from 'react-router-dom';
 import Barra from './components/Barra.jsx';
 import RutaPrivada from './components/RutaPrivada.jsx';
+import RutaAdministrador from './components/RutaAdministrador.jsx';
+import RutaModerador from './components/RutaModerador.jsx';
 import Inicio from './pages/Inicio.jsx';
 import Reglas from './pages/Reglas.jsx';
 import Nosotros from './pages/Nosotros.jsx';
@@ -15,6 +17,7 @@ import BuscarPartida from './pages/BuscarPartida.jsx';
 import Sala from './pages/Sala.jsx';
 import Perfil from './pages/Perfil.jsx';
 import Estadisticas from './pages/Estadisticas.jsx';
+import Admin from './pages/Admin.jsx';
 import {
   obtenerSalaDelUsuario, registrarUsuario, iniciarSesion, registrarAlVencerSesion,
 } from './services/api.js';
@@ -148,6 +151,22 @@ function App() {
           <Route path="/registro" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/buscar-partida" element={suSala || <BuscarPartida usuario={usuarioActivo} />} />
           <Route path="/estadisticas" element={<Estadisticas usuario={usuarioActivo} />} />
+          <Route
+            path="/admin"
+            element={(
+              <RutaAdministrador usuario={usuarioActivo}>
+                <Admin usuario={usuarioActivo} modo="administracion" />
+              </RutaAdministrador>
+            )}
+          />
+          <Route
+            path="/moderacion"
+            element={(
+              <RutaModerador usuario={usuarioActivo}>
+                <Admin usuario={usuarioActivo} modo="moderacion" />
+              </RutaModerador>
+            )}
+          />
           <Route
             path="/perfil"
             element={(

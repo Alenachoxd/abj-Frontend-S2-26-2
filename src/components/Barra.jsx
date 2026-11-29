@@ -63,10 +63,14 @@ function Barra({ usuarioActivo, usuario, onCerrarSesion }) {
 
         {sesion ? (
           <div className="sesion">
+            {sesion.rol === 'administrador' && (
+              <Link to="/admin" className="boton boton-contorno">Panel admin</Link>
+            )}
+            {sesion.rol === 'moderador' && (
+              <Link to="/moderacion" className="boton boton-contorno">Panel moderación</Link>
+            )}
             <Link to="/perfil" className="saludo">
-              ¡Hola,
-              {sesion.nombre_usuario}
-              !
+              {`¡Hola, ${sesion.nombre_usuario}!`}
             </Link>
             <button type="button" className="boton boton-rojo" onClick={onCerrarSesion}>
               Cerrar sesión
