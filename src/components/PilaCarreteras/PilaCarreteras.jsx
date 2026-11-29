@@ -1,16 +1,18 @@
-import pilaVerde from '../../assets/pilas/pila-verde.png'
-import pilaNegro from '../../assets/pilas/pila-negro.png'
-import pilaAzul from '../../assets/pilas/pila-azul.png'
-import pilaRojo from '../../assets/pilas/pila-rojo.png'
-import pilaAmarillo from '../../assets/pilas/pila-amarillo.png'
-import pilaGenerica from '../../assets/pilas/pila-carreteras.png'
-import './PilaCarreteras.css'
+import pilaVerde from '../../assets/pilas/pila-verde.png';
+import pilaNegro from '../../assets/pilas/pila-negro.png';
+import pilaAzul from '../../assets/pilas/pila-azul.png';
+import pilaRojo from '../../assets/pilas/pila-rojo.png';
+import pilaAmarillo from '../../assets/pilas/pila-amarillo.png';
+import pilaGenerica from '../../assets/pilas/pila-carreteras.png';
+import './PilaCarreteras.css';
 
-const IMAGENES = { verde: pilaVerde, negro: pilaNegro, azul: pilaAzul, rojo: pilaRojo, amarillo: pilaAmarillo }
+const IMAGENES = {
+  verde: pilaVerde, negro: pilaNegro, azul: pilaAzul, rojo: pilaRojo, amarillo: pilaAmarillo,
+};
 
 // Pila de fichas de carretera de un jugador con la cantidad que le queda
 function PilaCarreteras({ colorJugador, cantidad, tamano = 'chica' }) {
-  const imagen = IMAGENES[colorJugador] ?? pilaGenerica
+  const imagen = IMAGENES[colorJugador] ?? pilaGenerica;
 
   return (
     <figure className={`pila-carreteras pila-carreteras--${tamano}`}>
@@ -19,7 +21,7 @@ function PilaCarreteras({ colorJugador, cantidad, tamano = 'chica' }) {
         {cantidad}
       </figcaption>
     </figure>
-  )
+  );
 }
 
-export default PilaCarreteras
+export default PilaCarreteras;

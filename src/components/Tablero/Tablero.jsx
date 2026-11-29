@@ -1,60 +1,66 @@
-import { useMemo } from 'react'
-import { calcularGeometria, ESCALA_X } from './geometriaRutas.js'
+import { useMemo } from 'react';
+import { calcularGeometria, ESCALA_X } from './geometriaRutas.js';
 import {
   TIERRA, AGUAS_INTERIORES, GRILLA, CASILLAS_PUNTAJE,
-  MAPA_ANCHO, MAPA_ALTO, MAPA_ESCALA
-} from './mapaBase.js'
-import FichaCarretera, { DefinicionesFicha } from '../FichaCarretera/FichaCarretera.jsx'
-import './Tablero.css'
+  MAPA_ANCHO, MAPA_ALTO, MAPA_ESCALA,
+} from './mapaBase.js';
+import FichaCarretera, { DefinicionesFicha } from '../FichaCarretera/FichaCarretera.jsx';
+import './Tablero.css';
 
 // Tablero del juego. Recibe la configuración fija del mapa (GET /api/tablero) y el
 // EstadoPartida (GET /api/partidas/{id}) definidos en el protocolo del README.
 function Tablero({
-  tablero, estado, rutaSeleccionadaId = null, onSeleccionarRuta, ciudadesResaltadas = [], mostrarGrilla = true
+  tablero,
+  estado,
+  rutaSeleccionadaId = null,
+  onSeleccionarRuta,
+  ciudadesResaltadas = [],
+  mostrarGrilla = true,
 }) {
-  const geometria = useMemo(() => calcularGeometria(tablero), [tablero])
+  const geometria = useMemo(() => calcularGeometria(tablero), [tablero]);
 
   const ciudadesPorId = useMemo(
-    () => Object.fromEntries(tablero.ciudades.map(c => [c.id, c])),
-    [tablero]
-  )
+    () => Object.fromEntries(tablero.ciudades.map((c) => [c.id, c])),
+    [tablero],
+  );
   const rutasPorId = useMemo(
-    () => Object.fromEntries(tablero.rutas.map(r => [r.id, r])),
-    [tablero]
-  )
+    () => Object.fromEntries(tablero.rutas.map((r) => [r.id, r])),
+    [tablero],
+  );
 
-  const jugadores = estado?.jugadores ?? []
-  const jugadorEnTurno = estado?.turno?.jugador_id ?? null
-  const jugadoresPorId = Object.fromEntries(jugadores.map(j => [j.jugador_id, j]))
+  const jugadores = estado?.jugadores ?? [];
+  const jugadorEnTurno = estado?.turno?.jugador_id ?? null;
+  const jugadoresPorId = Object.fromEntries(jugadores.map((j) => [j.jugador_id, j]));
 
   const duenoDeRuta = Object.fromEntries(
-    (estado?.rutas_reclamadas ?? []).map(r => [r.ruta_id, jugadoresPorId[r.jugador_id]])
-  )
-  const permisosDeRuta = {}
-  for (const p of estado?.permisos_circulacion ?? []) {
-    const jugador = jugadoresPorId[p.jugador_id]
-    if (!jugador) continue
-    ;(permisosDeRuta[p.ruta_id] ??= []).push(jugador)
-  }
+    (estado?.rutas_reclamadas ?? []).map((r) => [r.ruta_id, jugadoresPorId[r.jugador_id]]),
+  );
+  const permisosDeRuta = {};
+  (estado?.permisos_circulacion ?? []).forEach((p) => {
+    const jugador = jugadoresPorId[p.jugador_id];
+    if (jugador) {
+      permisosDeRuta[p.ruta_id] = [...(permisosDeRuta[p.ruta_id] ?? []), jugador];
+    }
+  });
 
-  const seleccionar = rutaId => {
-    if (onSeleccionarRuta) onSeleccionarRuta(rutaId === rutaSeleccionadaId ? null : rutaId)
-  }
+  const seleccionar = (rutaId) => {
+    if (onSeleccionarRuta) onSeleccionarRuta(rutaId === rutaSeleccionadaId ? null : rutaId);
+  };
 
-  const descripcionRuta = ruta => {
-    const a = ciudadesPorId[ruta.ciudad_a_id].nombre
-    const b = ciudadesPorId[ruta.ciudad_b_id].nombre
-    const dueno = duenoDeRuta[ruta.id]
-    const tipo = ruta.es_puente ? 'puente' : 'ruta'
-    const estadoRuta = dueno ? `construida por ${dueno.nombre_usuario}` : 'disponible'
-    const permisos = permisosDeRuta[ruta.id] ?? []
+  const descripcionRuta = (ruta) => {
+    const a = ciudadesPorId[ruta.ciudad_a_id].nombre;
+    const b = ciudadesPorId[ruta.ciudad_b_id].nombre;
+    const dueno = duenoDeRuta[ruta.id];
+    const tipo = ruta.es_puente ? 'puente' : 'ruta';
+    const estadoRuta = dueno ? `construida por ${dueno.nombre_usuario}` : 'disponible';
+    const permisos = permisosDeRuta[ruta.id] ?? [];
     const conPermiso = permisos.length
-      ? `; permiso de circulación de ${permisos.map(j => j.nombre_usuario).join(', ')}`
-      : ''
-    return `${a} – ${b}: ${tipo} ${ruta.color} de ${ruta.longitud}, ${estadoRuta}${conPermiso}`
-  }
+      ? `; permiso de circulación de ${permisos.map((j) => j.nombre_usuario).join(', ')}`
+      : '';
+    return `${a} – ${b}: ${tipo} ${ruta.color} de ${ruta.longitud}, ${estadoRuta}${conPermiso}`;
+  };
 
-  const puentes = geometria.rutas.filter(r => r.puente)
+  const puentes = geometria.rutas.filter((r) => r.puente);
 
   return (
     <figure className="tablero">
@@ -89,7 +95,7 @@ function Tablero({
 
         {/* Casillas numeradas del borde (los puntajes se mantienen ocultos hasta el final) */}
         <g className="tablero__marcador">
-          {CASILLAS_PUNTAJE.map(c => (
+          {CASILLAS_PUNTAJE.map((c) => (
             <g
               key={c.numero}
               className={c.destacada ? 'tablero__puntaje tablero__puntaje--destacada' : 'tablero__puntaje'}
@@ -107,37 +113,47 @@ function Tablero({
             <rect className="tablero__mar" x="0" y="0" width={MAPA_ANCHO} height={MAPA_ALTO} />
 
             <g transform={`scale(${ESCALA_X} 1)`}>
-              {TIERRA.map((d, i) => <path key={i} className="tablero__tierra" d={d} />)}
-              {AGUAS_INTERIORES.map((d, i) => <path key={i} className="tablero__agua-interior" d={d} />)}
+              {TIERRA.map((d) => <path key={d} className="tablero__tierra" d={d} />)}
+              {AGUAS_INTERIORES.map((d) => (
+                <path key={d} className="tablero__agua-interior" d={d} />
+              ))}
             </g>
 
             {mostrarGrilla && (
               <g className="tablero__grilla">
-                {GRILLA.map((l, i) => <line key={i} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />)}
+                {GRILLA.map((l) => (
+                  <line
+                    key={`${l.x1}-${l.y1}-${l.x2}-${l.y2}`}
+                    x1={l.x1}
+                    y1={l.y1}
+                    x2={l.x2}
+                    y2={l.y2}
+                  />
+                ))}
               </g>
             )}
 
             {/* Puentes: sombra, tablero, barandas y pilares */}
-            {puentes.map(r => <path key={r.id} className="tablero__puente-sombra" d={r.puente.tablero} />)}
-            {puentes.map(r => <path key={r.id} className="tablero__puente-tablero" d={r.puente.tablero} />)}
-            {puentes.map(r => r.puente.barandas.map((d, i) => (
-              <path key={`${r.id}-${i}`} className="tablero__puente-baranda" d={d} />
+            {puentes.map((r) => <path key={r.id} className="tablero__puente-sombra" d={r.puente.tablero} />)}
+            {puentes.map((r) => <path key={r.id} className="tablero__puente-tablero" d={r.puente.tablero} />)}
+            {puentes.map((r) => r.puente.barandas.map((d) => (
+              <path key={`${r.id}-b-${d}`} className="tablero__puente-baranda" d={d} />
             )))}
-            {puentes.map(r => r.puente.pilares.map((p, i) => (
-              <g key={`${r.id}-${i}`} transform={`translate(${p.x} ${p.y}) rotate(${p.a})`}>
+            {puentes.map((r) => r.puente.pilares.map((p) => (
+              <g key={`${r.id}-p-${p.x}-${p.y}`} transform={`translate(${p.x} ${p.y}) rotate(${p.a})`}>
                 <rect className="tablero__puente-pilar" x="-6" y="-31" width="12" height="62" />
               </g>
             )))}
 
             {/* Rutas: cada una agrupa sus casillas y es seleccionable */}
-            {geometria.rutas.map(r => {
-              const ruta = rutasPorId[r.id]
-              const dueno = duenoDeRuta[r.id]
-              const clases = ['tablero__ruta', `tablero__ruta--${r.color}`]
-              if (r.esPuente) clases.push('tablero__ruta--puente')
-              if (dueno) clases.push('tablero__ruta--reclamada')
-              if (dueno && dueno.jugador_id === jugadorEnTurno) clases.push('tablero__ruta--del-turno')
-              if (r.id === rutaSeleccionadaId) clases.push('tablero__ruta--seleccionada')
+            {geometria.rutas.map((r) => {
+              const ruta = rutasPorId[r.id];
+              const dueno = duenoDeRuta[r.id];
+              const clases = ['tablero__ruta', `tablero__ruta--${r.color}`];
+              if (r.esPuente) clases.push('tablero__ruta--puente');
+              if (dueno) clases.push('tablero__ruta--reclamada');
+              if (dueno && dueno.jugador_id === jugadorEnTurno) clases.push('tablero__ruta--del-turno');
+              if (r.id === rutaSeleccionadaId) clases.push('tablero__ruta--seleccionada');
               return (
                 <g
                   key={r.id}
@@ -147,13 +163,13 @@ function Tablero({
                   aria-pressed={r.id === rutaSeleccionadaId}
                   aria-label={descripcionRuta(ruta)}
                   onClick={() => seleccionar(r.id)}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); seleccionar(r.id) }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); seleccionar(r.id); }
                   }}
                 >
                   <title>{descripcionRuta(ruta)}</title>
-                  {r.casillas.map((s, i) => (
-                    <g key={i} transform={`translate(${s.x} ${s.y}) rotate(${s.a})`}>
+                  {r.casillas.map((s) => (
+                    <g key={`${r.id}-c-${s.x}-${s.y}`} transform={`translate(${s.x} ${s.y}) rotate(${s.a})`}>
                       <rect className="tablero__casilla" x="-31" y="-12" width="62" height="24" rx="4" />
                       <rect className="tablero__casilla-interior" x="-24" y="-6" width="48" height="12" rx="2" />
                       {dueno && (
@@ -162,25 +178,25 @@ function Tablero({
                     </g>
                   ))}
                 </g>
-              )
+              );
             })}
 
             {/* Insignias de permiso, en una capa encima de todas las rutas */}
             <g className="tablero__permisos">
-              {geometria.rutas.filter(r => permisosDeRuta[r.id]).map(r => {
-                const centro = r.casillas[Math.floor(r.casillas.length / 2)]
+              {geometria.rutas.filter((r) => permisosDeRuta[r.id]).map((r) => {
+                const centro = r.casillas[Math.floor(r.casillas.length / 2)];
                 return permisosDeRuta[r.id].map((j, i) => (
                   <g key={`${r.id}-${j.jugador_id}`} className="tablero__permiso" transform={`translate(${centro.x + i * 50} ${centro.y - 46})`}>
                     <line className={`tablero__permiso-guia trazo-jugador--${j.color_jugador}`} x1={-i * 50} y1="46" x2="0" y2="0" />
                     <circle className={`tablero__permiso-insignia relleno-jugador--${j.color_jugador}`} r="24" />
                     <text className="tablero__permiso-letra" y="10">P</text>
                   </g>
-                ))
+                ));
               })}
             </g>
 
             {/* Ciudades */}
-            {geometria.nodos.map(n => (
+            {geometria.nodos.map((n) => (
               <g key={n.id} className={ciudadesResaltadas.includes(n.id) ? 'tablero__ciudad tablero__ciudad--resaltada' : 'tablero__ciudad'}>
                 {ciudadesResaltadas.includes(n.id) && (
                   <circle className="tablero__ciudad-halo" cx={n.x} cy={n.y} r="34" />
@@ -191,7 +207,7 @@ function Tablero({
             ))}
 
             <g className="tablero__etiquetas">
-              {tablero.ciudades.map(c => (
+              {tablero.ciudades.map((c) => (
                 <text key={c.id} className={`tablero__etiqueta tablero__etiqueta--${c.etiqueta.alineacion}`} x={c.etiqueta.x} y={c.etiqueta.y}>
                   {c.nombre}
                 </text>
@@ -206,7 +222,7 @@ function Tablero({
               <text className="tablero__leyenda-cabecera" x="852" y="146">CARRETERAS</text>
               <text className="tablero__leyenda-cabecera tablero__etiqueta--end" x="1278" y="146">PUNTOS</text>
               {Object.entries(tablero.puntos_por_longitud).map(([longitud, puntos], fila) => {
-                const y = 182 + fila * 28
+                const y = 182 + fila * 28;
                 return (
                   <g key={longitud} className="tablero__leyenda-fila">
                     <text x="852" y={y}>{longitud}</text>
@@ -215,7 +231,7 @@ function Tablero({
                     ))}
                     <text className="tablero__etiqueta--end" x="1278" y={y}>{puntos}</text>
                   </g>
-                )
+                );
               })}
             </g>
 
@@ -224,7 +240,7 @@ function Tablero({
         </g>
       </svg>
     </figure>
-  )
+  );
 }
 
-export default Tablero
+export default Tablero;

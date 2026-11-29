@@ -1,30 +1,30 @@
-import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
-import './Barra.css'
+import { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import './Barra.css';
 
 function Barra({ usuarioActivo, usuario, onCerrarSesion }) {
-  const sesion = usuarioActivo || usuario
-  const [menuAbierto, setMenuAbierto] = useState(false)
-  const marca = useRef(null)
+  const sesion = usuarioActivo || usuario;
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const marca = useRef(null);
 
   // Mientras está abierto, se cierra con un clic fuera de él o con la tecla Escape
   useEffect(() => {
-    if (!menuAbierto) return
+    if (!menuAbierto) return undefined;
 
     function clicAfuera(evento) {
-      if (marca.current && !marca.current.contains(evento.target)) setMenuAbierto(false)
+      if (marca.current && !marca.current.contains(evento.target)) setMenuAbierto(false);
     }
     function teclaEscape(evento) {
-      if (evento.key === 'Escape') setMenuAbierto(false)
+      if (evento.key === 'Escape') setMenuAbierto(false);
     }
 
-    document.addEventListener('mousedown', clicAfuera)
-    document.addEventListener('keydown', teclaEscape)
+    document.addEventListener('mousedown', clicAfuera);
+    document.addEventListener('keydown', teclaEscape);
     return () => {
-      document.removeEventListener('mousedown', clicAfuera)
-      document.removeEventListener('keydown', teclaEscape)
-    }
-  }, [menuAbierto])
+      document.removeEventListener('mousedown', clicAfuera);
+      document.removeEventListener('keydown', teclaEscape);
+    };
+  }, [menuAbierto]);
 
   return (
     <header>
@@ -38,17 +38,19 @@ function Barra({ usuarioActivo, usuario, onCerrarSesion }) {
             onClick={() => setMenuAbierto(!menuAbierto)}
           >
             <img src="/logo.png" alt="Logo de Conecta Europa" className="logo-icono" />
-            Conecta <span className="logo-naranja">Europa</span>
+            Conecta
+            {' '}
+            <span className="logo-naranja">Europa</span>
             <span className={menuAbierto ? 'logo-flecha logo-flecha--abierta' : 'logo-flecha'} aria-hidden="true">▾</span>
           </button>
 
           {menuAbierto && (
             // Elegir una opción navega a otra página y cierra el menú
-            <ul id="menu-principal" className="menu-desplegable" onClick={() => setMenuAbierto(false)}>
-              <li><Link to="/">Inicio</Link></li>
-              <li><Link to="/reglas">Cómo se juega</Link></li>
-              <li><Link to="/estadisticas">Estadísticas</Link></li>
-              <li><Link to="/nosotros">Nosotros</Link></li>
+            <ul id="menu-principal" className="menu-desplegable">
+              <li><Link to="/" onClick={() => setMenuAbierto(false)}>Inicio</Link></li>
+              <li><Link to="/reglas" onClick={() => setMenuAbierto(false)}>Cómo se juega</Link></li>
+              <li><Link to="/estadisticas" onClick={() => setMenuAbierto(false)}>Estadísticas</Link></li>
+              <li><Link to="/nosotros" onClick={() => setMenuAbierto(false)}>Nosotros</Link></li>
             </ul>
           )}
         </div>
@@ -61,7 +63,11 @@ function Barra({ usuarioActivo, usuario, onCerrarSesion }) {
 
         {sesion ? (
           <div className="sesion">
-            <Link to="/perfil" className="saludo">¡Hola, {sesion.nombre_usuario}!</Link>
+            <Link to="/perfil" className="saludo">
+              ¡Hola,
+              {sesion.nombre_usuario}
+              !
+            </Link>
             <button type="button" className="boton boton-rojo" onClick={onCerrarSesion}>
               Cerrar sesión
             </button>
@@ -76,7 +82,7 @@ function Barra({ usuarioActivo, usuario, onCerrarSesion }) {
         )}
       </nav>
     </header>
-  )
+  );
 }
 
-export default Barra
+export default Barra;

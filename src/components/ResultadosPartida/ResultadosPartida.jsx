@@ -1,19 +1,19 @@
-import CartaDesafio from '../CartaDesafio/CartaDesafio.jsx'
-import './ResultadosPartida.css'
+import CartaDesafio from '../CartaDesafio/CartaDesafio.jsx';
+import './ResultadosPartida.css';
 
 const CONCEPTOS = [
   ['rutas', 'Rutas'],
   ['desafios_completados', 'Desafíos cumplidos'],
   ['desafios_fallidos', 'Desafíos fallidos'],
   ['ruta_mas_larga', 'Ruta más larga'],
-  ['permisos_no_usados', 'Permisos sin usar']
-]
+  ['permisos_no_usados', 'Permisos sin usar'],
+];
 
 // Pantalla de fin de partida: ranking, desglose de puntos y desafíos revelados
 function ResultadosPartida({ estado, onVolver }) {
-  const miId = estado.privado.jugador_id
-  const ranking = [...estado.jugadores].sort((a, b) => a.posicion - b.posicion)
-  const ganador = ranking[0]
+  const miId = estado.privado.jugador_id;
+  const ranking = [...estado.jugadores].sort((a, b) => a.posicion - b.posicion);
+  const ganador = ranking[0];
 
   return (
     <section className="resultados" aria-label="Resultados de la partida">
@@ -34,7 +34,7 @@ function ResultadosPartida({ estado, onVolver }) {
             </tr>
           </thead>
           <tbody>
-            {ranking.map(j => (
+            {ranking.map((j) => (
               <tr key={j.jugador_id} className={j.jugador_id === miId ? 'resultados__fila--propia' : undefined}>
                 <td>{j.posicion}</td>
                 <th scope="row">
@@ -52,11 +52,17 @@ function ResultadosPartida({ estado, onVolver }) {
       </div>
 
       <div className="resultados__desafios">
-        {ranking.map(j => (
+        {ranking.map((j) => (
           <article key={j.jugador_id} className="resultados__jugador">
-            <h3>{j.nombre_usuario} · ruta más larga: {j.longitud_ruta_mas_larga}</h3>
+            <h3>
+              {j.nombre_usuario}
+              {' '}
+              · ruta más larga:
+              {' '}
+              {j.longitud_ruta_mas_larga}
+            </h3>
             <ul>
-              {j.desafios.map(d => (
+              {j.desafios.map((d) => (
                 <li key={d.desafio_id}><CartaDesafio desafio={d} tamano="chica" /></li>
               ))}
             </ul>
@@ -64,7 +70,7 @@ function ResultadosPartida({ estado, onVolver }) {
         ))}
       </div>
     </section>
-  )
+  );
 }
 
-export default ResultadosPartida
+export default ResultadosPartida;

@@ -1,4 +1,4 @@
-import './Nosotros.css'
+import './Nosotros.css';
 
 function Nosotros() {
   return (
@@ -9,8 +9,8 @@ function Nosotros() {
       <section>
         <h2>El proyecto</h2>
         <p>
-          Después de la Tercera Guerra Mundial, Europa quedó sin carreteras, y en Conecta Europa varios
-          jugadores compiten por reconstruirlas antes que los demás. Es un juego web de
+          Después de la Tercera Guerra Mundial, Europa quedó sin carreteras, y en Conecta Europa
+          varios jugadores compiten por reconstruirlas antes que los demás. Es un juego web de
           estrategia para 2 a 5 jugadores, en el que cada uno recibe desafíos secretos
           con ciudades que debe conectar y compite por las rutas del mapa, sabiendo
           que la que necesita puede caer en manos de otro en cualquier turno.
@@ -53,7 +53,7 @@ function Nosotros() {
         </div>
       </section>
     </div>
-  )
+  );
 }
 
-export default Nosotros
+export default Nosotros;

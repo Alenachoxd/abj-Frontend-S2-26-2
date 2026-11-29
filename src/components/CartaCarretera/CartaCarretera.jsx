@@ -1,9 +1,9 @@
-import { ETIQUETAS_COLOR } from './etiquetasColor.js'
-import './CartaCarretera.css'
+import { ETIQUETAS_COLOR } from './etiquetasColor.js';
+import './CartaCarretera.css';
 
 // Carta de carretera (anverso). tamano: 'mini' (sin textos), 'mediana' o 'grande'
 function CartaCarretera({ color, tamano = 'mediana' }) {
-  const conTexto = tamano !== 'mini'
+  const conTexto = tamano !== 'mini';
   return (
     <div
       className={`carta-carretera carta-carretera--${color} carta-carretera--${tamano}`}
@@ -21,7 +21,7 @@ function CartaCarretera({ color, tamano = 'mediana' }) {
         )}
       </div>
     </div>
-  )
+  );
 }
 
-export default CartaCarretera
+export default CartaCarretera;

@@ -1,13 +1,16 @@
-import { Link } from 'react-router-dom'
-import tablero from '../assets/tablero-portada.png'
-import './Inicio.css'
+import { Link } from 'react-router-dom';
+import tablero from '../assets/tablero-portada.png';
+import './Inicio.css';
 
 function Inicio({ usuario }) {
   return (
     <div className="inicio">
       <section className="portada">
         <div>
-          <h1>Conecta <span className="portada__naranja">Europa</span></h1>
+          <h1>
+            Conecta
+            <span className="portada__naranja">Europa</span>
+          </h1>
           <p className="portada__lema etiqueta">Construye · Conecta · Compite</p>
           <p>
             Reconstruye las rutas entre las grandes ciudades europeas, completa tus desafíos
@@ -133,7 +136,7 @@ function Inicio({ usuario }) {
         </div>
       </section>
     </div>
-  )
+  );
 }
 
-export default Inicio
+export default Inicio;

@@ -1,17 +1,17 @@
-import PilaCarreteras from '../PilaCarreteras/PilaCarreteras.jsx'
-import CartaReverso from '../CartaReverso/CartaReverso.jsx'
-import './PanelRival.css'
+import PilaCarreteras from '../PilaCarreteras/PilaCarreteras.jsx';
+import CartaReverso from '../CartaReverso/CartaReverso.jsx';
+import './PanelRival.css';
 
-const MAX_REVERSOS = 5
+const MAX_REVERSOS = 5;
 
 // Información pública de un rival: cartas en mano (solo cantidad), desafíos ocultos,
 // carreteras restantes y permisos usados. El puntaje se mantiene oculto hasta el final
 function PanelRival({ jugador, orientacion = 'horizontal', enTurno = false }) {
-  const reversos = Math.min(jugador.cantidad_cartas_mano, MAX_REVERSOS)
-  const retirado = jugador.estado === 'abandonado'
-  const clases = ['panel-rival', `panel-rival--${orientacion}`]
-  if (enTurno) clases.push('panel-rival--en-turno')
-  if (retirado) clases.push('panel-rival--retirado')
+  const reversos = Math.min(jugador.cantidad_cartas_mano, MAX_REVERSOS);
+  const retirado = jugador.estado === 'abandonado';
+  const clases = ['panel-rival', `panel-rival--${orientacion}`];
+  if (enTurno) clases.push('panel-rival--en-turno');
+  if (retirado) clases.push('panel-rival--retirado');
 
   return (
     <article className={clases.join(' ')} aria-label={`Rival ${jugador.nombre_usuario}${enTurno ? ' (en turno)' : ''}`}>
@@ -42,14 +42,23 @@ function PanelRival({ jugador, orientacion = 'horizontal', enTurno = false }) {
           <li><CartaReverso tipo="corto" tamano="mini" /></li>
         </ul>
 
-        <PilaCarreteras colorJugador={jugador.color_jugador} cantidad={jugador.carreteras_restantes} />
+        <PilaCarreteras
+          colorJugador={jugador.color_jugador}
+          cantidad={jugador.carreteras_restantes}
+        />
       </div>
 
       <dl className="panel-rival__datos">
-        <div><dt>Permisos</dt><dd>{jugador.permisos_usados}/3</dd></div>
+        <div>
+          <dt>Permisos</dt>
+          <dd>
+            {jugador.permisos_usados}
+            /3
+          </dd>
+        </div>
       </dl>
     </article>
-  )
+  );
 }
 
-export default PanelRival
+export default PanelRival;

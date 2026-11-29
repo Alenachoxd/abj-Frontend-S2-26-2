@@ -13,38 +13,58 @@ export const TIERRA = [
   'M 1082 1192 L 1126 1188 L 1136 1244 L 1112 1272 L 1084 1256 Z',
   'M 1548 1534 L 1636 1524 L 1698 1534 L 1700 1566 L 1600 1574 L 1544 1562 Z',
   'M 1912 1544 L 1972 1534 L 1990 1560 L 1930 1576 Z',
-  'M 982 1384 L 1024 1374 L 1040 1400 L 1002 1412 Z'
-]
+  'M 982 1384 L 1024 1374 L 1040 1400 L 1002 1412 Z',
+];
 
 // Mar Báltico y Mar Negro, recortados sobre la tierra
 export const AGUAS_INTERIORES = [
   'M 1236 214 L 1300 168 L 1372 132 L 1444 124 L 1500 156 L 1548 204 L 1598 224 L 1660 214 L 1740 192 L 1830 176 L 1912 164 L 1948 192 L 1866 220 L 1780 244 L 1690 264 L 1630 290 L 1608 352 L 1576 398 L 1504 412 L 1428 406 L 1348 376 L 1284 326 L 1248 272 Z',
-  'M 1846 1258 L 1878 1188 L 1934 1148 L 2000 1126 L 2070 1122 L 2126 1148 L 2152 1200 L 2148 1256 L 2110 1300 L 2040 1326 L 1962 1330 L 1898 1306 Z'
-]
+  'M 1846 1258 L 1878 1188 L 1934 1148 L 2000 1126 L 2070 1122 L 2126 1148 L 2152 1200 L 2148 1256 L 2110 1300 L 2040 1326 L 1962 1330 L 1898 1306 Z',
+];
 
 // Dimensiones del mapa interior (antes de escalarlo al marco de 1920x1080)
-export const MAPA_ANCHO = 2955
-export const MAPA_ALTO = 1591
-export const MAPA_ESCALA = 0.615965
+export const MAPA_ANCHO = 2955;
+export const MAPA_ALTO = 1591;
+export const MAPA_ESCALA = 0.615965;
 
 // Líneas punteadas de la cuadrícula del terreno
-export const GRILLA = []
-for (let x = 369; x < MAPA_ANCHO; x += 369) GRILLA.push({ x1: x, y1: 0, x2: x, y2: MAPA_ALTO })
-for (let y = 265; y < MAPA_ALTO; y += 265) GRILLA.push({ x1: 0, y1: y, x2: MAPA_ANCHO, y2: y })
+export const GRILLA = [];
+for (let x = 369; x < MAPA_ANCHO; x += 369) {
+  GRILLA.push({
+    x1: x, y1: 0, x2: x, y2: MAPA_ALTO,
+  });
+}
+for (let y = 265; y < MAPA_ALTO; y += 265) {
+  GRILLA.push({
+    x1: 0, y1: y, x2: MAPA_ANCHO, y2: y,
+  });
+}
 
 // Casillas 1-99 del marcador de puntaje que rodea el tablero:
 // columna izquierda (1-20, de abajo hacia arriba), fila superior (21-50),
 // columna derecha (51-69) y fila inferior (70-99, de derecha a izquierda)
-const PASO_HORIZONTAL = (1839.7 - 80.3) / 29
-const PASO_VERTICAL = (1004.2 - 75.8) / 18
-const redondear = v => Math.round(v * 10) / 10
+const PASO_HORIZONTAL = (1839.7 - 80.3) / 29;
+const PASO_VERTICAL = (1004.2 - 75.8) / 18;
+const redondear = (v) => Math.round(v * 10) / 10;
 
 export const CASILLAS_PUNTAJE = Array.from({ length: 99 }, (_, i) => {
-  const n = i + 1
-  let x, y
-  if (n <= 20) { x = 25; y = 1005.5 - (n - 1) * 49 }
-  else if (n <= 50) { x = 80.3 + (n - 21) * PASO_HORIZONTAL; y = 25 }
-  else if (n <= 69) { x = 1895; y = 75.8 + (n - 51) * PASO_VERTICAL }
-  else { x = 1839.7 - (n - 70) * PASO_HORIZONTAL; y = 1055 }
-  return { numero: n, x: redondear(x), y: redondear(y), destacada: n % 10 === 0 }
-})
+  const n = i + 1;
+  let x;
+  let y;
+  if (n <= 20) {
+    x = 25;
+    y = 1005.5 - ((n - 1) * 49);
+  } else if (n <= 50) {
+    x = 80.3 + ((n - 21) * PASO_HORIZONTAL);
+    y = 25;
+  } else if (n <= 69) {
+    x = 1895;
+    y = 75.8 + ((n - 51) * PASO_VERTICAL);
+  } else {
+    x = 1839.7 - ((n - 70) * PASO_HORIZONTAL);
+    y = 1055;
+  }
+  return {
+    numero: n, x: redondear(x), y: redondear(y), destacada: n % 10 === 0,
+  };
+});

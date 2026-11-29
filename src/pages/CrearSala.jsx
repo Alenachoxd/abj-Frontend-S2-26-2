@@ -1,35 +1,35 @@
-import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { crearSala } from '../services/api.js'
-import './CrearSala.css'
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { crearSala } from '../services/api.js';
+import './CrearSala.css';
 
-const CUPOS = [2, 3, 4, 5]
+const CUPOS = [2, 3, 4, 5];
 
 function CrearSala() {
-  const navigate = useNavigate()
-  const [nombre, setNombre] = useState('')
-  const [esPrivada, setEsPrivada] = useState(false)
-  const [maxJugadores, setMaxJugadores] = useState(5)
-  const [error, setError] = useState('')
+  const navigate = useNavigate();
+  const [nombre, setNombre] = useState('');
+  const [esPrivada, setEsPrivada] = useState(false);
+  const [maxJugadores, setMaxJugadores] = useState(5);
+  const [error, setError] = useState('');
 
   async function enviar(evento) {
-    evento.preventDefault()
+    evento.preventDefault();
 
     if (nombre.trim() === '') {
-      setError('Ponle un nombre a la sala.')
-      return
+      setError('Ponle un nombre a la sala.');
+      return;
     }
 
     try {
       // El dueño es el usuario con sesión iniciada; el servidor lo toma de la petición
       const sala = await crearSala({
-        nombre: nombre,
+        nombre,
         es_privada: esPrivada,
-        max_jugadores: maxJugadores
-      })
-      navigate('/sala/' + sala.sala_id)
+        max_jugadores: maxJugadores,
+      });
+      navigate(`/sala/${sala.sala_id}`);
     } catch (e) {
-      setError(e.message)
+      setError(e.message);
     }
   }
 
@@ -93,7 +93,7 @@ function CrearSala() {
         </div>
       </form>
     </div>
-  )
+  );
 }
 
-export default CrearSala
+export default CrearSala;

@@ -1,32 +1,34 @@
-import { formatearTiempo, useSegundosHasta } from '../../hooks/useReloj.js'
-import './RelojPartida.css'
+import { formatearTiempo, useSegundosHasta } from '../../hooks/useReloj.js';
+import './RelojPartida.css';
 
-const SEGUNDOS_PLANIFICACION = 180
-const SEGUNDOS_POR_TURNO = 120
-const SEGUNDOS_URGENTE = 20
-const SEGUNDOS_CRITICO = 10
+const SEGUNDOS_PLANIFICACION = 180;
+const SEGUNDOS_POR_TURNO = 120;
+const SEGUNDOS_URGENTE = 20;
+const SEGUNDOS_CRITICO = 10;
 
 // Reloj grande de la partida: cuenta la planificación del inicio y luego cada turno.
 // Los tiempos los decide el servidor (planificacion_termina_en y turno.expira_en).
-function RelojPartida({ enPlanificacion, planificacionTerminaEn, expiraEn, jugadorEnTurno, esMiTurno }) {
-  const segundos = useSegundosHasta(enPlanificacion ? planificacionTerminaEn : expiraEn)
-  if (segundos === null) return null
+function RelojPartida({
+  enPlanificacion, planificacionTerminaEn, expiraEn, jugadorEnTurno, esMiTurno,
+}) {
+  const segundos = useSegundosHasta(enPlanificacion ? planificacionTerminaEn : expiraEn);
+  if (segundos === null) return null;
 
-  const total = enPlanificacion ? SEGUNDOS_PLANIFICACION : SEGUNDOS_POR_TURNO
-  const nombre = jugadorEnTurno?.nombre_usuario ?? '…'
-  const clases = ['reloj']
-  let titulo
-  let detalle
+  const total = enPlanificacion ? SEGUNDOS_PLANIFICACION : SEGUNDOS_POR_TURNO;
+  const nombre = jugadorEnTurno?.nombre_usuario ?? '…';
+  const clases = ['reloj'];
+  let titulo;
+  let detalle;
   if (enPlanificacion) {
-    clases.push('reloj--planificacion')
-    titulo = 'Planificación'
-    detalle = esMiTurno ? 'Después partes tú' : `Después parte ${nombre}`
+    clases.push('reloj--planificacion');
+    titulo = 'Planificación';
+    detalle = esMiTurno ? 'Después partes tú' : `Después parte ${nombre}`;
   } else {
-    if (esMiTurno) clases.push('reloj--propio')
-    if (segundos <= SEGUNDOS_URGENTE) clases.push('reloj--urgente')
-    if (esMiTurno && segundos <= SEGUNDOS_CRITICO) clases.push('reloj--critico')
-    titulo = esMiTurno ? 'Tu turno' : `Turno de ${nombre}`
-    detalle = esMiTurno ? 'Si no juegas a tiempo, pierdes el turno' : 'Esperando su jugada'
+    if (esMiTurno) clases.push('reloj--propio');
+    if (segundos <= SEGUNDOS_URGENTE) clases.push('reloj--urgente');
+    if (esMiTurno && segundos <= SEGUNDOS_CRITICO) clases.push('reloj--critico');
+    titulo = esMiTurno ? 'Tu turno' : `Turno de ${nombre}`;
+    detalle = esMiTurno ? 'Si no juegas a tiempo, pierdes el turno' : 'Esperando su jugada';
   }
 
   return (
@@ -47,7 +49,7 @@ function RelojPartida({ enPlanificacion, planificacionTerminaEn, expiraEn, jugad
       </p>
       <progress className="reloj__barra" value={segundos} max={total} aria-hidden="true" />
     </section>
-  )
+  );
 }
 
-export default RelojPartida
+export default RelojPartida;

@@ -1,99 +1,99 @@
-import { useState } from 'react'
-import { useNavigate, useLocation } from 'react-router-dom'
-import styles from './Auth.module.css'
+import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import styles from './Auth.module.css';
 
 // aviso: motivo por el que se cerró la sesión (cuenta sancionada), si lo hay
 function Login({ onLogin, aviso }) {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   // Página privada que mandó al login, para volver a ella después de entrar
-  const desde = useLocation().state?.desde || '/'
+  const desde = useLocation().state?.desde || '/';
 
   const [formData, setFormData] = useState({
     identificador: '',
     password: '',
-  })
+  });
 
   const [touched, setTouched] = useState({
     identificador: false,
     password: false,
-  })
+  });
 
-  const [fieldErrors, setFieldErrors] = useState({})
+  const [fieldErrors, setFieldErrors] = useState({});
 
-  const [generalError, setGeneralError] = useState('')
+  const [generalError, setGeneralError] = useState('');
 
   function validarCampo(campo, valor) {
-    let error = ''
+    let error = '';
 
     if (campo === 'identificador') {
       if (!valor.trim()) {
-        error = 'Ingresa tu usuario o correo electrónico.'
+        error = 'Ingresa tu usuario o correo electrónico.';
       }
     } else if (campo === 'password') {
       if (!valor) {
-        error = 'La contraseña es obligatoria.'
+        error = 'La contraseña es obligatoria.';
       } else if (valor.length <= 5) {
-        error = 'La contraseña debe tener más de 5 caracteres.'
+        error = 'La contraseña debe tener más de 5 caracteres.';
       }
     }
 
-    return error
+    return error;
   }
 
   function handleChange(e) {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
 
     if (generalError) {
-      setGeneralError('')
+      setGeneralError('');
     }
 
-    const error = validarCampo(name, value)
-    setFieldErrors((prev) => ({ ...prev, [name]: error }))
+    const error = validarCampo(name, value);
+    setFieldErrors((prev) => ({ ...prev, [name]: error }));
   }
 
   function handleBlur(e) {
-    const { name, value } = e.target
-    setTouched((prev) => ({ ...prev, [name]: true }))
+    const { name, value } = e.target;
+    setTouched((prev) => ({ ...prev, [name]: true }));
 
-    const error = validarCampo(name, value)
-    setFieldErrors((prev) => ({ ...prev, [name]: error }))
+    const error = validarCampo(name, value);
+    setFieldErrors((prev) => ({ ...prev, [name]: error }));
   }
 
   function getFieldStatusClass(campo) {
-    if (generalError) return `${styles.input} ${styles.inputError}`
-    if (!touched[campo]) return styles.input
+    if (generalError) return `${styles.input} ${styles.inputError}`;
+    if (!touched[campo]) return styles.input;
 
     return fieldErrors[campo]
       ? `${styles.input} ${styles.inputError}`
-      : `${styles.input} ${styles.inputValid}`
+      : `${styles.input} ${styles.inputValid}`;
   }
 
   async function handleSubmit(e) {
-    e.preventDefault()
+    e.preventDefault();
 
-    const errIdentificador = validarCampo('identificador', formData.identificador)
-    const errPassword = validarCampo('password', formData.password)
+    const errIdentificador = validarCampo('identificador', formData.identificador);
+    const errPassword = validarCampo('password', formData.password);
 
     setTouched({
       identificador: true,
       password: true,
-    })
+    });
 
     setFieldErrors({
       identificador: errIdentificador,
       password: errPassword,
-    })
+    });
 
     if (errIdentificador || errPassword) {
-      return
+      return;
     }
 
     try {
-      await onLogin(formData.identificador, formData.password)
-      navigate(desde, { replace: true })
+      await onLogin(formData.identificador, formData.password);
+      navigate(desde, { replace: true });
     } catch (error) {
-      setGeneralError(error.message)
+      setGeneralError(error.message);
     }
   }
 
@@ -130,8 +130,8 @@ function Login({ onLogin, aviso }) {
                 className={getFieldStatusClass('identificador')}
                 placeholder="ej. benja_m o benja@uc.cl"
                 aria-invalid={
-                  Boolean(generalError) ||
-                  (touched.identificador && Boolean(fieldErrors.identificador))
+                  Boolean(generalError)
+                  || (touched.identificador && Boolean(fieldErrors.identificador))
                 }
                 aria-describedby={
                   touched.identificador && fieldErrors.identificador
@@ -181,7 +181,8 @@ function Login({ onLogin, aviso }) {
 
           <footer className={styles.formFooter}>
             <p className={styles.switchText}>
-              ¿Aún no tienes cuenta?{' '}
+              ¿Aún no tienes cuenta?
+              {' '}
               <button
                 type="button"
                 className={styles.linkButton}
@@ -194,7 +195,7 @@ function Login({ onLogin, aviso }) {
         </form>
       </section>
     </main>
-  )
+  );
 }
 
-export default Login
+export default Login;

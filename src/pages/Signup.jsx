@@ -1,135 +1,135 @@
-import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import styles from './Auth.module.css'
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import styles from './Auth.module.css';
 
 function Signup({ onRegistro, onLogin }) {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     nombre_usuario: '',
     email: '',
     password: '',
     confirmPassword: '',
-  })
+  });
 
   const [touched, setTouched] = useState({
     nombre_usuario: false,
     email: false,
     password: false,
     confirmPassword: false,
-  })
+  });
 
-  const [errors, setErrors] = useState({})
+  const [errors, setErrors] = useState({});
 
-  const [generalError, setGeneralError] = useState('')
+  const [generalError, setGeneralError] = useState('');
 
   function validarCampo(campo, valor, estadoCompleto = formData) {
-    let error = ''
+    let error = '';
 
     switch (campo) {
       case 'nombre_usuario':
         if (!valor.trim()) {
-          error = 'El nombre de usuario es obligatorio.'
+          error = 'El nombre de usuario es obligatorio.';
         } else if (valor.trim().length < 3) {
-          error = 'Debe tener al menos 3 caracteres.'
+          error = 'Debe tener al menos 3 caracteres.';
         }
-        break
+        break;
 
       case 'email':
         if (!valor.trim()) {
-          error = 'El correo electrónico es obligatorio.'
+          error = 'El correo electrónico es obligatorio.';
         } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor.trim())) {
-          error = 'Ingresa un formato de correo válido (ej. usuario@uc.cl).'
+          error = 'Ingresa un formato de correo válido (ej. usuario@uc.cl).';
         }
-        break
+        break;
 
       case 'password':
         if (!valor) {
-          error = 'La contraseña es obligatoria.'
+          error = 'La contraseña es obligatoria.';
         } else if (valor.length < 6) {
-          error = 'La contraseña debe tener al menos 6 caracteres.'
+          error = 'La contraseña debe tener al menos 6 caracteres.';
         }
-        break
+        break;
 
       case 'confirmPassword':
         if (!valor) {
-          error = 'Debes confirmar tu contraseña.'
+          error = 'Debes confirmar tu contraseña.';
         } else if (valor !== estadoCompleto.password) {
-          error = 'Las contraseñas no coinciden.'
+          error = 'Las contraseñas no coinciden.';
         }
-        break
+        break;
 
       default:
-        break
+        break;
     }
 
-    return error
+    return error;
   }
 
   function handleChange(e) {
-    const { name, value } = e.target
-    const updatedForm = { ...formData, [name]: value }
-    setFormData(updatedForm)
+    const { name, value } = e.target;
+    const updatedForm = { ...formData, [name]: value };
+    setFormData(updatedForm);
 
     if (generalError) {
-      setGeneralError('')
+      setGeneralError('');
     }
 
-    const campoError = validarCampo(name, value, updatedForm)
+    const campoError = validarCampo(name, value, updatedForm);
 
     setErrors((prev) => {
-      const actualizados = { ...prev, [name]: campoError }
+      const actualizados = { ...prev, [name]: campoError };
 
       if (name === 'password' && touched.confirmPassword) {
         actualizados.confirmPassword = validarCampo(
           'confirmPassword',
           updatedForm.confirmPassword,
-          updatedForm
-        )
+          updatedForm,
+        );
       }
 
-      return actualizados
-    })
+      return actualizados;
+    });
   }
 
   function handleBlur(e) {
-    const { name, value } = e.target
-    setTouched((prev) => ({ ...prev, [name]: true }))
+    const { name, value } = e.target;
+    setTouched((prev) => ({ ...prev, [name]: true }));
 
-    const campoError = validarCampo(name, value, formData)
-    setErrors((prev) => ({ ...prev, [name]: campoError }))
+    const campoError = validarCampo(name, value, formData);
+    setErrors((prev) => ({ ...prev, [name]: campoError }));
   }
 
   function getFieldStatusClass(campo) {
-    const baseClass = styles.input
-    if (!touched[campo]) return baseClass
+    const baseClass = styles.input;
+    if (!touched[campo]) return baseClass;
 
     return errors[campo]
       ? `${baseClass} ${styles.inputError}`
-      : `${baseClass} ${styles.inputValid}`
+      : `${baseClass} ${styles.inputValid}`;
   }
 
   async function handleSubmit(e) {
-    e.preventDefault()
+    e.preventDefault();
 
     const nuevosErrores = {
       nombre_usuario: validarCampo('nombre_usuario', formData.nombre_usuario, formData),
       email: validarCampo('email', formData.email, formData),
       password: validarCampo('password', formData.password, formData),
       confirmPassword: validarCampo('confirmPassword', formData.confirmPassword, formData),
-    }
+    };
 
     setTouched({
       nombre_usuario: true,
       email: true,
       password: true,
       confirmPassword: true,
-    })
+    });
 
-    setErrors(nuevosErrores)
+    setErrors(nuevosErrores);
 
-    const tieneErrores = Object.values(nuevosErrores).some((err) => Boolean(err))
-    if (tieneErrores) return
+    const tieneErrores = Object.values(nuevosErrores).some((err) => Boolean(err));
+    if (tieneErrores) return;
 
     // El rol lo asigna el servidor; confirmPassword se envía para que también lo valide
     const nuevoUsuario = {
@@ -137,14 +137,14 @@ function Signup({ onRegistro, onLogin }) {
       email: formData.email.trim(),
       password: formData.password,
       confirmPassword: formData.confirmPassword,
-    }
+    };
 
-    const registrar = onRegistro || onLogin
+    const registrar = onRegistro || onLogin;
     try {
-      await registrar(nuevoUsuario)
-      navigate('/')
+      await registrar(nuevoUsuario);
+      navigate('/');
     } catch (error) {
-      setGeneralError(error.message)
+      setGeneralError(error.message);
     }
   }
 
@@ -283,7 +283,8 @@ function Signup({ onRegistro, onLogin }) {
 
           <footer className={styles.formFooter}>
             <p className={styles.switchText}>
-              ¿Ya posees credenciales activas?{' '}
+              ¿Ya posees credenciales activas?
+              {' '}
               <Link to="/login" className={styles.linkButton}>
                 Iniciar Sesión
               </Link>
@@ -292,7 +293,7 @@ function Signup({ onRegistro, onLogin }) {
         </form>
       </article>
     </main>
-  )
+  );
 }
 
-export default Signup
+export default Signup;

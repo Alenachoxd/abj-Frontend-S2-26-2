@@ -1,75 +1,75 @@
-import { useState, useEffect } from 'react'
-import { obtenerEstadisticasGlobales } from '../services/api.js'
-import './Estadisticas.css'
+import { useState, useEffect } from 'react';
+import { obtenerEstadisticasGlobales } from '../services/api.js';
+import './Estadisticas.css';
 
 const ETIQUETAS_ESTADO = {
   finalizada: 'Finalizada',
   en_curso: 'En curso',
   abandonada: 'Abandonada',
-  cancelada: 'Cancelada'
-}
+  cancelada: 'Cancelada',
+};
 
 function formatoFecha(valor) {
-  if (!valor) return '—'
-  return new Date(valor).toLocaleDateString('es-CL')
+  if (!valor) return '—';
+  return new Date(valor).toLocaleDateString('es-CL');
 }
 
 function formatoHora(valor) {
-  if (!valor) return ''
-  return new Date(valor).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' })
+  if (!valor) return '';
+  return new Date(valor).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' });
 }
 
 function claseMedalla(posicion) {
-  if (posicion === 1) return 'medalla medalla--oro'
-  if (posicion === 2) return 'medalla medalla--plata'
-  if (posicion === 3) return 'medalla medalla--bronce'
-  return 'medalla'
+  if (posicion === 1) return 'medalla medalla--oro';
+  if (posicion === 2) return 'medalla medalla--plata';
+  if (posicion === 3) return 'medalla medalla--bronce';
+  return 'medalla';
 }
 
 function textoMedalla(posicion) {
-  if (posicion === 1) return '1° Oro'
-  if (posicion === 2) return '2° Plata'
-  if (posicion === 3) return '3° Bronce'
-  return `#${posicion}`
+  if (posicion === 1) return '1° Oro';
+  if (posicion === 2) return '2° Plata';
+  if (posicion === 3) return '3° Bronce';
+  return `#${posicion}`;
 }
 
 function claseBarraComparativa(metrica) {
-  if (metrica === 'win_rate') return 'barra-progreso barra-progreso--exito'
-  return 'barra-progreso barra-progreso--naranja'
+  if (metrica === 'win_rate') return 'barra-progreso barra-progreso--exito';
+  return 'barra-progreso barra-progreso--naranja';
 }
 
 function Estadisticas({ usuario }) {
-  const [datos, setDatos] = useState(null)
-  const [error, setError] = useState('')
-  const [recargando, setRecargando] = useState(false)
-  const [metricaGrafico, setMetricaGrafico] = useState('puntaje')
+  const [datos, setDatos] = useState(null);
+  const [error, setError] = useState('');
+  const [recargando, setRecargando] = useState(false);
+  const [metricaGrafico, setMetricaGrafico] = useState('puntaje');
 
   useEffect(() => {
-    let vigente = true
+    let vigente = true;
 
     async function cargar() {
       try {
-        const respuesta = await obtenerEstadisticasGlobales()
-        if (vigente) setDatos(respuesta)
+        const respuesta = await obtenerEstadisticasGlobales();
+        if (vigente) setDatos(respuesta);
       } catch (e) {
-        if (vigente) setError(e.message || 'No pudimos cargar las estadísticas globales.')
+        if (vigente) setError(e.message || 'No pudimos cargar las estadísticas globales.');
       }
     }
 
-    cargar()
-    return () => { vigente = false }
-  }, [])
+    cargar();
+    return () => { vigente = false; };
+  }, []);
 
   async function manejarRecarga() {
-    setRecargando(true)
-    setError('')
+    setRecargando(true);
+    setError('');
     try {
-      const respuesta = await obtenerEstadisticasGlobales()
-      setDatos(respuesta)
+      const respuesta = await obtenerEstadisticasGlobales();
+      setDatos(respuesta);
     } catch (e) {
-      setError(e.message || 'No pudimos actualizar las estadísticas.')
+      setError(e.message || 'No pudimos actualizar las estadísticas.');
     } finally {
-      setRecargando(false)
+      setRecargando(false);
     }
   }
 
@@ -85,7 +85,7 @@ function Estadisticas({ usuario }) {
           </button>
         </div>
       </div>
-    )
+    );
   }
 
   if (!datos) {
@@ -95,7 +95,7 @@ function Estadisticas({ usuario }) {
         <h1>Dashboard Estadístico Global</h1>
         <p className="estadisticas__cargando">Calculando métricas globales desde la base de datos...</p>
       </div>
-    )
+    );
   }
 
   const {
@@ -103,8 +103,8 @@ function Estadisticas({ usuario }) {
     leaderboard,
     distribucion_partidas: distribucionPartidas,
     actividad_reciente: actividadReciente,
-    generado_en: generadoEn
-  } = datos
+    generado_en: generadoEn,
+  } = datos;
 
   return (
     <div className="estadisticas">
@@ -113,13 +113,16 @@ function Estadisticas({ usuario }) {
           <p className="etiqueta">Comunidad Conecta Europa</p>
           <h1>Dashboard Estadístico Global</h1>
           <p className="estadisticas__subtitulo">
-            Ranking de estrategas, métricas consolidadas y actividad reciente de partidas en tiempo real.
+            Ranking de estrategas, métricas consolidadas y actividad reciente de partidas en tiempo
+            real.
           </p>
         </div>
         <div className="estadisticas__acciones-cabecera">
           {generadoEn && (
             <span className="estadisticas__actualizacion">
-              Actualizado a las {formatoHora(generadoEn)}
+              Actualizado a las
+              {' '}
+              {formatoHora(generadoEn)}
             </span>
           )}
           <button
@@ -141,13 +144,22 @@ function Estadisticas({ usuario }) {
           <article className="tarjeta kpi">
             <span className="kpi__etiqueta">Jugadores activos</span>
             <strong className="kpi__valor">{resumen.jugadores_activos}</strong>
-            <span className="kpi__detalle">de {resumen.total_usuarios} cuentas registradas</span>
+            <span className="kpi__detalle">
+              de
+              {resumen.total_usuarios}
+              {' '}
+              cuentas registradas
+            </span>
           </article>
 
           <article className="tarjeta kpi">
             <span className="kpi__etiqueta">Partidas finalizadas</span>
             <strong className="kpi__valor">{resumen.partidas_finalizadas}</strong>
-            <span className="kpi__detalle">{resumen.total_partidas} partidas registradas en total</span>
+            <span className="kpi__detalle">
+              {resumen.total_partidas}
+              {' '}
+              partidas registradas en total
+            </span>
           </article>
 
           <article className="tarjeta kpi">
@@ -159,7 +171,11 @@ function Estadisticas({ usuario }) {
           <article className="tarjeta kpi">
             <span className="kpi__etiqueta">Rutas construidas</span>
             <strong className="kpi__valor">{resumen.total_rutas_construidas}</strong>
-            <span className="kpi__detalle">{resumen.promedio_rutas_por_partida} por partida en promedio</span>
+            <span className="kpi__detalle">
+              {resumen.promedio_rutas_por_partida}
+              {' '}
+              por partida en promedio
+            </span>
           </article>
 
           <article className="tarjeta kpi">
@@ -171,7 +187,11 @@ function Estadisticas({ usuario }) {
           <article className="tarjeta kpi">
             <span className="kpi__etiqueta">Puntos acumulados</span>
             <strong className="kpi__valor">{resumen.puntos_acumulados}</strong>
-            <span className="kpi__detalle">{resumen.puntaje_promedio_final} pts promedio final</span>
+            <span className="kpi__detalle">
+              {resumen.puntaje_promedio_final}
+              {' '}
+              pts promedio final
+            </span>
           </article>
         </div>
       </section>
@@ -198,7 +218,7 @@ function Estadisticas({ usuario }) {
               </thead>
               <tbody>
                 {leaderboard.map((jugador) => {
-                  const esUsuarioActual = Boolean(usuario && usuario.id === jugador.usuario_id)
+                  const esUsuarioActual = Boolean(usuario && usuario.id === jugador.usuario_id);
                   return (
                     <tr
                       key={jugador.usuario_id}
@@ -210,13 +230,19 @@ function Estadisticas({ usuario }) {
                         </span>
                       </td>
                       <td>
-                        <span className="jugador-nombre">@{jugador.nombre_usuario}</span>
+                        <span className="jugador-nombre">
+                          @
+                          {jugador.nombre_usuario}
+                        </span>
                         {esUsuarioActual && <span className="insignia-tu">Tú</span>}
                       </td>
                       <td>{jugador.victorias}</td>
                       <td>{jugador.partidas_jugadas}</td>
                       <td className="celda-efectividad">
-                        <span>{jugador.win_rate}%</span>
+                        <span>
+                          {jugador.win_rate}
+                          %
+                        </span>
                         <progress
                           className="barra-progreso barra-progreso--exito"
                           value={jugador.win_rate}
@@ -227,7 +253,7 @@ function Estadisticas({ usuario }) {
                       <td>{jugador.rutas_construidas}</td>
                       <td><strong>{jugador.puntaje_total}</strong></td>
                     </tr>
-                  )
+                  );
                 })}
               </tbody>
             </table>
@@ -266,16 +292,18 @@ function Estadisticas({ usuario }) {
                 {leaderboard.map((jugador) => {
                   const valorBarra = metricaGrafico === 'win_rate'
                     ? jugador.win_rate
-                    : jugador.porcentaje_sobre_lider
+                    : jugador.porcentaje_sobre_lider;
                   const detalleTexto = metricaGrafico === 'win_rate'
                     ? `${jugador.win_rate}% (${jugador.victorias}V / ${jugador.partidas_finalizadas}F)`
-                    : `${jugador.puntaje_total} pts (${jugador.porcentaje_sobre_lider}%)`
+                    : `${jugador.puntaje_total} pts (${jugador.porcentaje_sobre_lider}%)`;
 
                   return (
                     <li key={jugador.usuario_id} className="grafico-barras__fila">
                       <div className="grafico-barras__meta">
                         <span className="grafico-barras__etiqueta">
-                          {jugador.posicion}. @{jugador.nombre_usuario}
+                          {jugador.posicion}
+                          . @
+                          {jugador.nombre_usuario}
                         </span>
                         <span className="grafico-barras__cifra">{detalleTexto}</span>
                       </div>
@@ -286,7 +314,7 @@ function Estadisticas({ usuario }) {
                         aria-label={`${jugador.nombre_usuario}: ${detalleTexto}`}
                       />
                     </li>
-                  )
+                  );
                 })}
               </ol>
             )}
@@ -296,7 +324,12 @@ function Estadisticas({ usuario }) {
             <div className="panel-grafico__cabecera">
               <h3>Distribución de partidas</h3>
               <span className="panel-grafico__total">
-                {resumen.total_partidas} registradas · {resumen.total_jugadas_registradas} jugadas
+                {resumen.total_partidas}
+                {' '}
+                registradas ·
+                {resumen.total_jugadas_registradas}
+                {' '}
+                jugadas
               </span>
             </div>
 
@@ -306,7 +339,11 @@ function Estadisticas({ usuario }) {
                   <div className="grafico-barras__meta">
                     <span className="grafico-barras__etiqueta">{item.etiqueta}</span>
                     <span className="grafico-barras__cifra">
-                      {item.cantidad} ({item.porcentaje}%)
+                      {item.cantidad}
+                      {' '}
+                      (
+                      {item.porcentaje}
+                      %)
                     </span>
                   </div>
                   <progress
@@ -344,7 +381,8 @@ function Estadisticas({ usuario }) {
                 {actividadReciente.map((partida) => (
                   <tr key={partida.partida_id}>
                     <td>
-                      Partida #{partida.partida_id}
+                      Partida #
+                      {partida.partida_id}
                       {partida.nombre_sala ? ` · ${partida.nombre_sala}` : ''}
                     </td>
                     <td>
@@ -369,7 +407,7 @@ function Estadisticas({ usuario }) {
         )}
       </section>
     </div>
-  )
+  );
 }
 
-export default Estadisticas
+export default Estadisticas;

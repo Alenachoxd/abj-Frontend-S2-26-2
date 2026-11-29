@@ -1,4 +1,4 @@
-import './Reglas.css'
+import './Reglas.css';
 
 function Reglas() {
   return (
@@ -8,11 +8,31 @@ function Reglas() {
       <p>Todo lo que necesitas saber para tu primera partida.</p>
 
       <div className="datos">
-        <p><span className="dato">2-5</span> jugadores</p>
-        <p><span className="dato">47</span> ciudades</p>
-        <p><span className="dato">45</span> carreteras por jugador</p>
-        <p><span className="dato">3 min</span> para planificar</p>
-        <p><span className="dato">2 min</span> por turno</p>
+        <p>
+          <span className="dato">2-5</span>
+          {' '}
+          jugadores
+        </p>
+        <p>
+          <span className="dato">47</span>
+          {' '}
+          ciudades
+        </p>
+        <p>
+          <span className="dato">45</span>
+          {' '}
+          carreteras por jugador
+        </p>
+        <p>
+          <span className="dato">3 min</span>
+          {' '}
+          para planificar
+        </p>
+        <p>
+          <span className="dato">2 min</span>
+          {' '}
+          por turno
+        </p>
       </div>
 
       <section>
@@ -29,26 +49,36 @@ function Reglas() {
         <h2>Elementos del tablero</h2>
         <ul>
           <li>
-            <span className="termino">Ciudades:</span> los puntos del mapa. Son los extremos de cada ruta
+            <span className="termino">Ciudades:</span>
+            {' '}
+            los puntos del mapa. Son los extremos de cada ruta
             y las que aparecen en tus cartas de desafío.
           </li>
           <li>
-            <span className="termino">Rutas:</span> unen dos ciudades vecinas y están divididas en tramos.
+            <span className="termino">Rutas:</span>
+            {' '}
+            unen dos ciudades vecinas y están divididas en tramos.
             Mientras más tramos tiene una ruta, más caro es construirla y más puntos entrega.
             El color de la ruta indica con qué cartas se paga.
           </li>
           <li>
-            <span className="termino">Carreteras:</span> cada jugador cuenta con un total de 45 carreteras. 
-            Las carreteras sirven para construir las rutas, usarás tantas carreteras como slots 
+            <span className="termino">Carreteras:</span>
+            {' '}
+            cada jugador cuenta con un total de 45 carreteras.
+            Las carreteras sirven para construir las rutas, usarás tantas carreteras como slots
             (tramos) tenga la ruta en cuestión.
           </li>
           <li>
-            <span className="termino">Cartas de carretera:</span> hay 8 colores (morado, azul, naranja,
+            <span className="termino">Cartas de carretera:</span>
+            {' '}
+            hay 8 colores (morado, azul, naranja,
             blanco, verde, amarillo, negro y rojo), con 12 cartas de cada uno, más 14
             comodines que valen por cualquier color.
           </li>
           <li>
-            <span className="termino">Cartas de desafío:</span> indican dos ciudades que debes conectar y
+            <span className="termino">Cartas de desafío:</span>
+            {' '}
+            indican dos ciudades que debes conectar y
             los puntos que entregan. Son secretas para los demás jugadores.
           </li>
         </ul>
@@ -72,7 +102,10 @@ function Reglas() {
           turnos avanzan en el sentido de las agujas del reloj.
         </p>
         <p>
-          Antes del primer turno hay <span className="termino">3 minutos de planificación</span>:
+          Antes del primer turno hay
+          {' '}
+          <span className="termino">3 minutos de planificación</span>
+          :
           todos pueden revisar sus desafíos, su mano y el tablero para pensar su estrategia,
           pero nadie puede jugar. Cuando el tiempo se acaba, comienza el turno del jugador
           sorteado.
@@ -240,8 +273,8 @@ function Reglas() {
       <section className="gana destacado">
         <h2>Cómo se gana</h2>
         <p>
-          Al final de la partida se revelan los desafíos de todos los jugadores y se cuentan los puntos. Gana
-          quien más sume, pero cada desafío incompleto resta, y apuntar demasiado alto
+          Al final de la partida se revelan los desafíos de todos los jugadores y se cuentan los
+          puntos. Gana quien más sume, pero cada desafío incompleto resta, y apuntar demasiado alto
           se paga caro.
         </p>
         <p>
@@ -259,7 +292,7 @@ function Reglas() {
         </div>
       </section>
     </div>
-  )
+  );
 }
 
-export default Reglas
+export default Reglas;
