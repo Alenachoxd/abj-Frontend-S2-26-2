@@ -12,6 +12,7 @@ import CrearSala from './pages/CrearSala.jsx'
 import BuscarPartida from './pages/BuscarPartida.jsx'
 import Sala from './pages/Sala.jsx'
 import Perfil from './pages/Perfil.jsx'
+import Estadisticas from './pages/Estadisticas.jsx'
 import { obtenerSalaDelUsuario, registrarUsuario, iniciarSesion, registrarAlVencerSesion } from './services/api.js'
 import { leerSesion, guardarSesion, borrarSesion } from './services/sesion.js'
 import { conectarSocket, desconectarSocket } from './services/socket.js'
@@ -142,6 +143,7 @@ function App() {
           <Route path="/signup" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/registro" element={<Signup onRegistro={handleRegistro} />} />
           <Route path="/buscar-partida" element={suSala || <BuscarPartida usuario={usuarioActivo} />} />
+          <Route path="/estadisticas" element={<Estadisticas usuario={usuarioActivo} />} />
           <Route
             path="/perfil"
             element={

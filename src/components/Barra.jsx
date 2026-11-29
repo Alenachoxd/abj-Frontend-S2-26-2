@@ -47,6 +47,7 @@ function Barra({ usuarioActivo, usuario, onCerrarSesion }) {
             <ul id="menu-principal" className="menu-desplegable" onClick={() => setMenuAbierto(false)}>
               <li><Link to="/">Inicio</Link></li>
               <li><Link to="/reglas">Cómo se juega</Link></li>
+              <li><Link to="/estadisticas">Estadísticas</Link></li>
               <li><Link to="/nosotros">Nosotros</Link></li>
             </ul>
           )}
@@ -55,6 +56,7 @@ function Barra({ usuarioActivo, usuario, onCerrarSesion }) {
         <div className="links">
           <Link to="/buscar-partida" className="boton boton-contorno">Buscar partida</Link>
           <Link to="/crear-sala" className="boton boton-contorno">Crear sala</Link>
+          <Link to="/estadisticas" className="boton boton-contorno">Estadísticas</Link>
         </div>
 
         {sesion ? (

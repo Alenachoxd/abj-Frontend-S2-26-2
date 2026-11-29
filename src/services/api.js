@@ -133,3 +133,8 @@ export const obtenerHistorial = usuarioId => pedir('GET', `/usuarios/${usuarioId
 
 // GET /api/usuarios/{id}/bitacora: últimas acciones del usuario y sus totales
 export const obtenerBitacora = usuarioId => pedir('GET', `/usuarios/${usuarioId}/bitacora`)
+
+// --- Estadísticas globales ---
+
+// GET /api/estadisticas/global: métricas de la comunidad, leaderboard Top 10 y distribución
+export const obtenerEstadisticasGlobales = () => pedir('GET', '/estadisticas/global')
