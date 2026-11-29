@@ -315,7 +315,7 @@ Solo accesibles para el usuario dueño de la cuenta (`403 NO_AUTORIZADO` si inte
 - `GET /api/usuarios/:id/bitacora` (filtro opcional `?partida_id=`): retorna las últimas 100 acciones del usuario en `{ usuario, resumen: { cartas_robadas, rutas_construidas, permisos_comprados }, entradas }`.
 
 ### M. Dashboard Estadístico Global — `GET /api/estadisticas/global`
-Endpoint público que consolida métricas reales desde PostgreSQL sin datos simulados:
+Endpoint público que consolida métricas reales desde PostgreSQL sin datos simulados. Las partidas con estado `en_curso` **no** suman puntajes ni estadísticas de jugador en `leaderboard`, `puntos_acumulados` ni `puntaje_promedio_final` (evitando filtrar puntajes parciales de partidas activas); su conteo se refleja únicamente en `total_partidas`, `partidas_en_curso`, `distribucion_partidas` y `actividad_reciente`:
 ```json
 {
   "resumen": {
@@ -459,13 +459,13 @@ A partir de la **Entrega 4**, las vistas activas de sala de espera (`Sala.jsx`) 
 
 | Dirección | Evento | Carga útil / `ack` | Canal | Descripción |
 |---|---|---|---|---|
-| Cliente → Servidor | `lobby:unirse` | `_datos` + ack `{ ok: true }` | `lobby` | Une el socket al canal `lobby` del listado de salas (también sin sesión) |
+| Cliente → Servidor | `lobby:unirse` | `_datos` + ack `{ ok: true }` | `lobby` | Une el socket al canal `lobby` (`BuscarPartida.jsx` y `Estadisticas.jsx`, también sin sesión) |
 | Cliente → Servidor | `lobby:salir` | — | `lobby` | Retira el socket del canal `lobby` |
 | Cliente → Servidor | `sala:unirse` | `salaId` o `{ salaId \| sala_id }` + ack `{ ok }` | `sala_<id>` | Une el socket al canal `sala_<id>` en la sala de espera; el servidor confirma con `{ ok }` |
 | Cliente → Servidor | `sala:salir` | `salaId` o `{ salaId \| sala_id }` | `sala_<id>` | Retira el socket del canal de la sala al salir de la vista |
 | Cliente → Servidor | `partida:unirse` | `partidaId` o `{ partidaId \| partida_id }` + ack `{ ok }` | `partida_<id>` | Une el socket al canal `partida_<id>` en el tablero; el servidor confirma con `{ ok }` |
 | Cliente → Servidor | `partida:salir` | `partidaId` o `{ partidaId \| partida_id }` | `partida_<id>` | Retira el socket del canal de la partida al desmontar la vista |
-| Servidor → Cliente | `salas:actualizadas` | `{}` | `lobby` | Dispara recarga (`GET /api/salas`) al crearse, llenarse, iniciar, finalizar, cancelarse o cerrarse una sala |
+| Servidor → Cliente | `salas:actualizadas` | `{}` | `lobby` | Dispara recarga en `BuscarPartida.jsx` (`GET /api/salas`) y en `Estadisticas.jsx` (`GET /api/estadisticas/global`) al crearse, llenarse, iniciar, finalizar, cancelarse o cerrarse una sala |
 | Servidor → Cliente | `sala:actualizada` | Objeto público de sala (sin `codigo_invitacion`), `{ sala_id, estado: "en_curso", partida_id }`, o `{ sala_id, estado: "cerrada", eliminada: true, cerrada_por_moderacion?: true }` | `sala_<id>` | Sincroniza estado de la sala en tiempo real (unión, `listo`, abandono o cierre) |
 | Servidor → Cliente | `partida:iniciada` | `{ sala_id, partida_id }` | `sala_<id>` | Redirige al instante a los jugadores de la sala hacia `/juego` |
 | Servidor → Cliente | `partida:actualizada` | `{ partida_id, estado, fase?, es_ronda_final?, turno, ganador_jugador_id, tipo_accion }` | `partida_<id>` | Dispara recarga de `EstadoPartida` tras jugada, abandono, turno vencido (`turno_agotado` emitido por `relojTurnos.js`), sanción o cancelación (`partida_cancelada`) |

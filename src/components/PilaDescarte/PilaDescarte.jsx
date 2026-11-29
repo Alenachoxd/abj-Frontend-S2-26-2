@@ -13,8 +13,7 @@ function PilaDescarte({ cantidad, superiores }) {
   return (
     <div className="pila-descarte">
       <h3 className="pila-descarte__titulo">
-        Descarte ·
-        {cantidad}
+        {`Descarte · ${cantidad}`}
       </h3>
       <div
         className="pila-descarte__monton"

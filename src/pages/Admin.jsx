@@ -440,10 +440,7 @@ function Admin({ usuario, modo = 'administracion' }) {
                 <span className="admin__fecha">{fechaYHora(a.creada_en)}</span>
                 <span className="admin__tipo">{a.tipo}</span>
                 <span className="admin__texto">
-                  {a.moderador || 'sistema'}
-                  {' '}
-                  →
-                  {a.usuario || `partida ${a.partida_id}`}
+                  {`${a.moderador || 'sistema'} → ${a.usuario || `partida ${a.partida_id}`}`}
                   {a.motivo ? `: ${a.motivo}` : ''}
                 </span>
               </li>

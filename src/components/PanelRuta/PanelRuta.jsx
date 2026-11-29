@@ -39,8 +39,7 @@ function ResumenPago({ pago }) {
         <li key={color}>
           <CartaCarretera color={color} tamano="mini" />
           <span>
-            ×
-            {n}
+            {`× ${n}`}
           </span>
         </li>
       ))}

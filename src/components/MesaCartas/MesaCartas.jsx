@@ -32,8 +32,7 @@ function MesaCartas({
     <section className="mesa-cartas" aria-label="Cartas de carretera en la mesa">
       <div className="mesa-cartas__grupo">
         <h3 className="mesa-cartas__titulo">
-          Mazo ·
-          {cartasEnMazo}
+          {`Mazo · ${cartasEnMazo}`}
         </h3>
         <button
           type="button"

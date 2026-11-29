@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { obtenerEstadisticasGlobales } from '../services/api.js';
+import { conectarSocket } from '../services/socket.js';
 import './Estadisticas.css';
 
 const ETIQUETAS_ESTADO = {
@@ -44,21 +45,38 @@ function Estadisticas({ usuario }) {
   const [recargando, setRecargando] = useState(false);
   const [metricaGrafico, setMetricaGrafico] = useState('puntaje');
 
+  // Mantiene métricas y ranking actualizados en tiempo real mediante el canal lobby
+  // cuando se crean, inician, finalizan o cancelan partidas, además de permitir recarga manual.
   useEffect(() => {
     let vigente = true;
 
     async function cargar() {
       try {
         const respuesta = await obtenerEstadisticasGlobales();
-        if (vigente) setDatos(respuesta);
+        if (vigente) {
+          setDatos(respuesta);
+          setError('');
+        }
       } catch (e) {
         if (vigente) setError(e.message || 'No pudimos cargar las estadísticas globales.');
       }
     }
 
+    const socket = conectarSocket();
+    const unirseAlLobby = () => socket.emit('lobby:unirse', null, cargar);
+
     cargar();
-    return () => { vigente = false; };
-  }, []);
+    unirseAlLobby();
+    socket.on('connect', unirseAlLobby);
+    socket.on('salas:actualizadas', cargar);
+
+    return () => {
+      vigente = false;
+      socket.off('connect', unirseAlLobby);
+      socket.off('salas:actualizadas', cargar);
+      socket.emit('lobby:salir');
+    };
+  }, [usuario]);
 
   async function manejarRecarga() {
     setRecargando(true);
@@ -321,12 +339,7 @@ function Estadisticas({ usuario }) {
             <div className="panel-grafico__cabecera">
               <h3>Distribución de partidas</h3>
               <span className="panel-grafico__total">
-                {resumen.total_partidas}
-                {' '}
-                registradas ·
-                {resumen.total_jugadas_registradas}
-                {' '}
-                jugadas
+                {`${resumen.total_partidas} registradas · ${resumen.total_jugadas_registradas} jugadas`}
               </span>
             </div>
 

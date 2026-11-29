@@ -9,6 +9,7 @@ function Inicio({ usuario }) {
         <div>
           <h1>
             Conecta
+            {' '}
             <span className="portada__naranja">Europa</span>
           </h1>
           <p className="portada__lema etiqueta">Construye · Conecta · Compite</p>

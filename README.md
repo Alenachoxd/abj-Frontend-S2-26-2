@@ -17,9 +17,10 @@
 
 ### Resumen de Funcionalidades — Entrega 5
 - **Partida multijugador en tiempo real sin *polling*:** sincronización instantánea del listado de salas (`lobby`), sala de espera (`sala_<id>`) y tablero activo (`partida_<id>`) mediante `socket.io-client` y confirmaciones `ack`.
+- **Paneles de administración y moderación (`/admin` y `/moderacion`):** vistas dedicadas por rol protegidas con `RutaAdministrador` y `RutaModerador` (accesos condicionales en `Barra.jsx`), con métricas globales del sistema, suspensión temporal, baneo, levantamiento de sanciones, cambio de rol, baja de cuentas, cancelación de partidas en curso y bitácora de moderación.
 - **Gestión de sesiones, roles y sanciones en vivo:** autenticación JWT persistente en `localStorage`, protección de rutas privadas (`RutaPrivada`), expulsión instantánea ante sanciones (`cuenta:sancionada` en `usuario_<id>` / `403 CUENTA_SANCIONADA`) y respaldo RBAC completo en el backend (`jugador < moderador < administrador`).
 - **Historial y bitácora personal (`/perfil`):** resumen de rendimiento, historial de partidas y bitácora de las últimas 100 acciones del usuario autenticado.
-- **Dashboard estadístico global (`/estadisticas`):** tarjetas KPI de la comunidad, tabla Leaderboard Top 10 con medallas y barras `<progress>` nativas, gráficos comparativos (`Puntaje vs. líder`, `Tasa de victoria` y distribución de partidas) sin estilos inline, y tabla de actividad reciente.
+- **Dashboard estadístico global (`/estadisticas`):** tarjetas KPI de la comunidad, tabla Leaderboard Top 10 con medallas y barras `<progress>` nativas, gráficos comparativos (`Puntaje vs. líder`, `Tasa de victoria` y distribución de partidas) sin estilos inline, actualización automática vía WebSocket (`salas:actualizadas` en `lobby`) y tabla de actividad reciente.
 - **Calidad de código y despliegue:** cumplimiento estricto de **ESLint con guía Airbnb** (`0` errores), `0%` de estilos inline en JSX y enrutamiento SPA en Vercel (`vercel.json`).
 
 ---
@@ -97,9 +98,9 @@ También se puede entrar a la partida ya sembrada (sala *Rutas del Danubio*) ini
 - **Maquetación con HTML Semántico:** Estructura basada en significado y accesibilidad (`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<form>`, `<fieldset>`, `<label>`, `<progress>`, etc.).
 - **Distribución de Layouts con Flexbox y CSS Grid.**
 - **Estética Dark Mode (Ambientación de Posguerra):** Paleta oscura (`#0d1014`, `#161b21`, `#2a313b`) con acentos ámbar/naranja (`#f5a524`) para los elementos interactivos.
-- **Enrutamiento SPA:** `react-router-dom` (`Routes`, `Route`, `Link`, `useNavigate`, `Navigate`) y reescritura hacia `/index.html` en Vercel (`vercel.json`). La sesión (usuario y token JWT) se guarda en `localStorage` desde `src/services/sesion.js`, así que sobrevive a una recarga de la página; al cargar se descarta si el token ya venció, y si el servidor responde `401` o `403 CUENTA_SANCIONADA`, la sesión se cierra automáticamente. El token se adjunta en `Authorization: Bearer <token>` desde `src/services/api.js` (cuya URL base normaliza barras finales de `VITE_API_URL`) y en el handshake de Socket.io. Las rutas privadas (`/perfil`, `/crear-sala`, `/sala/:salaId`, `/juego`) están envueltas en `RutaPrivada`, que redirige a `/login` y, tras iniciar sesión, vuelve a la ruta pedida. Las vistas públicas incluyen `/`, `/reglas`, `/nosotros`, `/buscar-partida`, `/estadisticas`, `/login`, `/signup` y `/registro`.
-- **Sin datos simulados:** Todo lo que se muestra viene del backend por HTTP (`src/services/api.js`, con `fetch`): usuarios, salas, el tablero completo (ciudades, rutas y su dibujo), el estado de cada partida, historial personal y estadísticas globales. El servidor es el árbitro del juego: el cliente solo envía la jugada que el usuario eligió y muestra el estado que el servidor devuelve.
-- **Tiempo real con WebSockets (`Socket.io`), sin polling:** `src/services/socket.js` conecta `socket.io-client` al servidor backend autenticándose en el handshake mediante `{ auth: { token } }` (sin sesión se conecta como anónimo, solo para el listado de salas). `BuscarPartida.jsx` se suscribe a `lobby` (`salas:actualizadas`), `Sala.jsx` a `sala_${salaId}` (`sala:actualizada`, `partida:iniciada`), `Juego.jsx` a `partida_${partidaId}` (`partida:actualizada`) y `App.jsx` escucha eventos personales en `usuario_${usuarioId}` (`cuenta:sancionada`). Ninguna vista consulta periódicamente al servidor: los turnos vencidos los procesa el reloj de turnos del backend y llegan como eventos. Cada vez que el servidor confirma una suscripción (ack), también tras una reconexión, la vista pide el estado por HTTP una vez para no perder cambios ocurridos mientras el socket no escuchaba.
+- **Enrutamiento SPA:** `react-router-dom` (`Routes`, `Route`, `Link`, `useNavigate`, `Navigate`) y reescritura hacia `/index.html` en Vercel (`vercel.json`). La sesión (usuario y token JWT) se guarda en `localStorage` desde `src/services/sesion.js`, así que sobrevive a una recarga de la página; al cargar se descarta si el token ya venció, y si el servidor responde `401` o `403 CUENTA_SANCIONADA`, la sesión se cierra automáticamente. El token se adjunta en `Authorization: Bearer <token>` desde `src/services/api.js` (cuya URL base normaliza barras finales de `VITE_API_URL`) y en el handshake de Socket.io. Las rutas privadas (`/perfil`, `/crear-sala`, `/sala/:salaId`, `/juego`) están envueltas en `RutaPrivada`, y los paneles por rol en `RutaAdministrador` (`/admin`) y `RutaModerador` (`/moderacion`), redirigiendo a `/login` sin sesión o denegando el acceso si el rol no alcanza. Las vistas públicas incluyen `/`, `/reglas`, `/nosotros`, `/buscar-partida`, `/estadisticas`, `/login`, `/signup` y `/registro`.
+- **Sin datos simulados:** Todo lo que se muestra viene del backend por HTTP (`src/services/api.js`, con `fetch`): usuarios, salas, el tablero completo (ciudades, rutas y su dibujo), el estado de cada partida, historial personal, moderación y estadísticas globales. El servidor es el árbitro del juego: el cliente solo envía la jugada que el usuario eligió y muestra el estado que el servidor devuelve.
+- **Tiempo real con WebSockets (`Socket.io`), sin polling:** `src/services/socket.js` conecta `socket.io-client` al servidor backend autenticándose en el handshake mediante `{ auth: { token } }` (sin sesión se conecta como anónimo, solo para el canal `lobby`). `BuscarPartida.jsx` y `Estadisticas.jsx` se suscriben a `lobby` (`salas:actualizadas`), `Sala.jsx` a `sala_${salaId}` (`sala:actualizada`, `partida:iniciada`), `Juego.jsx` a `partida_${partidaId}` (`partida:actualizada`) y `App.jsx` escucha eventos personales en `usuario_${usuarioId}` (`cuenta:sancionada`). Ninguna vista consulta periódicamente al servidor: los turnos vencidos los procesa el reloj de turnos del backend y llegan como eventos. Cada vez que el servidor confirma una suscripción (ack), también tras una reconexión, la vista pide el estado por HTTP una vez para no perder cambios ocurridos mientras el socket no escuchaba.
 - **Ubicación de los jugadores:** el jugador local se dibuja abajo y los rivales alrededor del tablero en el orden de turno (sentido horario): izquierda, arriba y derecha.
 
 ### 2.1 Estructura Modular del Proyecto
@@ -132,16 +133,19 @@ abj-Frontend-S2-26-2/
 │   │   ├── RelojPartida/                  # Cronómetro visual de planificación y turno
 │   │   ├── ResultadosPartida/             # Posiciones y desglose de puntajes finales
 │   │   ├── Tablero/                       # Mapa SVG, geometría y trazado de rutas
-│   │   ├── Barra.jsx / Barra.css          # Barra de navegación principal y enlace a estadísticas/perfil
+│   │   ├── Barra.jsx / Barra.css          # Barra de navegación principal (incluye accesos por rol)
+│   │   ├── RutaAdministrador.jsx          # Guardián de ruta exclusivo para rol administrador (/admin)
+│   │   ├── RutaModerador.jsx              # Guardián de ruta para moderadores y administradores (/moderacion)
 │   │   └── RutaPrivada.jsx                # Guardián de rutas protegidas con retorno tras login
 │   ├── hooks/
 │   │   └── useReloj.js                    # Temporizador sincronizado con timestamps del servidor
 │   ├── pages/                             # Vistas asociadas a las rutas SPA
 │   │   ├── Juego/                         # Partida en curso: tablero, mesa, rivales y paneles
+│   │   ├── Admin.jsx / .css               # Paneles de administración (/admin) y moderación (/moderacion)
 │   │   ├── Auth.module.css                # Estilos compartidos de Login y Signup
 │   │   ├── BuscarPartida.jsx / .css       # Salas públicas y búsqueda por código (canal lobby)
 │   │   ├── CrearSala.jsx / .css           # Formulario de creación de sala
-│   │   ├── Estadisticas.jsx / .css        # Dashboard estadístico global y Leaderboard Top 10
+│   │   ├── Estadisticas.jsx / .css        # Dashboard estadístico global (canal lobby) y Top 10
 │   │   ├── Inicio.jsx / .css              # Landing page
 │   │   ├── Login.jsx                      # Inicio de sesión (incluye avisos de sanción)
 │   │   ├── Nosotros.jsx / .css            # Presentación del equipo
@@ -562,8 +566,8 @@ El cliente establece conexión WebSocket desde `src/services/socket.js` usando `
 
 | Dirección | Evento | Carga útil / `ack` | Canal | Descripción |
 |---|---|---|---|---|
-| Cliente → Servidor | `lobby:unirse` | `_datos` + ack `{ ok: true }` | `lobby` | Suscribe `BuscarPartida.jsx` al listado de salas (también sin sesión) |
-| Cliente → Servidor | `lobby:salir` | — | `lobby` | Desuscribe al salir del listado |
+| Cliente → Servidor | `lobby:unirse` | `_datos` + ack `{ ok: true }` | `lobby` | Suscribe `BuscarPartida.jsx` y `Estadisticas.jsx` al canal `lobby` (también sin sesión) |
+| Cliente → Servidor | `lobby:salir` | — | `lobby` | Desuscribe al salir de las vistas del canal `lobby` |
 | Cliente → Servidor | `sala:unirse` | `salaId` o `{ salaId \| sala_id }` + ack `{ ok }` | `sala_<id>` | Suscribe la vista `Sala.jsx` al canal `sala_${salaId}`; el servidor confirma con `{ ok }` |
 | Cliente → Servidor | `sala:salir` | `salaId` o `{ salaId \| sala_id }` | `sala_<id>` | Desuscribe al salir de la sala de espera |
 | Cliente → Servidor | `partida:unirse` | `partidaId` o `{ partidaId \| partida_id }` + ack `{ ok }` | `partida_<id>` | Suscribe la vista `Juego.jsx` al canal `partida_${partidaId}`; el servidor confirma con `{ ok }` |
@@ -571,7 +575,7 @@ El cliente establece conexión WebSocket desde `src/services/socket.js` usando `
 | Servidor → Cliente | `sala:actualizada` | Objeto público de sala o estado `en_curso` / `cerrada` (`eliminada: true`) | `sala_<id>` | Sincroniza participantes y estado `listo` en tiempo real |
 | Servidor → Cliente | `partida:iniciada` | `{ sala_id, partida_id }` | `sala_<id>` | Navega automáticamente a `/juego` al iniciar partida |
 | Servidor → Cliente | `partida:actualizada` | `{ partida_id, estado, fase?, es_ronda_final?, turno, ganador_jugador_id, tipo_accion }` | `partida_<id>` | Recarga al instante `EstadoPartida` tras jugadas, abandono, turno vencido (`turno_agotado`) o fin/cancelación de partida |
-| Servidor → Cliente | `salas:actualizadas` | `{}` | `lobby` | Recarga el listado de salas (`GET /api/salas`) |
+| Servidor → Cliente | `salas:actualizadas` | `{}` | `lobby` | Recarga el listado de salas (`GET /api/salas`) y actualiza las métricas globales en `Estadisticas.jsx` (`GET /api/estadisticas/global`) |
 | Servidor → Cliente | `cuenta:sancionada` | `{ sancion, message }` | `usuario_<id>` | La cuenta fue sancionada: `App.jsx` cierra la sesión y `/login` muestra el motivo. El servidor desconecta el socket justo después |
 
 ---
@@ -627,10 +631,11 @@ El cliente establece conexión WebSocket desde `src/services/socket.js` usando `
 - La sanción también llega por WebSocket (`cuenta:sancionada`) en el momento en que un moderador la aplica, así que el jugador sale aunque no esté haciendo nada. Si vuelve con una sesión guardada, el servidor rechaza la conexión del socket con el mismo motivo.
 - El aviso vive en el estado de `App.jsx` y no en el de la navegación: así no se pierde cuando `RutaPrivada` también redirige al login.
 
-### 4.6 Perfil Personal, Dashboard Estadístico Global, ESLint Airbnb y Despliegue SPA (Entrega 5)
+### 4.6 Paneles de Administración/Moderación, Perfil, Dashboard Global y ESLint Airbnb (Entrega 5)
 
+- **Paneles de administración y moderación (`/admin` y `/moderacion`):** `Admin.jsx` / `Admin.css`, `RutaAdministrador.jsx`, `RutaModerador.jsx` y las operaciones `/api/admin/*` en `src/services/api.js` habilitan las acciones de moderación por jerarquía de rol (suspensión temporal, baneo, levantamiento, cancelación de partidas en curso, cambio de rol y baja definitiva para administradores), además de métricas generales y bitácora de moderación.
 - **Perfil e historial personal (`/perfil`):** `Perfil.jsx` consulta `GET /api/usuarios/:id/historial` y `GET /api/usuarios/:id/bitacora`, presentando estadísticas personales, tabla de partidas disputadas y bitácora de las últimas 100 acciones del usuario.
-- **Dashboard estadístico global (`/estadisticas`):** `Estadisticas.jsx` y `Estadisticas.css` consumen `GET /api/estadisticas/global` para desplegar tarjetas KPI de la comunidad, tabla Leaderboard Top 10, gráficos comparativos (`Puntaje vs. líder`, `Tasa de victoria` y distribución por estado) usando etiquetas HTML nativas `<progress>` con **0% de estilos inline**, y listado de actividad reciente.
+- **Dashboard estadístico global (`/estadisticas`):** `Estadisticas.jsx` y `Estadisticas.css` consumen `GET /api/estadisticas/global` (con recarga automática en tiempo real vía `salas:actualizadas` en el canal `lobby` y botón manual) para desplegar tarjetas KPI de la comunidad, tabla Leaderboard Top 10, gráficos comparativos (`Puntaje vs. líder`, `Tasa de victoria` y distribución por estado) usando etiquetas HTML nativas `<progress>` con **0% de estilos inline**, y listado de actividad reciente.
 - **Calidad de código (ESLint Airbnb):** migración de linting a `.eslintrc.cjs` (`eslint-config-airbnb`) verificable mediante `npm run lint` con `0` errores y `0` advertencias.
 - **Cierre de despliegue en Vercel (`https://conecta-europa.vercel.app`):** normalización de barras finales de `VITE_API_URL` en `src/services/api.js`, configuración `.env.example` documentada y reescritura SPA garantizada mediante `vercel.json`.
 - **Declaración de uso de IA actualizada:** documentada en [docs/Declaracion_ia.md](docs/Declaracion_ia.md).

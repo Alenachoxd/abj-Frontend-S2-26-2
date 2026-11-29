@@ -12,10 +12,7 @@ function ManoJugador({ mano }) {
   return (
     <section className="mano-jugador" aria-label="Tu mano">
       <h3 className="mano-jugador__titulo">
-        Tu mano ·
-        {total}
-        {' '}
-        {total === 1 ? 'carta' : 'cartas'}
+        {`Tu mano · ${total} ${total === 1 ? 'carta' : 'cartas'}`}
       </h3>
       {grupos.length === 0 ? (
         <p className="mano-jugador__vacia">No tienes cartas.</p>

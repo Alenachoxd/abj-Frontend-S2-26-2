@@ -8,10 +8,7 @@ function DesafiosJugador({ desafios, desafioResaltadoId, onResaltar }) {
   return (
     <section className="desafios-jugador" aria-label="Tus desafíos">
       <h3 className="desafios-jugador__titulo">
-        Tus desafíos ·
-        {completados}
-        /
-        {desafios.length}
+        {`Tus desafíos · ${completados}/${desafios.length}`}
       </h3>
       <ul className="desafios-jugador__lista">
         {desafios.map((d) => {
