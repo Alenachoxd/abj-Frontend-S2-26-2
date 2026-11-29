@@ -59,7 +59,7 @@ function Barra({ usuarioActivo, usuario, onCerrarSesion }) {
 
         {sesion ? (
           <div className="sesion">
-            <span className="saludo">¡Hola, {sesion.nombre_usuario}!</span>
+            <Link to="/perfil" className="saludo">¡Hola, {sesion.nombre_usuario}!</Link>
             <button type="button" className="boton boton-rojo" onClick={onCerrarSesion}>
               Cerrar sesión
             </button>

@@ -1,0 +1,119 @@
+/* Sección personal: cifras del jugador, su historial de partidas y su bitácora */
+.perfil h1 {
+  margin-bottom: 1.5rem;
+}
+
+.perfil h2 {
+  margin-top: 2.5rem;
+}
+
+.perfil__vacio {
+  margin: 1rem 0;
+  opacity: 0.75;
+}
+
+/* Fila de cifras: se acomoda sola en pantallas angostas */
+.perfil__cifras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfil__cifras li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 7rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+}
+
+.perfil__cifras strong {
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.perfil__cifras span {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.perfil .tabla-scroll {
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.tabla-historial {
+  min-width: 34rem;
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+}
+
+.perfil .tabla-historial thead th {
+  position: sticky;
+  top: 0;
+  background-color: var(--fondo);
+}
+
+.tabla-historial th,
+.tabla-historial td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--borde);
+}
+
+.marca-resultado {
+  padding: 0.15rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+  border: 1px solid currentColor;
+}
+
+.marca-resultado--ganada {
+  color: #1b7f3b;
+}
+
+.marca-resultado--perdida {
+  color: #a32b2b;
+}
+
+.marca-resultado--abandonada,
+.marca-resultado--cancelada {
+  color: #6b6b6b;
+}
+
+.marca-resultado--en_curso {
+  color: #b06a00;
+}
+
+.perfil__acciones {
+  max-height: 20rem;
+  overflow-y: auto;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.perfil__accion {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--borde);
+}
+
+.perfil__partida,
+.perfil__turno {
+  flex-shrink: 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.perfil__turno {
+  min-width: 2rem;
+}

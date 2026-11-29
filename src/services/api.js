@@ -125,3 +125,11 @@ export const comprarPermiso = (partidaId, datos) => jugar(partidaId, 'comprar_pe
 // PATCH /api/partidas/{id}/jugadores/{jugador_id} con { estado: "abandonado" }
 export const abandonarPartida = (partidaId, jugadorId) =>
   pedir('PATCH', `/partidas/${partidaId}/jugadores/${jugadorId}`, { estado: 'abandonado' })
+
+// --- Perfil ---
+
+// GET /api/usuarios/{id}/historial: partidas jugadas del usuario y su resumen
+export const obtenerHistorial = usuarioId => pedir('GET', `/usuarios/${usuarioId}/historial`)
+
+// GET /api/usuarios/{id}/bitacora: últimas acciones del usuario y sus totales
+export const obtenerBitacora = usuarioId => pedir('GET', `/usuarios/${usuarioId}/bitacora`)
