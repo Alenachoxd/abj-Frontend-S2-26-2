@@ -186,3 +186,88 @@ function cerrarSesion() {
    Se auditaron los hooks `useEffect` en `Sala.jsx` y `Juego.jsx` para garantizar el retorno de limpieza (`off` de cada evento y emisión de `sala:salir` / `partida:salir`) evitando múltiples recargas tras navegar entre vistas.
 3. **Conservación del polling HTTP como respaldo:**  
    A pesar de contar con actualización instantánea por WebSocket, el equipo optó por conservar los intervalos de respaldo (`3s` en sala de espera y `2s` en partida) para tolerar reconexiones o cortes temporales de red sin congelar la UI.
+
+---
+
+## Entrega 5: Despliegue en Producción, Dashboard Estadístico Global, ESLint Airbnb y Documentación Final
+
+### 1. Alcance y contexto
+
+Durante la **Entrega 5** en el repositorio `abj-Frontend-S2-26-2`, se emplearon herramientas de inteligencia artificial como apoyo técnico en cuatro bloques concretos:
+
+- **Cierre de despliegue SPA en producción (Vercel + Render):** verificación de reescrituras SPA en `vercel.json` para evitar errores `404` al recargar rutas internas en `https://conecta-europa.vercel.app`, normalización de barras finales de `VITE_API_URL` en `src/services/api.js` hacia `https://abj-backend-s2-26-2.onrender.com/api`, verificación de CORS y documentación en `.env.example`.
+- **Dashboard Estadístico Global (`/estadisticas`):** implementación de `src/pages/Estadisticas.jsx` y `src/pages/Estadisticas.css`, registro de ruta pública en `src/App.jsx`, accesos en `src/components/Barra.jsx` y cliente `obtenerEstadisticasGlobales()` en `src/services/api.js` (tarjetas KPI comunitarias, Leaderboard Top 10 con medallas, selector interactivo entre *Puntaje vs. líder* y *Tasa de victoria*, distribución de partidas y actividad reciente).
+- **Barrido de estilos inline y estandarización ESLint Airbnb:** verificación de **0% de estilos inline** en todos los componentes JSX (utilizando exclusivamente clases CSS y etiquetas nativas `<progress>` en gráficos dinámicos), configuración de `.eslintrc.cjs` con `eslint-config-airbnb` + `airbnb/hooks` (`.eslintignore` y script `"lint": "eslint . --ext .js,.jsx"`) y corrección completa hasta alcanzar `0` errores y `0` advertencias.
+- **Documentación final:** actualización de `README.md`, ampliación de `docs/protocolo.md` (endpoints de historial, bitácora, estadísticas, administración completa y WebSockets en los 4 canales sin *polling*) y registro de esta Entrega 5.
+
+### 2. Registro de interacción
+
+#### Prompts representativos utilizados
+
+```text
+Prompt representativo 1 — Dashboard Estadístico Global sin estilos inline:
+"Sobre abj-Frontend-S2-26-2 (React + Vite + React Router, JavaScript ES6+, prohibido TypeScript,
+frameworks CSS externos y prohibido usar style={{ ... }}), crea src/pages/Estadisticas.jsx y
+src/pages/Estadisticas.css conectados a GET /api/estadisticas/global mediante src/services/api.js.
+Muestra tarjetas KPI, Leaderboard Top 10 con medallas y gráficos comparativos usando únicamente
+clases CSS y etiquetas nativas <progress>. Registra /estadisticas en App.jsx y Barra.jsx."
+```
+
+```text
+Prompt representativo 2 — ESLint Airbnb React y Documentación Entrega 5:
+"Configura ESLint con eslint-config-airbnb en abj-Frontend-S2-26-2 (.eslintrc.cjs), barre todo src/
+confirmando cero estilos inline y corrige todos los warnings/errores de React, react-hooks y
+jsx-a11y para lograr 0 errores en npm run lint y build limpio en npm run build. Luego actualiza
+README.md, docs/protocolo.md y docs/Declaracion_ia.md sin alterar código fuente."
+```
+
+#### Fragmentos (*snippets*) técnicos representativos
+
+**Barras comparativas accesibles con `<progress>` nativo sin estilos inline (`src/pages/Estadisticas.jsx`):**
+
+```jsx
+<progress
+  className={claseBarraComparativa(metricaGrafico)}
+  value={valorBarra}
+  max={100}
+  aria-label={`${jugador.nombre_usuario}: ${detalleTexto}`}
+/>
+```
+
+**Normalización de `VITE_API_URL` para despliegue seguro en Vercel (`src/services/api.js`):**
+
+```javascript
+const URL_API = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
+```
+
+**Configuración ESLint Airbnb para Vite + React (`abj-Frontend-S2-26-2/.eslintrc.cjs`):**
+
+```javascript
+module.exports = {
+  env: { browser: true, es2022: true },
+  extends: ['airbnb', 'airbnb/hooks'],
+  rules: {
+    'linebreak-style': 'off',
+    'react/react-in-jsx-scope': 'off',
+    'react/prop-types': 'off',
+    'import/extensions': ['error', 'ignorePackages', { js: 'always', jsx: 'always' }],
+    'jsx-a11y/label-has-associated-control': ['error', { assert: 'either' }],
+    camelcase: ['error', { properties: 'never', ignoreDestructuring: true }],
+  },
+};
+```
+
+#### Evidencias y respaldos adjuntos (espacio reservado)
+
+- `[Espacio para captura]` Guardar en `docs/capturas/e5-dashboard-estadisticas.png` la vista `/estadisticas` renderizada en producción (`https://conecta-europa.vercel.app/estadisticas`).
+- `[Espacio para captura]` Guardar en `docs/capturas/e5-eslint-airbnb-frontend.png` la ejecución de `npm run lint` (`0` errores) y `npm run build`.
+- `[Espacio para enlace/captura]` Adjuntar captura o enlace de la sesión de trabajo con la IA empleada durante el barrido de reglas Airbnb y el diseño de `Estadisticas.jsx`.
+
+### 3. Aporte y análisis crítico del equipo
+
+1. **Gráficos de barras dinámicas sin estilos inline (`<progress>` + CSS modular):**  
+   Ante la prohibición estricta de la rúbrica sobre `style={{ width: ... }}` en React, cualquier librería o div calculado por estilo inline habría incumplido el criterio de evaluación. El equipo reemplazó las barras basadas en estilos dinámicos por elementos HTML5 `<progress value={...} max={100}>` estilizados con pseudo-elementos `::-webkit-progress-value` / `::-moz-progress-bar` en `Estadisticas.css`, logrando accesibilidad nativa (`aria-label`), compatibilidad dark mode y **0% de estilos inline** en todo `src/`.
+2. **Resolución de conflictos ESLint + Vite/ESM y corrección manual de hooks/accesibilidad:**  
+   Se fijó `eslint@^8.57.1` compatible con `eslint-config-airbnb@19.0.4` y `eslint-config-airbnb/hooks` en `.eslintrc.cjs`. Al auditar todo `src/`, el equipo ajustó manualmente extensiones de importación explícitas requeridas por Vite (`import/extensions`), controles `jsx-a11y`, dependencias en `useEffect` (`react-hooks/exhaustive-deps`) y eliminación de mutaciones directas (`no-param-reassign`), además de comprobar `npm run build` sobre `125` módulos sin regresiones visuales.
+3. **Validación en producción e integración con ramas de compañeros:**  
+   Tras el despliegue en Vercel se verificó en vivo el enrutamiento SPA (p. ej. recarga directa en `/reglas` respondiendo `200 OK`) y la respuesta CORS desde Render (`/api/estado` y `/socket.io/`). Asimismo, se realizó `git rebase` limpio sobre las vistas de compañeros (`Perfil.jsx`) y se actualizó [`docs/protocolo.md`](./protocolo.md) eliminando toda referencia desactualizada a la URL antigua de pruebas o al antiguo *polling* HTTP.

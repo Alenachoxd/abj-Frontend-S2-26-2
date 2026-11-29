@@ -8,7 +8,7 @@ Contratos de datos entre el frontend (React) y el backend (Koa) mediante una API
 
 - API REST bajo el prefijo `/api` (en producción: `https://abj-backend-s2-26-2.onrender.com/api`). Todos los cuerpos van en JSON (`Content-Type: application/json`).
 - **Recursos, no acciones:** las URLs nombran entidades (`salas`, `participantes`, `partidas`, `jugadores`, `jugadas`) y el método HTTP indica la operación (`GET` consulta, `POST` crea, `PATCH` actualiza parcialmente, `DELETE` elimina).
-- Las rutas protegidas (🔒) autentican al usuario mediante un token JWT enviado en la cabecera `Authorization: Bearer <token>` (obtenido en `POST /api/auth/registro` o `POST /api/auth/login`). Las rutas administrativas (`/api/admin/*`) exigen además que el usuario posea el rol `administrador` (`403 Forbidden` si tiene rol `jugador`, `401 Unauthorized` si falta el token o es inválido).
+- Las rutas protegidas (🔒) autentican al usuario mediante un token JWT enviado en la cabecera `Authorization: Bearer <token>` (obtenido en `POST /api/auth/registro` o `POST /api/auth/login`). Las rutas de moderación (`/api/admin/*`) exigen rol `moderador` o `administrador` (`403 Forbidden` si tiene rol `jugador`, `401 Unauthorized` si falta el token o es inválido), y las acciones de cambio de rol o baja de cuentas exigen específicamente rol `administrador`.
 - Claves en `snake_case`, coherentes con el modelo ER. Fechas en formato ISO 8601 (UTC).
 - Colores de carta válidos: `morado`, `azul`, `naranja`, `blanco`, `verde`, `amarillo`, `negro`, `rojo`, `comodin`. Las rutas usan esos 8 colores más `gris`.
 - Colores de jugador: `verde`, `negro`, `azul`, `rojo`, `amarillo` (uno por asiento en la mesa).
@@ -25,6 +25,8 @@ Contratos de datos entre el frontend (React) y el backend (Koa) mediante una API
 | `POST` | `/api/auth/login` | Iniciar sesión | `200` |
 | `GET` | `/api/usuarios/:id` | Perfil público (el correo solo lo ve su dueño) | `200` |
 | `GET` | `/api/usuarios/:nombre_usuario/sala` | Sala en espera o en curso del usuario (o `null`) | `200` |
+| `GET` 🔒 | `/api/usuarios/:id/historial` | Historial personal de partidas y métricas de rendimiento (solo dueño) | `200` |
+| `GET` 🔒 | `/api/usuarios/:id/bitacora` | Últimas 100 acciones personales (filtro opcional `?partida_id=`) | `200` |
 | `PATCH` 🔒 | `/api/usuarios/:id` | Actualizar la propia cuenta | `200` |
 | `DELETE` 🔒 | `/api/usuarios/:id` | Eliminar la propia cuenta | `200` |
 | `GET` | `/api/salas` | Salas públicas en espera o en curso | `200` |
@@ -42,10 +44,19 @@ Contratos de datos entre el frontend (React) y el backend (Koa) mediante una API
 | `GET` | `/api/partidas/:id/jugadas` | Historial de jugadas de la partida | `200` |
 | `POST` 🔒 | `/api/partidas/:id/jugadas` | Hacer una jugada en el turno propio | `201` |
 | `GET` | `/api/tablero` | Ciudades, rutas y puntos por longitud | `200` |
+| `GET` | `/api/estadisticas/global` | Métricas de la comunidad, leaderboard Top 10, distribución y actividad | `200` |
 | `GET` | `/api/estado` | Verificar que el servidor responde | `200` |
-| `GET` 🔒 | `/api/admin/usuarios` | Listado administrativo de usuarios (rol `administrador`) | `200` |
-| `GET` 🔒 | `/api/admin/partidas` | Listado administrativo de partidas (rol `administrador`) | `200` |
-| `GET` 🔒 | `/api/admin/resumen` | Resumen de métricas globales del sistema (rol `administrador`) | `200` |
+| `GET` 🔒 | `/api/admin/resumen` | Resumen de métricas globales del sistema (rol `moderador`) | `200` |
+| `GET` 🔒 | `/api/admin/usuarios` | Listado de usuarios y sanciones (filtros `?buscar=`, `?rol=`, `?estado=`) | `200` |
+| `GET` 🔒 | `/api/admin/usuarios/:id` | Ficha detallada de una cuenta y sus acciones de moderación | `200` |
+| `POST` 🔒 | `/api/admin/usuarios/:id/sancion` | Aplicar suspensión temporal o baneo (`{ tipo, horas?, motivo }`) | `201` |
+| `DELETE` 🔒 | `/api/admin/usuarios/:id/sancion` | Levantar sanción vigente (`{ motivo }`) | `200` |
+| `PATCH` 🔒 | `/api/admin/usuarios/:id/rol` | Cambiar rol `jugador` ↔ `moderador` (solo `administrador`) | `200` |
+| `DELETE` 🔒 | `/api/admin/usuarios/:id` | Dar de baja cuenta sin borrar partidas (solo `administrador`) | `200` |
+| `GET` 🔒 | `/api/admin/partidas` | Listado administrativo de partidas (filtro `?estado=`) | `200` |
+| `PATCH` 🔒 | `/api/admin/partidas/:id` | Cancelar una partida en curso (`{ estado: "cancelada", motivo }`) | `200` |
+| `DELETE` 🔒 | `/api/admin/salas/:id` | Cerrar una sala en espera (`{ motivo }`) | `200` |
+| `GET` 🔒 | `/api/admin/moderacion` | Bitácora de las últimas 100 acciones de moderación | `200` |
 
 ---
 
@@ -296,7 +307,57 @@ Cada jugador solo puede retirarse a sí mismo. Sus cartas van al descarte y sus 
   { "jugada_id": 7, "numero_turno": 1, "jugador_id": 5, "nombre_usuario": "ale_mora", "tipo_accion": "inicio_partida", "descripcion": "Comienza la partida con 3 jugadores. Parte ale_mora", "creada_en": "2026-11-12T14:03:00.000Z" }
 ]
 ```
-`tipo_accion`: `inicio_partida`, `robar_cartas`, `construir_ruta`, `construir_puente`, `puente_pendiente`, `puente_fallido`, `comprar_permiso`, `mejora_desafio_largo`, `inicio_ronda_final`, `turno_agotado`, `abandonar`, `partida_finalizada`.
+`tipo_accion`: `inicio_partida`, `robar_cartas`, `construir_ruta`, `construir_puente`, `puente_pendiente`, `puente_fallido`, `comprar_permiso`, `mejora_desafio_largo`, `inicio_ronda_final`, `turno_agotado`, `abandonar`, `partida_finalizada`, `partida_cancelada`.
+
+### L. Historial y Bitácora Personal — `GET /api/usuarios/:id/historial` y `/bitacora` 🔒
+Solo accesibles para el usuario dueño de la cuenta (`403 NO_AUTORIZADO` si intenta consultar otro ID):
+- `GET /api/usuarios/:id/historial`: retorna `{ usuario, resumen: { partidas_jugadas, partidas_ganadas, partidas_perdidas, partidas_abandonadas, partidas_en_curso, mejor_puntaje, puntaje_promedio }, partidas }`.
+- `GET /api/usuarios/:id/bitacora` (filtro opcional `?partida_id=`): retorna las últimas 100 acciones del usuario en `{ usuario, resumen: { cartas_robadas, rutas_construidas, permisos_comprados }, entradas }`.
+
+### M. Dashboard Estadístico Global — `GET /api/estadisticas/global`
+Endpoint público que consolida métricas reales desde PostgreSQL sin datos simulados:
+```json
+{
+  "resumen": {
+    "jugadores_activos": 14,
+    "total_usuarios": 17,
+    "total_partidas": 8,
+    "partidas_finalizadas": 6,
+    "partidas_en_curso": 1,
+    "partidas_abandonadas": 0,
+    "partidas_canceladas": 1,
+    "total_rutas_construidas": 94,
+    "total_jugadas_registradas": 312,
+    "puntos_acumulados": 1420,
+    "promedio_turnos_por_partida": 26.5,
+    "promedio_rutas_por_partida": 13.4,
+    "puntaje_promedio_final": 84.2
+  },
+  "leaderboard": [
+    {
+      "usuario_id": 3,
+      "nombre_usuario": "ale_mora",
+      "partidas_jugadas": 5,
+      "partidas_finalizadas": 5,
+      "victorias": 4,
+      "derrotas": 1,
+      "abandonos": 0,
+      "win_rate": 80,
+      "puntaje_total": 495,
+      "puntaje_promedio": 99,
+      "mejor_puntaje": 124,
+      "rutas_construidas": 28,
+      "posicion": 1,
+      "porcentaje_sobre_lider": 100
+    }
+  ],
+  "distribucion_partidas": [
+    { "estado": "finalizada", "etiqueta": "Finalizadas", "cantidad": 6, "porcentaje": 75 }
+  ],
+  "actividad_reciente": [],
+  "generado_en": "2026-11-29T12:00:00.000Z"
+}
+```
 
 ---
 
@@ -384,22 +445,31 @@ Cuando termina la ronda final (o queda un solo jugador activo), el servidor calc
 
 A partir de la **Entrega 4**, las vistas activas de sala de espera (`Sala.jsx`) y partida en curso (`Juego.jsx`) complementan la API REST con una conexión WebSocket usando **`socket.io-client`** (`src/services/socket.js`). Desde la **Entrega 5** no hay *polling*: también el listado de salas (`BuscarPartida.jsx`) se actualiza por WebSocket, y los turnos vencidos los avisa el servidor.
 
-### Conexión y Autenticación
+### Conexión, Autenticación y Canales (*Rooms*)
 - **URL base:** derivada de `VITE_API_URL` removiendo el sufijo `/api` (apuntando al mismo servidor HTTP de Koa que monta `Socket.io`, en producción `https://abj-backend-s2-26-2.onrender.com`).
-- **Handshake JWT:** el cliente envía `{ auth: { token } }` con el JWT de la sesión activa; el servidor verifica el token e identifica al socket antes de admitir suscripciones. Sin token la conexión es anónima y solo puede suscribirse a `lobby`.
+- **Handshake JWT:** el cliente envía `{ auth: { token } }` (o cabecera `Authorization: Bearer <token>`) con el JWT de la sesión activa; el servidor verifica el token y rechaza credenciales inválidas con `NO_AUTENTICADO`, o cuentas suspendidas/baneadas/dadas de baja con `CUENTA_SANCIONADA` (`error.data = { sancion, message }`). Sin token la conexión es anónima (`socket.data.usuario = null`) y solo puede suscribirse a `lobby`.
+- **Canales (*Rooms*) vigentes:**
+  - `lobby`: listado global de salas (admite conexiones anónimas y autenticadas).
+  - `sala_<id>`: sala de espera específica (exige sesión).
+  - `partida_<id>`: partida en curso específica (exige sesión).
+  - `usuario_<id>`: canal personal al que se une automáticamente cada socket autenticado para recibir avisos de sanción en todas sus pestañas.
+- **Confirmación (`ack`) + resincronización HTTP:** cada evento `*:unirse` acepta un callback que el servidor invoca con `{ ok: true | false }`. Al recibir la confirmación positiva (incluso tras una reconexión), el cliente realiza un `GET` HTTP puntual para asegurar que no se perdió ningún cambio ocurrido durante la transición.
 
 ### Eventos Implementados
 
-| Dirección | Evento | Carga útil | Descripción |
-|---|---|---|---|
-| Cliente → Servidor | `lobby:unirse` | (+ ack) | Une el socket al canal `lobby` del listado de salas (también sin sesión) |
-| Cliente → Servidor | `lobby:salir` | — | Retira el socket del canal `lobby` |
-| Cliente → Servidor | `sala:unirse` | `salaId` (+ ack) | Une el socket al canal `sala_${salaId}` en la sala de espera; el servidor confirma con `{ ok }` |
-| Cliente → Servidor | `sala:salir` | `salaId` | Retira el socket del canal de la sala al salir de la vista |
-| Cliente → Servidor | `partida:unirse` | `partidaId` (+ ack) | Une el socket al canal `partida_${partidaId}` en el tablero; el servidor confirma con `{ ok }` |
-| Cliente → Servidor | `partida:salir` | `partidaId` | Retira el socket del canal de la partida al desmontar la vista |
-| Servidor → Cliente | `sala:actualizada` | Datos actualizados de la sala | Dispara recarga inmediata del estado de la sala (unión, `listo`, abandono) |
-| Servidor → Cliente | `partida:iniciada` | `{ partida_id, ... }` | Redirige al instante a los jugadores de la sala hacia `/juego/:partidaId` |
-| Servidor → Cliente | `partida:actualizada` | Notificación de cambio en partida | Dispara actualización inmediata del `EstadoPartida` tras jugada, abandono, turno vencido o fin de partida |
-| Servidor → Cliente | `salas:actualizadas` | `{}` | Dispara recarga del listado de salas |
-| Servidor → Cliente | `cuenta:sancionada` | `{ sancion, message }` | La cuenta fue sancionada: `App.jsx` cierra la sesión y el login muestra el motivo. El servidor desconecta el socket justo después |
+| Dirección | Evento | Carga útil / `ack` | Canal | Descripción |
+|---|---|---|---|---|
+| Cliente → Servidor | `lobby:unirse` | `_datos` + ack `{ ok: true }` | `lobby` | Une el socket al canal `lobby` del listado de salas (también sin sesión) |
+| Cliente → Servidor | `lobby:salir` | — | `lobby` | Retira el socket del canal `lobby` |
+| Cliente → Servidor | `sala:unirse` | `salaId` o `{ salaId \| sala_id }` + ack `{ ok }` | `sala_<id>` | Une el socket al canal `sala_<id>` en la sala de espera; el servidor confirma con `{ ok }` |
+| Cliente → Servidor | `sala:salir` | `salaId` o `{ salaId \| sala_id }` | `sala_<id>` | Retira el socket del canal de la sala al salir de la vista |
+| Cliente → Servidor | `partida:unirse` | `partidaId` o `{ partidaId \| partida_id }` + ack `{ ok }` | `partida_<id>` | Une el socket al canal `partida_<id>` en el tablero; el servidor confirma con `{ ok }` |
+| Cliente → Servidor | `partida:salir` | `partidaId` o `{ partidaId \| partida_id }` | `partida_<id>` | Retira el socket del canal de la partida al desmontar la vista |
+| Servidor → Cliente | `salas:actualizadas` | `{}` | `lobby` | Dispara recarga (`GET /api/salas`) al crearse, llenarse, iniciar, finalizar, cancelarse o cerrarse una sala |
+| Servidor → Cliente | `sala:actualizada` | Objeto público de sala (sin `codigo_invitacion`), `{ sala_id, estado: "en_curso", partida_id }`, o `{ sala_id, estado: "cerrada", eliminada: true, cerrada_por_moderacion?: true }` | `sala_<id>` | Sincroniza estado de la sala en tiempo real (unión, `listo`, abandono o cierre) |
+| Servidor → Cliente | `partida:iniciada` | `{ sala_id, partida_id }` | `sala_<id>` | Redirige al instante a los jugadores de la sala hacia `/juego` |
+| Servidor → Cliente | `partida:actualizada` | `{ partida_id, estado, fase?, es_ronda_final?, turno, ganador_jugador_id, tipo_accion }` | `partida_<id>` | Dispara recarga de `EstadoPartida` tras jugada, abandono, turno vencido (`turno_agotado` emitido por `relojTurnos.js`), sanción o cancelación (`partida_cancelada`) |
+| Servidor → Cliente | `cuenta:sancionada` | `{ sancion, message }` | `usuario_<id>` | La cuenta fue sancionada: `App.jsx` cierra la sesión y `/login` muestra el motivo. El servidor desconecta todos los sockets del usuario inmediatamente después |
+
+### Reloj de Turnos en el Servidor
+Cada turno tiene una duración de **120 segundos** administrada por `relojTurnos.js` en el backend (con margen de `250 ms` y recuperación automática tras reinicios del servidor). Cuando expira un turno sin que nadie consulte la partida, el servidor procesa `turno_agotado` en una transacción y emite `partida:actualizada` (y `salas:actualizadas` si la partida finaliza).
