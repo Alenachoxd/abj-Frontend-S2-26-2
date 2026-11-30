@@ -13,6 +13,7 @@
 ### Enlace al Tablero Kanban y Documentación
 - **Tablero Kanban (Trello):** [https://trello.com/invite/b/6a8fb6eea4712edca4062e41/ATTI6ddeeec9079972f7d12e2636150db6d7529A1B07/grupo-abj](https://trello.com/invite/b/6a8fb6eea4712edca4062e41/ATTI6ddeeec9079972f7d12e2636150db6d7529A1B07/grupo-abj)
 - **Especificación del Protocolo JSON y WebSockets:** [`docs/protocolo.md`](docs/protocolo.md)
+- **Modelo Entidad-Relación (ER) Final:** [`docs/Modelo_ER_Final.svg`](docs/Modelo_ER_Final.svg)
 - **Declaración de Uso de IA:** [`docs/Declaracion_ia.md`](docs/Declaracion_ia.md)
 
 ### Resumen de Funcionalidades — Entrega 5
@@ -110,7 +111,7 @@ abj-Frontend-S2-26-2/
 ├── docs/                                  # Documentación técnica y anexos de entregas
 │   ├── capturas/                          # Evidencias visuales de uso de IA y avances
 │   ├── Declaracion_ia.md                  # Declaración de uso de herramientas de IA
-│   ├── Diagrama_de_clases_actualizado.pdf # Modelo de dominio y clases actualizado
+│   ├── Modelo_ER_Final.svg                # Diagrama Entidad-Relación final (14 tablas)
 │   └── protocolo.md                       # Especificación del protocolo JSON y WebSockets
 ├── public/                                # Activos estáticos públicos (favicon, íconos, logo)
 ├── src/
