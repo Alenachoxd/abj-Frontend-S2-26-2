@@ -11,7 +11,7 @@
 - **Backend API en Producción (Render):** [https://abj-backend-s2-26-2.onrender.com/api](https://abj-backend-s2-26-2.onrender.com/api) *(origen Socket.io en tiempo real: `https://abj-backend-s2-26-2.onrender.com`)*
 
 ### Enlace al Tablero Kanban y Documentación
-- **Trello:** [https://trello.com/b/rAcPrUsP/grupo-abj](https://trello.com/b/rAcPrUsP/grupo-abj)
+- **Tablero Kanban (Trello):** [https://trello.com/invite/b/6a8fb6eea4712edca4062e41/ATTI6ddeeec9079972f7d12e2636150db6d7529A1B07/grupo-abj](https://trello.com/invite/b/6a8fb6eea4712edca4062e41/ATTI6ddeeec9079972f7d12e2636150db6d7529A1B07/grupo-abj)
 - **Especificación del Protocolo JSON y WebSockets:** [`docs/protocolo.md`](docs/protocolo.md)
 - **Declaración de Uso de IA:** [`docs/Declaracion_ia.md`](docs/Declaracion_ia.md)
 
