@@ -44,6 +44,11 @@ function App() {
     setSalaActual(null);
   }, []);
 
+  const cerrarSesionManual = useCallback(() => {
+    olvidarSesion();
+    navigate('/', { replace: true });
+  }, [olvidarSesion, navigate]);
+
   // Una cuenta sancionada pierde la sesión y va al login, que muestra el motivo. El aviso
   // vive acá y no en el estado de la navegación: si estaba en una ruta privada, RutaPrivada
   // también redirige al login y esa redirección reemplazaría el estado.
@@ -140,7 +145,7 @@ function App() {
 
   return (
     <>
-      <Barra usuarioActivo={usuarioActivo} onCerrarSesion={olvidarSesion} />
+      <Barra usuarioActivo={usuarioActivo} onCerrarSesion={cerrarSesionManual} />
       <main className={pathname === '/juego' ? 'principal--ancho' : undefined}>
         <Routes>
           <Route path="/" element={suSala || <Inicio usuario={usuarioActivo} />} />
