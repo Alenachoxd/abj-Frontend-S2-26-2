@@ -312,7 +312,7 @@ Cada jugador solo puede retirarse a sí mismo. Sus cartas van al descarte y sus 
 ### L. Historial y Bitácora Personal — `GET /api/usuarios/:id/historial` y `/bitacora` 🔒
 Solo accesibles para el usuario dueño de la cuenta (`403 NO_AUTORIZADO` si intenta consultar otro ID):
 - `GET /api/usuarios/:id/historial`: retorna `{ usuario, resumen: { partidas_jugadas, partidas_ganadas, partidas_perdidas, partidas_abandonadas, partidas_en_curso, mejor_puntaje, puntaje_promedio }, partidas }`.
-- `GET /api/usuarios/:id/bitacora` (filtro opcional `?partida_id=`): retorna las últimas 100 acciones del usuario en `{ usuario, resumen: { cartas_robadas, rutas_construidas, permisos_comprados }, entradas }`.
+- `GET /api/usuarios/:id/bitacora` (filtro opcional `?partida_id=`): retorna las últimas 100 acciones del usuario (sin `partida_cancelada`, que es de un moderador) en `{ usuario, resumen: { cartas_robadas, rutas_construidas, permisos_comprados }, entradas }`.
 
 ### M. Dashboard Estadístico Global — `GET /api/estadisticas/global`
 Endpoint público que consolida métricas reales desde PostgreSQL sin datos simulados. Las partidas con estado `en_curso` **no** suman puntajes ni estadísticas de jugador en `leaderboard`, `puntos_acumulados` ni `puntaje_promedio_final` (evitando filtrar puntajes parciales de partidas activas); su conteo se refleja únicamente en `total_partidas`, `partidas_en_curso`, `distribucion_partidas` y `actividad_reciente`:

@@ -241,7 +241,6 @@ function Admin({ usuario, modo = 'administracion' }) {
               <select value={rolNuevo} onChange={(e) => setRolNuevo(e.target.value)}>
                 <option value="jugador">jugador</option>
                 <option value="moderador">moderador</option>
-                <option value="administrador">administrador</option>
               </select>
             </label>
             )}

@@ -32,6 +32,11 @@ function Sala({
     async function entrar() {
       try {
         const respuesta = await unirseASala(salaId, codigo);
+        if (respuesta.estado === 'cerrada') {
+          onSalir();
+          setError('Esta sala ya se cerró.');
+          return;
+        }
         setSala({ ...respuesta });
         setDentro(true);
         if (respuesta.estado === 'en_curso') {
@@ -40,6 +45,9 @@ function Sala({
           onEntrar(salaId);
         }
       } catch (e) {
+        // La sala ya no existe (la cerraron mientras estaba en otra página): si siguiera
+        // como su sala actual, el inicio lo mandaría de vuelta acá
+        if (e.status === 404) onSalir();
         setError(e.message);
       }
     }
@@ -47,7 +55,7 @@ function Sala({
     if (!enOtraSala) {
       entrar();
     }
-  }, [salaId, codigo, enOtraSala, onEntrar, onIniciar]);
+  }, [salaId, codigo, enOtraSala, onEntrar, onIniciar, onSalir]);
 
   // Mientras se espera, la sala se actualiza en tiempo real por WebSocket: quién entra,
   // quién está listo y si el dueño ya inició la partida.
@@ -76,7 +84,7 @@ function Sala({
         }
       } catch (e) {
         if (vigente && e.status === 404) {
-          dejarLaSala('El dueño eliminó la sala.');
+          dejarLaSala('La sala ya no existe.');
         }
       }
     }
@@ -90,7 +98,9 @@ function Sala({
     function alActualizarSala(datos) {
       if (!datos) return;
       if (datos.eliminada) {
-        dejarLaSala('El dueño eliminó la sala.');
+        dejarLaSala(datos.cerrada_por_moderacion
+          ? 'Un moderador cerró la sala.'
+          : 'El dueño eliminó la sala.');
         return;
       }
       const estaEnSala = datos.jugadores?.some(

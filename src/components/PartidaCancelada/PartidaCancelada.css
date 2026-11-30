@@ -1,0 +1,24 @@
+.partida-cancelada {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--naranja);
+  border-radius: 0.4rem;
+  background-color: var(--caja);
+}
+
+.partida-cancelada h2 {
+  margin: 0 0 0.5rem;
+  color: var(--texto);
+  font-size: 1.8rem;
+  text-transform: uppercase;
+}
+
+.partida-cancelada p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

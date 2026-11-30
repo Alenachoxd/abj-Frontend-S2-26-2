@@ -128,6 +128,7 @@ abj-Frontend-S2-26-2/
 │   │   ├── PanelControl/                  # Turno, tiempo restante, recursos y abandono
 │   │   ├── PanelRival/                    # Resumen público de cada rival
 │   │   ├── PanelRuta/                     # Pago para construir rutas, puentes y permisos
+│   │   ├── PartidaCancelada/              # Aviso y salida de una partida cancelada por moderación
 │   │   ├── PilaCarreteras/                # Carreteras restantes de un jugador
 │   │   ├── PilaDescarte/                  # Últimas cartas descartadas
 │   │   ├── RelojPartida/                  # Cronómetro visual de planificación y turno

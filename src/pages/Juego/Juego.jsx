@@ -13,6 +13,7 @@ import PanelControl from '../../components/PanelControl/PanelControl.jsx';
 import PanelRuta from '../../components/PanelRuta/PanelRuta.jsx';
 import Bitacora from '../../components/Bitacora/Bitacora.jsx';
 import ResultadosPartida from '../../components/ResultadosPartida/ResultadosPartida.jsx';
+import PartidaCancelada from '../../components/PartidaCancelada/PartidaCancelada.jsx';
 import RelojPartida from '../../components/RelojPartida/RelojPartida.jsx';
 import AvisoPlanificacion from '../../components/AvisoPlanificacion/AvisoPlanificacion.jsx';
 import { useMomentoAlcanzado } from '../../hooks/useReloj.js';
@@ -316,6 +317,9 @@ function Juego({ salaActual, buscandoSala, onSalir }) {
 
       {!enCurso && yo.desglose && (
         <ResultadosPartida estado={estado} onVolver={volverAlInicio} />
+      )}
+      {estado.estado === 'cancelada' && (
+        <PartidaCancelada bitacora={estado.bitacora} onVolver={volverAlInicio} />
       )}
 
       <div className="juego__contenido">
