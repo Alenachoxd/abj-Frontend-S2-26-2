@@ -221,6 +221,15 @@ jsx-a11y para lograr 0 errores en npm run lint y build limpio en npm run build. 
 README.md, docs/protocolo.md y docs/Declaracion_ia.md sin alterar código fuente."
 ```
 
+```text
+Prompt representativo 3 — Auditoría contra rúbrica y cierre de hallazgos:
+"Audita punto por punto ambos repositorios contra la rúbrica oficial de Entrega 5 verificando
+despliegue en producción (https://conecta-europa.vercel.app y Render), ausencia de polling,
+protección de rutas en React y Koa, 0 estilos inline y documentación final. Corrige el favicon en
+index.html, unifica el enlace de Trello en README.md y verifica el cierre de los casos borde de
+moderación en Juego.jsx y Sala.jsx."
+```
+
 #### Fragmentos (*snippets*) técnicos representativos
 
 **Barras comparativas accesibles con `<progress>` nativo sin estilos inline (`src/pages/Estadisticas.jsx`):**
@@ -257,17 +266,27 @@ module.exports = {
 };
 ```
 
-#### Evidencias y respaldos adjuntos (espacio reservado)
+#### Evidencias y respaldos adjuntos (Entrega 5)
 
-- `[Espacio para captura]` Guardar en `docs/capturas/e5-dashboard-estadisticas.png` la vista `/estadisticas` renderizada en producción (`https://conecta-europa.vercel.app/estadisticas`).
-- `[Espacio para captura]` Guardar en `docs/capturas/e5-eslint-airbnb-frontend.png` la ejecución de `npm run lint` (`0` errores) y `npm run build`.
-- `[Espacio para enlace/captura]` Adjuntar captura o enlace de la sesión de trabajo con la IA empleada durante el barrido de reglas Airbnb y el diseño de `Estadisticas.jsx`.
+![Evidencia IA E5 - Sincronización de remotos y estado inicial de repositorios](./capturas/Declaracion_1.png)
+
+![Evidencia IA E5 - Auditoría exhaustiva contra la rúbrica oficial de Entrega 5](./capturas/Declaracion_2.png)
+
+![Evidencia IA E5 - Hallazgo del bug de partida cancelada por moderación en Juego.jsx y App.jsx](./capturas/Declaracion_3.png)
+
+![Evidencia IA E5 - Hallazgos menores en Estadísticas, Sala.jsx e index.html](./capturas/Declaracion_4.png)
+
+![Evidencia IA E5 - Auditoría paralela en Claude Code con 7 hallazgos detectados y resueltos](./capturas/photo_4929355737268424719_y.jpg)
 
 ### 3. Aporte y análisis crítico del equipo
 
 1. **Gráficos de barras dinámicas sin estilos inline (`<progress>` + CSS modular):**  
    Ante la prohibición estricta de la rúbrica sobre `style={{ width: ... }}` en React, cualquier librería o div calculado por estilo inline habría incumplido el criterio de evaluación. El equipo reemplazó las barras basadas en estilos dinámicos por elementos HTML5 `<progress value={...} max={100}>` estilizados con pseudo-elementos `::-webkit-progress-value` / `::-moz-progress-bar` en `Estadisticas.css`, logrando accesibilidad nativa (`aria-label`), compatibilidad dark mode y **0% de estilos inline** en todo `src/`.
 2. **Resolución de conflictos ESLint + Vite/ESM y corrección manual de hooks/accesibilidad:**  
-   Se fijó `eslint@^8.57.1` compatible con `eslint-config-airbnb@19.0.4` y `eslint-config-airbnb/hooks` en `.eslintrc.cjs`. Al auditar todo `src/`, el equipo ajustó manualmente extensiones de importación explícitas requeridas por Vite (`import/extensions`), controles `jsx-a11y`, dependencias en `useEffect` (`react-hooks/exhaustive-deps`) y eliminación de mutaciones directas (`no-param-reassign`), además de comprobar `npm run build` sobre `125` módulos sin regresiones visuales.
+   Se fijó `eslint@^8.57.1` compatible con `eslint-config-airbnb@19.0.4` y `eslint-config-airbnb/hooks` en `.eslintrc.cjs`. Al auditar todo `src/`, el equipo ajustó manualmente extensiones de importación explícitas requeridas por Vite (`import/extensions`), controles `jsx-a11y`, dependencias en `useEffect` (`react-hooks/exhaustive-deps`) y eliminación de mutaciones directas (`no-param-reassign`), además de comprobar `npm run build` sobre `131` módulos sin regresiones visuales.
 3. **Validación en producción e integración con ramas de compañeros:**  
    Tras el despliegue en Vercel se verificó en vivo el enrutamiento SPA (p. ej. recarga directa en `/reglas` respondiendo `200 OK`) y la respuesta CORS desde Render (`/api/estado` y `/socket.io/`). Asimismo, se realizó `git rebase` limpio sobre las vistas de compañeros (`Perfil.jsx`) y se actualizó [`docs/protocolo.md`](./protocolo.md) eliminando toda referencia desactualizada a la URL antigua de pruebas o al antiguo *polling* HTTP.
+4. **Aceleración de auditoría y depuración:**  
+   El uso de IA durante las revisiones cruzadas (documentadas en las capturas adjuntas) permitió detectar en minutos regresiones puntuales y detalles de integración difíciles de ubicar manualmente: espacios colapsados en JSX tras la refactorización de ESLint, fuga de puntajes parciales de partidas `en_curso` en `/estadisticas`, operadores de cardinalidad del esquema DBML, el caso borde donde un jugador quedaba atrapado tras cancelarse una partida (`PartidaCancelada.jsx` en `Juego.jsx`), el mensaje específico de cierre por moderación en `Sala.jsx` y la referencia rota del favicon en `index.html` corregida a `/logo.png`.
+5. **Metodología *Human-in-the-Loop* (Supervisión Humana Activa):**  
+   El equipo mantuvo el control total de la arquitectura y la interfaz: cada sugerencia fue revisada línea por línea antes de integrarse, se corrigieron decisiones de diseño visual, accesibilidad y enrutamiento por criterio propio, y se validaron manualmente en producción (Vercel + Render) los flujos de autenticación, WebSockets sin *polling*, paneles por rol y compilación sin errores (`npm run lint` y `npm run build`).
